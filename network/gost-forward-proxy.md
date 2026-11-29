@@ -50,13 +50,27 @@ ssh -NT -o ExitOnForwardFailure=yes \
 
 ## GOST 代理有用户名和密码
 
-### 服务端开启密码认证
+### 启动 GOST、export 代理并用 curl 验证
 
-如果是自己搭建的 GOST，先停止占用 `18891` 的旧实例。下面用示例用户名 `proxyuser`、示例密码 `p@ss:word` 启动带 HTTP Basic 认证的代理。写进 URL 时，密码中的 `@` 和 `:` 分别编码为 `%40` 和 `%3A`。
+在终端 1 启动 GOST，在 `-L` 的 URL 中指定用户名和密码。这里使用示例用户名 `proxyuser` 和示例密码 `p@ss:word`。在 URL 中，密码里的 `@` 和 `:` 分别编码为 `%40` 和 `%3A`。如果 `18891` 已被旧实例占用，先停止旧实例。
 
 ```bash
 gost -L 'http://proxyuser:p%40ss%3Aword@127.0.0.1:18891'
 ```
+
+在终端 2 导出带相同凭据的代理地址，再运行 curl。`HTTPS_PROXY` 也填 `http://`，因为 GOST 的入口是 HTTP 代理。
+
+```bash
+export http_proxy='http://proxyuser:p%40ss%3Aword@127.0.0.1:18891'
+export https_proxy="$http_proxy" HTTP_PROXY="$http_proxy" HTTPS_PROXY="$http_proxy"
+
+curl -q -sS --noproxy '' --connect-timeout 5 --max-time 20 \
+  -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
+```
+
+连通时预期输出 `CONNECT 200, HTTP 200`。代理用户名或密码缺失、输错时，GOST 返回 `CONNECT 407`。
+
+### 用 YAML 保存服务端凭据
 
 长期运行时，可以把真实凭据保存在权限为 `600` 的 `gost-http-auth.yml`。YAML 中填写原始密码，GOST 从配置文件读取。参见 [GOST 服务端认证配置](https://v3.gost.run/en/concepts/auth/#single-authentication)。
 
@@ -89,8 +103,6 @@ curl -q -sS --noproxy '' --proxy http://127.0.0.1:18891 \
   --proxy-user 'proxyuser' --connect-timeout 5 --max-time 20 \
   -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
 ```
-
-输入正确密码时，预期看到 `CONNECT 200, HTTP 200`。遗漏或输错密码时，GOST 返回 `CONNECT 407`。
 
 Claude Code 支持带认证的代理 URL，格式为 `http://用户名:密码@代理地址:端口`。以下命令适用于 Bash 或 Zsh，使用 `python3` 对用户名和密码分别做 URL 编码。
 
