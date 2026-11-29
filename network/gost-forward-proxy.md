@@ -1,15 +1,16 @@
-# GOST 正向代理使用指南：curl、Claude Code 与 Codex CLI
+# GOST 正向代理使用指南：curl、Git、Claude Code 与 Codex CLI
 
-本文使用 GOST v3。在 macOS 或 Linux 上启动一个 HTTP 代理后，curl 可以显式指定代理，Claude Code 和 Codex CLI 可以从启动环境读取代理地址。如果你的代理要求认证，可以直接查看 [GOST 代理有用户名和密码](#proxy-password)。
+本文使用 GOST v3。按代理是否启用认证，选择 [无密码用法](#proxy-no-password) 或 [有用户名和密码的用法](#proxy-password)。两套示例都使用本机的 `18891` 端口，切换时先停止原来的 GOST 进程。
 
-| GOST 监听地址 | 客户端填写的代理 URL | 用途 |
-| --- | --- | --- |
-| `127.0.0.1:18891` | `http://127.0.0.1:18891` | curl、Claude Code、Codex CLI 共用的 HTTP 代理 |
-| `127.0.0.1:1080` | `socks5h://127.0.0.1:1080` | 可选 SOCKS5 入口，例如供 curl 使用 |
+| 使用方式 | 客户端填写的代理 URL |
+| --- | --- |
+| HTTP 代理，无密码 | `http://127.0.0.1:18891` |
+| HTTP 代理，有密码 | `http://proxyuser:p%40ss%3Aword@127.0.0.1:18891` |
+| 可选 SOCKS5 入口 | `socks5h://127.0.0.1:1080` |
 
-访问 `https://` 目标时，`HTTPS_PROXY` 的值仍然可以是 `http://127.0.0.1:18891`。变量名对应目标协议，URL 的 `http://` 对应客户端与 GOST 之间的协议。客户端通过 HTTP `CONNECT` 建立隧道，再与目标站点进行 TLS 握手。
+访问 `https://` 目标时，`HTTPS_PROXY` 的值仍然可以用 `http://`。变量名对应目标协议，URL 的 `http://` 对应客户端与 GOST 之间的协议。客户端通过 HTTP `CONNECT` 建立隧道，再与目标站点进行 TLS 握手。
 
-## 安装并启动 GOST
+## 安装 GOST
 
 macOS 可以用 Homebrew 安装。
 
@@ -20,29 +21,39 @@ gost -V
 
 也可以从 [GOST Releases](https://github.com/go-gost/gost/releases) 下载对应的 v3 二进制包。Apple Silicon 选 `darwin_arm64`，Intel Mac 选 `darwin_amd64`，Linux 按架构选 `linux_amd64` 或 `linux_arm64`。按发布页的 `checksums.txt` 校验压缩包，解压后把 `gost` 放到 `PATH` 中。
 
-在第一个终端启动 HTTP 代理并保持进程运行。默认由运行 GOST 的机器向目标站点建立出站连接。
+<a id="proxy-no-password"></a>
+
+## GOST 代理未启用密码
+
+### 启动 GOST、export 代理并测试
+
+在终端 1 启动 GOST。代理只监听本机的回环地址，由运行 GOST 的机器向目标站点建立连接。
 
 ```bash
 gost -L http://127.0.0.1:18891
 ```
 
-也可以在同一个进程中同时启动 HTTP 和 SOCKS5 入口。切换时先停止前一条命令，释放 `18891`。
+在终端 2 导出代理地址。curl 对 HTTP 目标读取小写的 `http_proxy`，同时保留大小写两套变量供其他工具使用。
 
 ```bash
-gost -L http://127.0.0.1:18891 -L socks5://127.0.0.1:1080
+export http_proxy='http://127.0.0.1:18891'
+export https_proxy="$http_proxy" HTTP_PROXY="$http_proxy" HTTPS_PROXY="$http_proxy"
+
+curl -q -sS --noproxy '' --connect-timeout 5 --max-time 20 \
+  -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
+git ls-remote https://github.com/go-gost/gost.git HEAD
 ```
 
-如果已有可用的 SOCKS5 上游，例如本机 `127.0.0.1:1081`，可以把下面的命令作为 HTTP 入口的启动方式。Claude Code 连本地 HTTP 入口，由 GOST 转发到 SOCKS5 上游。把 `1081` 换成上游的实际端口。
+curl 预期输出 `CONNECT 200, HTTP 200`。Git 成功时会输出远端的提交哈希和 `HEAD`。
+
+### curl 和 Git 单次使用代理
+
+也可以在命令里给出代理地址。Git 的示例使用 HTTPS 仓库。
 
 ```bash
-gost -L http://127.0.0.1:18891 -F socks5://127.0.0.1:1081
-```
-
-`127.0.0.1` 总是指当前命令运行的那台机器。若 GOST 在远端服务器上监听 `127.0.0.1:18891`，可在电脑上另开一个终端，通过 SSH 把远端端口转到本地。把 `user@server.example` 换成实际 SSH 账号和主机，并确保电脑的 `18891` 端口空闲。
-
-```bash
-ssh -NT -o ExitOnForwardFailure=yes \
-  -L 127.0.0.1:18891:127.0.0.1:18891 user@server.example
+curl -q -fsS --noproxy '' --proxy http://127.0.0.1:18891 https://example.com/
+git -c http.proxy=http://127.0.0.1:18891 \
+  ls-remote https://github.com/go-gost/gost.git HEAD
 ```
 
 <a id="credentials"></a>
@@ -50,15 +61,15 @@ ssh -NT -o ExitOnForwardFailure=yes \
 
 ## GOST 代理有用户名和密码
 
-### 启动 GOST、export 代理并用 curl 验证
+### 启动 GOST、export 代理并测试
 
-在终端 1 启动 GOST，在 `-L` 的 URL 中指定用户名和密码。这里使用示例用户名 `proxyuser` 和示例密码 `p@ss:word`。在 URL 中，密码里的 `@` 和 `:` 分别编码为 `%40` 和 `%3A`。如果 `18891` 已被旧实例占用，先停止旧实例。
+在终端 1 启动 GOST，在 `-L` 的 URL 中指定用户名和密码。这里使用示例用户名 `proxyuser` 和示例密码 `p@ss:word`。在 URL 中，密码里的 `@` 和 `:` 分别编码为 `%40` 和 `%3A`。
 
 ```bash
 gost -L 'http://proxyuser:p%40ss%3Aword@127.0.0.1:18891'
 ```
 
-在终端 2 导出带相同凭据的代理地址，再运行 curl。`HTTPS_PROXY` 也填 `http://`，因为 GOST 的入口是 HTTP 代理。
+在终端 2 导出带相同凭据的代理地址，再运行 curl 或 Git。
 
 ```bash
 export http_proxy='http://proxyuser:p%40ss%3Aword@127.0.0.1:18891'
@@ -66,9 +77,22 @@ export https_proxy="$http_proxy" HTTP_PROXY="$http_proxy" HTTPS_PROXY="$http_pro
 
 curl -q -sS --noproxy '' --connect-timeout 5 --max-time 20 \
   -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
+git ls-remote https://github.com/go-gost/gost.git HEAD
 ```
 
-连通时预期输出 `CONNECT 200, HTTP 200`。代理用户名或密码缺失、输错时，GOST 返回 `CONNECT 407`。
+连通时预期输出 `CONNECT 200, HTTP 200`，Git 会输出远端的提交哈希和 `HEAD`。代理用户名或密码缺失、输错时，GOST 返回 `CONNECT 407`。
+
+### curl 和 Git 单次使用代理
+
+将 `proxyuser` 替换为实际代理用户名，按终端提示输入代理密码。Git 的 `credential.helper=` 让这条测试命令直接请求凭据。
+
+```bash
+curl -q -sS --noproxy '' --proxy http://127.0.0.1:18891 \
+  --proxy-user 'proxyuser' --connect-timeout 5 --max-time 20 \
+  -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
+git -c credential.helper= -c http.proxy='http://proxyuser@127.0.0.1:18891' \
+  -c http.proxyAuthMethod=basic ls-remote https://github.com/go-gost/gost.git HEAD
+```
 
 ### 用 YAML 保存服务端凭据
 
@@ -92,19 +116,9 @@ chmod 600 gost-http-auth.yml
 gost -C gost-http-auth.yml
 ```
 
-远端 GOST 也可监听远端的 `127.0.0.1:18891`，用前面的 SSH 命令转发到本机。SSH 登录使用私钥时，加上 `-i ~/.ssh/your_key`。
+### 从终端读入真实凭据
 
-### 客户端连接带密码的代理
-
-如果代理已搭好，可以从这里开始。用 curl 验证时，将 `proxyuser` 替换为实际用户名，并按终端提示输入代理密码。
-
-```bash
-curl -q -sS --noproxy '' --proxy http://127.0.0.1:18891 \
-  --proxy-user 'proxyuser' --connect-timeout 5 --max-time 20 \
-  -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
-```
-
-Claude Code 支持带认证的代理 URL，格式为 `http://用户名:密码@代理地址:端口`。以下命令适用于 Bash 或 Zsh，使用 `python3` 对用户名和密码分别做 URL 编码。
+下面的 Bash 或 Zsh 示例用 `python3` 对用户名和密码分别做 URL 编码。导出后，同一终端里的 curl、Git 和 Claude Code 都可以使用该代理。
 
 ```bash
 printf 'Proxy user: '
@@ -153,41 +167,46 @@ chains:
               type: tcp
 ```
 
-将配置文件权限设为 `600`，用 `gost -C gost-auth-relay.yml` 启动。然后在 Codex 所在终端执行「配置终端代理环境变量」，把代理恢复成 `http://127.0.0.1:18891`。Codex 连接本机入口，由 GOST 向上游发送代理认证信息。
+将配置文件权限设为 `600`，用 `gost -C gost-auth-relay.yml` 启动。然后按 [无密码用法](#proxy-no-password) 的终端 2 示例导出 `http://127.0.0.1:18891`。Codex 连接本机入口，由 GOST 向上游发送代理认证信息。
 
-## 用 curl 验证代理
+## SOCKS5 上游与 SSH 转发
 
-另开一个终端，显式指定 HTTP 代理。`--noproxy ''` 会为本次测试覆盖已有的 `NO_PROXY`，确保请求进入代理。
+可以在同一个进程中同时启动 HTTP 和 SOCKS5 入口。HTTP 入口使用无密码的配置，占用同一个 `18891` 端口。
 
 ```bash
-curl -q -sS -v --noproxy '' --proxy http://127.0.0.1:18891 \
-  --connect-timeout 5 --max-time 20 -o /dev/null \
-  -w '\nCONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
+gost -L http://127.0.0.1:18891 -L socks5://127.0.0.1:1080
 ```
 
-正常时日志会显示 `CONNECT example.com:443`，末尾预期为 `CONNECT 200, HTTP 200`。如果开启了 SOCKS5 入口，用 `socks5h://` 让代理端解析目标域名，用 `socks5://` 则由 curl 所在机器解析。
+如果已有可用的 SOCKS5 上游，例如本机 `127.0.0.1:1081`，可以把下面的命令作为 HTTP 入口的启动方式。Claude Code 连本地 HTTP 入口，由 GOST 转发到 SOCKS5 上游。把 `1081` 换成上游的实际端口。
+
+```bash
+gost -L http://127.0.0.1:18891 -F socks5://127.0.0.1:1081
+```
+
+`127.0.0.1` 总是指当前命令运行的那台机器。若 GOST 在远端服务器上监听 `127.0.0.1:18891`，可在电脑上另开一个终端，通过 SSH 把远端端口转到本地。把 `user@server.example` 换成实际 SSH 账号和主机，并确保电脑的 `18891` 端口空闲。SSH 登录使用私钥时，加上 `-i ~/.ssh/your_key`。
+
+```bash
+ssh -NT -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:18891:127.0.0.1:18891 user@server.example
+```
+
+如果开启了 SOCKS5 入口，curl 可用 `socks5h://` 让代理端解析目标域名。用 `socks5://` 时，域名由 curl 所在机器解析。
 
 ```bash
 curl -q -fsS --noproxy '' --proxy socks5h://127.0.0.1:1080 \
   --connect-timeout 5 --max-time 20 https://example.com/ -o /dev/null
 ```
 
-## 配置终端代理环境变量
+## 终端代理变量与 Git 配置
 
-确认 HTTP 入口可用后，在运行工具的终端设置。统一写入大小写两套变量，避免旧配置被个别客户端优先读取。curl 对普通 HTTP 目标只读取小写 `http_proxy`。
+`export` 作用于当前终端及随后启动的子进程。可用 `NO_PROXY` 和 `no_proxy` 指定需要直连的地址。要保留已有的直连域名，把它们追加到下面的列表。
 
 ```bash
-GOST_PROXY='http://127.0.0.1:18891'
-GOST_NO_PROXY='localhost,127.0.0.1,::1'
-export http_proxy="$GOST_PROXY" https_proxy="$GOST_PROXY"
-export HTTP_PROXY="$GOST_PROXY" HTTPS_PROXY="$GOST_PROXY"
-export no_proxy="$GOST_NO_PROXY" NO_PROXY="$GOST_NO_PROXY"
-
-curl -sS --max-time 20 -o /dev/null \
-  -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
+export no_proxy='localhost,127.0.0.1,::1'
+export NO_PROXY="$no_proxy"
 ```
 
-保留原有直连域名时，把它们用逗号追加到 `GOST_NO_PROXY`。这一组设置作用于当前终端及随后启动的子进程。若只想临时使用，可以在子 Shell 中设置并启动工具，退出后外层终端会保留原有环境。
+以上 curl 示例用 `--noproxy ''` 覆盖当前的直连名单，便于测试代理本身。Git 若已配置 `http.proxy` 或某个远端的 `remote.<name>.proxy`，该配置可覆盖代理环境变量。这里用 `git -c` 为单条命令指定代理。如需确认现有配置，用 `git config --show-origin --get http.proxy`。以上 Git 示例适用于 HTTPS 仓库。详见 [Git 的代理配置](https://git-scm.com/docs/git-config#Documentation/git-config.txt-httpproxy)。
 
 ## Claude Code
 
@@ -263,16 +282,12 @@ Codex CLI 的环境变量代理路径会为 HTTPS 请求读取 `HTTPS_PROXY`，�
 
 排查时先看代理的 CONNECT 状态。`407` 表示代理认证失败，`CONNECT 200` 后由模型 API 返回 `401` 时，应检查模型服务的 API Key 或认证方式。
 
-## Git 与 npm
+## npm
 
-可将代理限定在单次命令。下面的 Git 用法适用于 HTTPS 仓库，npm 用法会读取命令前指定的代理环境变量。
+从已设置代理的终端执行下面的命令，两种代理配置均可使用。
 
 ```bash
-git -c http.proxy=http://127.0.0.1:18891 \
-  ls-remote https://github.com/go-gost/gost.git HEAD
-
-https_proxy=http://127.0.0.1:18891 HTTPS_PROXY=http://127.0.0.1:18891 \
-  npm ping --registry=https://registry.npmjs.org/
+npm ping --registry=https://registry.npmjs.org/
 ```
 
 ## 排查连接问题
