@@ -1,6 +1,6 @@
 # GOST 正向代理使用指南：curl、Claude Code 与 Codex CLI
 
-本文使用 GOST v3。在 macOS 或 Linux 上启动一个 HTTP 代理后，curl 可以显式指定代理，Claude Code 和 Codex CLI 可以从启动环境读取代理地址。已经搭好 GOST 的话，可以直接跳到「配置终端代理环境变量」。
+本文使用 GOST v3。在 macOS 或 Linux 上启动一个 HTTP 代理后，curl 可以显式指定代理，Claude Code 和 Codex CLI 可以从启动环境读取代理地址。如果你的代理要求认证，可以直接查看 [GOST 代理有用户名和密码](#proxy-password)。
 
 | GOST 监听地址 | 客户端填写的代理 URL | 用途 |
 | --- | --- | --- |
@@ -44,6 +44,104 @@ gost -L http://127.0.0.1:18891 -F socks5://127.0.0.1:1081
 ssh -NT -o ExitOnForwardFailure=yes \
   -L 127.0.0.1:18891:127.0.0.1:18891 user@server.example
 ```
+
+<a id="credentials"></a>
+<a id="proxy-password"></a>
+
+## GOST 代理有用户名和密码
+
+### 服务端开启密码认证
+
+如果是自己搭建的 GOST，先停止占用 `18891` 的旧实例。下面用示例用户名 `proxyuser`、示例密码 `p@ss:word` 启动带 HTTP Basic 认证的代理。写进 URL 时，密码中的 `@` 和 `:` 分别编码为 `%40` 和 `%3A`。
+
+```bash
+gost -L 'http://proxyuser:p%40ss%3Aword@127.0.0.1:18891'
+```
+
+长期运行时，可以把真实凭据保存在权限为 `600` 的 `gost-http-auth.yml`。YAML 中填写原始密码，GOST 从配置文件读取。参见 [GOST 服务端认证配置](https://v3.gost.run/en/concepts/auth/#single-authentication)。
+
+```yaml
+services:
+  - name: authenticated-http
+    addr: 127.0.0.1:18891
+    handler:
+      type: http
+      auth:
+        username: 'proxyuser'
+        password: 'p@ss:word'
+    listener:
+      type: tcp
+```
+
+```bash
+chmod 600 gost-http-auth.yml
+gost -C gost-http-auth.yml
+```
+
+远端 GOST 也可监听远端的 `127.0.0.1:18891`，用前面的 SSH 命令转发到本机。SSH 登录使用私钥时，加上 `-i ~/.ssh/your_key`。
+
+### 客户端连接带密码的代理
+
+如果代理已搭好，可以从这里开始。用 curl 验证时，将 `proxyuser` 替换为实际用户名，并按终端提示输入代理密码。
+
+```bash
+curl -q -sS --noproxy '' --proxy http://127.0.0.1:18891 \
+  --proxy-user 'proxyuser' --connect-timeout 5 --max-time 20 \
+  -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
+```
+
+输入正确密码时，预期看到 `CONNECT 200, HTTP 200`。遗漏或输错密码时，GOST 返回 `CONNECT 407`。
+
+Claude Code 支持带认证的代理 URL，格式为 `http://用户名:密码@代理地址:端口`。以下命令适用于 Bash 或 Zsh，使用 `python3` 对用户名和密码分别做 URL 编码。
+
+```bash
+printf 'Proxy user: '
+IFS= read -r GOST_PROXY_USER
+printf 'Proxy password: '
+IFS= read -rs GOST_PROXY_PASSWORD
+printf '\n'
+GOST_PROXY=$(printf '%s\n' "$GOST_PROXY_USER" "$GOST_PROXY_PASSWORD" | python3 -c '
+from urllib.parse import quote
+user = quote(input(), safe="")
+password = quote(input(), safe="")
+print(f"http://{user}:{password}@127.0.0.1:18891")
+')
+unset GOST_PROXY_USER GOST_PROXY_PASSWORD
+export http_proxy="$GOST_PROXY" https_proxy="$GOST_PROXY"
+export HTTP_PROXY="$GOST_PROXY" HTTPS_PROXY="$GOST_PROXY"
+unset GOST_PROXY
+
+claude -p '只回复 OK'
+```
+
+Codex CLI 可以先尝试同一组变量。若 curl 的 `CONNECT` 返回 `200`，Codex 的 HTTP 请求仍失败，可让本机 GOST 代为认证。部分 Codex 版本有带 Basic 认证的代理兼容问题。保存以下内容为 `gost-auth-relay.yml`，将用户名和密码填入 `auth`，并将 `127.0.0.1:18892` 换成带认证的 HTTP 上游地址。若用 SSH 转发上游，可将本机转发端口设为 `18892`，给下面的本地入口留出 `18891`。参考 [Codex 兼容问题](https://github.com/openai/codex/issues/59889)和 [GOST 认证配置](https://v3.gost.run/en/concepts/auth/)。
+
+```yaml
+services:
+  - name: local-http
+    addr: 127.0.0.1:18891
+    handler:
+      type: http
+      chain: authenticated-upstream
+    listener:
+      type: tcp
+chains:
+  - name: authenticated-upstream
+    hops:
+      - name: upstream-hop
+        nodes:
+          - name: upstream-http
+            addr: 127.0.0.1:18892
+            connector:
+              type: http
+              auth:
+                username: 'proxyuser'
+                password: 'p@ss:word'
+            dialer:
+              type: tcp
+```
+
+将配置文件权限设为 `600`，用 `gost -C gost-auth-relay.yml` 启动。然后在 Codex 所在终端执行「配置终端代理环境变量」，把代理恢复成 `http://127.0.0.1:18891`。Codex 连接本机入口，由 GOST 向上游发送代理认证信息。
 
 ## 用 curl 验证代理
 
@@ -120,76 +218,11 @@ Codex CLI 的环境变量代理路径会为 HTTPS 请求读取 `HTTPS_PROXY`，�
 
 使用自建模型网关时，将供应商的 `base_url` 保持为模型 API 地址，由 `HTTPS_PROXY` 或 `HTTP_PROXY` 指定代理。如果网关要求从当前机器直连，将其域名加入 `NO_PROXY`。相关细节见 [Codex 出站代理实现](https://github.com/openai/codex/blob/main/codex-rs/http-client/src/outbound_proxy.rs)和 [Codex CLI 命令参考](https://developers.openai.com/codex/cli/reference)。
 
-<a id="credentials"></a>
+<a id="api-key"></a>
 
-## 使用代理密码或 API Key
+## 模型服务有 API Key
 
-GOST 的用户名和密码用于建立代理连接。Anthropic 或 OpenAI 的 API Key 用于访问模型服务。两处都要求认证时，需要分别配置。若远端 GOST 前面有 SSH 隧道，SSH 私钥通过前面 SSH 命令的 `-i ~/.ssh/your_key` 指定。
-
-### GOST 代理有用户名和密码
-
-先用 curl 验证 HTTP Basic 代理认证。将 `proxyuser` 替换为代理用户名，curl 会在终端提示输入代理密码。
-
-```bash
-curl -q -sS --noproxy '' --proxy http://127.0.0.1:18891 \
-  --proxy-user 'proxyuser' --connect-timeout 5 --max-time 20 \
-  -o /dev/null -w 'CONNECT %{http_connect}, HTTP %{http_code}\n' https://example.com/
-```
-
-Claude Code 支持在代理 URL 中携带 Basic 认证信息。以下命令适用于 Bash 或 Zsh，使用 `python3` 对用户名和密码分别做 URL 编码。例如密码 `p@ss:word` 会编码成 `p%40ss%3Aword`。这里假设代理是本机 GOST 或经 SSH 转发到本机的端口。
-
-```bash
-printf 'Proxy user: '
-IFS= read -r GOST_PROXY_USER
-printf 'Proxy password: '
-IFS= read -rs GOST_PROXY_PASSWORD
-printf '\n'
-GOST_PROXY=$(printf '%s\n' "$GOST_PROXY_USER" "$GOST_PROXY_PASSWORD" | python3 -c '
-from urllib.parse import quote
-user = quote(input(), safe="")
-password = quote(input(), safe="")
-print(f"http://{user}:{password}@127.0.0.1:18891")
-')
-unset GOST_PROXY_USER GOST_PROXY_PASSWORD
-export http_proxy="$GOST_PROXY" https_proxy="$GOST_PROXY"
-export HTTP_PROXY="$GOST_PROXY" HTTPS_PROXY="$GOST_PROXY"
-unset GOST_PROXY
-
-claude -p '只回复 OK'
-```
-
-Codex CLI 可以先尝试同一组变量。若 curl 的 `CONNECT` 返回 `200`，Codex 的 HTTP 请求仍失败，可让本机 GOST 代为认证。部分 Codex 版本有带 Basic 认证的代理兼容问题。保存以下内容为 `gost-auth-relay.yml`，将用户名和密码填入 `auth`，并将 `127.0.0.1:18892` 换成带认证的 HTTP 上游地址。若用 SSH 转发上游，可将本机转发端口设为 `18892`，给下面的本地入口留出 `18891`。参考 [Codex 兼容问题](https://github.com/openai/codex/issues/59889)和 [GOST 认证配置](https://v3.gost.run/en/concepts/auth/)。
-
-```yaml
-services:
-  - name: local-http
-    addr: 127.0.0.1:18891
-    handler:
-      type: http
-      chain: authenticated-upstream
-    listener:
-      type: tcp
-chains:
-  - name: authenticated-upstream
-    hops:
-      - name: upstream-hop
-        nodes:
-          - name: upstream-http
-            addr: 127.0.0.1:18892
-            connector:
-              type: http
-              auth:
-                username: 'proxyuser'
-                password: 'p@ss:word'
-            dialer:
-              type: tcp
-```
-
-将配置文件权限设为 `600`，用 `gost -C gost-auth-relay.yml` 启动。然后在 Codex 所在终端重新执行前面的「配置终端代理环境变量」，把代理恢复成 `http://127.0.0.1:18891`。Codex 连接本机入口，由 GOST 向上游发送代理认证信息。
-
-### 模型服务有 API Key
-
-先配置好代理，再在同一个终端运行对应命令。以下示例通过终端读入密钥，避免将密钥写入命令历史。
+代理用户名和密码用于建立网络连接，Anthropic 或 OpenAI 的 API Key 用于访问各自的模型服务。先配置好代理，再在同一个终端运行对应命令。以下示例通过终端读入密钥，避免将密钥写入命令历史。
 
 **Claude Code** 使用 Anthropic Console 发放的 `ANTHROPIC_API_KEY`。交互模式可能提示确认使用该 Key。参见 [Claude Code 认证说明](https://code.claude.com/docs/en/authentication)。
 
