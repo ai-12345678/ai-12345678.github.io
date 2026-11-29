@@ -41,6 +41,7 @@ SITE_AUTHOR = "ai-12345678"
 BOOK_LANGUAGE = "zh-Hans"
 CATALOG_TITLE = "技术学习笔记 · 电子书目录"
 OPDS_MEDIA_TYPE = "application/atom+xml;profile=opds-catalog;kind=acquisition"
+VERSIONED_OPDS_ARTICLES = {Path("network/gost-forward-proxy.html")}
 SITE_TIMEZONE = timezone(timedelta(hours=8))
 DIAGRAM_BACKGROUND = "#fffcf5"
 
@@ -306,7 +307,14 @@ def write_catalog(site: Path, articles: list[Document]) -> None:
         ET.SubElement(feed, "link", rel=rel, href=url, type=OPDS_MEDIA_TYPE)
 
     for article in ordered:
-        book_url = site_url(article_epub_path(article.path))
+        book_path = article_epub_path(article.path)
+        if article.path in VERSIONED_OPDS_ARTICLES:
+            # Readest skips both known entry IDs and previously imported download URLs.
+            revision = article.updated.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            versioned_path = book_path.with_stem(f"{book_path.stem}-{revision}")
+            shutil.copyfile(site / book_path, site / versioned_path)
+            book_path = versioned_path
+        book_url = site_url(book_path)
         entry = ET.SubElement(feed, "entry")
         ET.SubElement(entry, "id").text = book_url
         ET.SubElement(entry, "title").text = article.title
