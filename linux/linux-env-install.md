@@ -99,3 +99,54 @@ mkdir -p "$install_dir" &&
 - [Buildroot 用户手册](https://buildroot.org/downloads/manual/manual.html)
 - [Python、PyTorch 与 CUDA 运行环境排障](python-pytorch-cuda-runtime-troubleshooting.html)
 - [旧 Linux 动态加载器兼容方案](postman-cli-old-linux-compatibility.html)
+
+## Node.js
+
+### amd64 旧版 glibc 免安装包
+
+先在目标服务器确认 CPU 架构和 glibc 版本。
+
+```sh
+uname -m
+getconf GNU_LIBC_VERSION
+```
+
+`x86_64` 对应 amd64。如果服务器显示 `glibc 2.21`，可用 `nodejs/unofficial-builds` 的 **Node.js 26.14.0 LTS `linux-x64-glibc-217`** 包。这个包的 ELF 最高引用 `GLIBC_2.17`，解压后可以从用户目录运行，包含 `node` 和 `npm`。已在使用 CentOS 7 glibc 2.17 的隔离环境验证两个命令，测试使用宿主机内核。 [下载 Node.js 26.14.0 amd64 兼容包](https://unofficial-builds.nodejs.org/download/release/v26.14.0/node-v26.14.0-linux-x64-glibc-217.tar.xz)
+
+### 下载与 SHA‑256 校验
+
+在能联网的电脑上运行。校验文件 `SHASUMS256.txt` 和压缩包来自同一个发布目录。
+
+```sh
+version='v26.14.0'
+archive="node-$version-linux-x64-glibc-217.tar.xz"
+base_url="https://unofficial-builds.nodejs.org/download/release/$version"
+
+curl -fL --retry 3 -o "$archive" "$base_url/$archive" &&
+  curl -fL --retry 3 -o SHASUMS256.txt "$base_url/SHASUMS256.txt" &&
+  awk -v file_name="$archive" \
+    '$2 == file_name { print; found = 1 } END { exit !found }' \
+    SHASUMS256.txt > "$archive.sha256" &&
+  sha256sum -c "$archive.sha256"
+```
+
+macOS 上可用 `shasum -a 256 -c "$archive.sha256"` 校验。服务器离线时，把校验通过的压缩包传过去，例如 `scp "$archive" user@SERVER_IP:`。
+
+### 解压并运行
+
+在服务器上进入压缩包所在目录。以下命令把 Node.js 解压到当前用户的 `~/.local/opt/`，无需 `sudo`。
+
+```sh
+archive='node-v26.14.0-linux-x64-glibc-217.tar.xz'
+install_root="$HOME/.local/opt"
+node_dir="$install_root/${archive%.tar.xz}"
+
+mkdir -p "$install_root" &&
+  tar -xJf "$archive" -C "$install_root" &&
+  export PATH="$node_dir/bin:$PATH" &&
+  node --version &&
+  npm --version &&
+  node -p 'process.report.getReport().header.glibcVersionRuntime'
+```
+
+`export PATH` 对当前 shell 生效，`npm` 也会从这里找到配套的 `node`。给服务配置启动命令时，可以使用上述目录中 `bin/node` 的绝对路径。 [Node.js 兼容构建项目](https://github.com/nodejs/unofficial-builds) · [该版本的 SHA‑256 清单](https://unofficial-builds.nodejs.org/download/release/v26.14.0/SHASUMS256.txt)
