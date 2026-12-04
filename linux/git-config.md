@@ -26,12 +26,12 @@ git config --global core.quotePath false
 
 ## 中文路径显示
 
-默认情况下 Git 可能将中文路径显示为八进制转义，例如 `document/\\345...`。设置 `core.quotePath=false` 后，UTF-8 中文文件名可直接显示；制表符、换行等特殊字符仍可能被转义。
+默认情况下，`git status -sb` 可能将 `document/中文.md` 显示为 `"document/\344\270\255\346\226\207.md"`。设置 `core.quotePath=false` 后，路径直接显示为 `document/中文.md`。制表符、换行等特殊字符仍会被转义。
 
 ## 查看配置
 
 ```bash
-git config --global --get-regexp '^alias\\.'
+git config --global --get-regexp '^alias\.'
 git config --global --get core.quotePath
 ```
 
