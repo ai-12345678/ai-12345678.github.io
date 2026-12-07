@@ -150,3 +150,84 @@ mkdir -p "$install_root" &&
 ```
 
 `export PATH` 对当前 shell 生效，`npm` 也会从这里找到配套的 `node`。给服务配置启动命令时，可以使用上述目录中 `bin/node` 的绝对路径。 [Node.js 兼容构建项目](https://github.com/nodejs/unofficial-builds) · [该版本的 SHA‑256 清单](https://unofficial-builds.nodejs.org/download/release/v26.14.0/SHASUMS256.txt)
+
+## Docker 镜像代理构建与离线构建
+
+根据构建机的网络条件选做法。
+
+| 网络条件 | 基础镜像 | Dockerfile 中的依赖 |
+| --- | --- | --- |
+| 无法直连公网，能访问 HTTP 代理 | 用 Skopeo 临时走代理下载，再用 `docker load` 导入 | 给 `RUN apt-get`、`RUN yum` / `RUN dnf` 等步骤传构建代理 |
+| 完全断网，连代理也不可达 | 在另一台机器准备镜像归档，传入后导入 | 提前构建包含依赖的镜像，或随源码带入完整依赖 |
+
+### 用 Skopeo 临时走代理下载基础镜像
+
+在能访问代理的机器上安装 Skopeo。macOS 可用 `brew install skopeo`，Linux 可从发行版软件源安装。下面假设代理运行在**执行 Skopeo 的机器**的 `127.0.0.1:7890`，构建目标是 Linux amd64。构建目标为 ARM64 时，将 `amd64` 改为 `arm64`，并同步修改后续构建平台。
+
+```sh
+proxy_url=http://127.0.0.1:7890
+
+HTTP_PROXY="$proxy_url" HTTPS_PROXY="$proxy_url" \
+  skopeo --override-os linux --override-arch amd64 copy \
+    docker://docker.io/library/ubuntu:22.04 \
+    docker-archive:ubuntu-22.04-amd64.tar:ubuntu:22.04
+```
+
+Skopeo 直接访问镜像仓库，代理变量只对这次命令生效。把 tar 传到**实际构建使用的 Docker**，再导入并确认架构。
+
+```sh
+docker load -i ubuntu-22.04-amd64.tar
+docker image inspect ubuntu:22.04 --format '{{.Os}}/{{.Architecture}}'
+```
+
+预期输出 `linux/amd64`。用默认 `docker` 驱动构建时，保持 Dockerfile 中的 `FROM ubuntu:22.04` 与导入标签、目标平台一致，省略强制重新拉取的 `--pull`。用 `docker buildx ls` 查看驱动。如果使用独立或远程 BuildKit，它需要能访问这些基础镜像，例如通过构建机可达的内网仓库。在 Mac 的 Docker 镜像库里导入，并不能把镜像传到远程构建器。
+
+### 构建机能访问代理时，在构建阶段安装依赖
+
+下面用 Ubuntu 22.04 安装 `ca-certificates` 和 `curl`，生成以后可复用的依赖镜像。把示例保存为 `Dockerfile.deps`。
+
+```dockerfile
+FROM ubuntu:22.04
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+下例假设代理运行在 Mac 上，构建使用同一台 Mac 上的 Docker Desktop。构建容器通过 `host.docker.internal` 访问 Mac。Linux 或远程构建器要换成**构建容器实际能访问的代理地址**。
+
+```sh
+build_proxy=http://host.docker.internal:7890
+docker build --platform linux/amd64 --progress=plain \
+  --build-arg http_proxy="$build_proxy" \
+  --build-arg https_proxy="$build_proxy" \
+  -f Dockerfile.deps -t ubuntu-app-deps:22.04 .
+```
+
+代理提供普通 HTTP 端口时，即使软件源是 HTTPS，两个值也都使用 `http://`。这些是 Docker 预定义的构建参数，省去在 Dockerfile 中声明 `ARG` 或把代理写入 `ENV` 的步骤。如果日志卡在 `RUN apt-get update`，检查构建容器到代理的连通性。如果卡在 `load metadata for …`，检查基础镜像是否已导入对应构建器、标签和平台是否匹配。需要从仓库拉取时，代理配在 Docker Desktop 或 Linux `dockerd` 上。
+
+### 在完全断网的机器上构建
+
+在准备机上用上一节命令先构建依赖镜像并导出。把归档和项目源码一起转移到离线机器。
+
+```sh
+docker save -o ubuntu-app-deps-22.04-amd64.tar ubuntu-app-deps:22.04
+```
+
+在离线机器导入后，用这份依赖镜像作为项目 Dockerfile 的基础镜像。以下以构建目录下已有的 `app.sh` 为例。
+
+```dockerfile
+FROM ubuntu-app-deps:22.04
+COPY app.sh /usr/local/bin/app.sh
+RUN chmod +x /usr/local/bin/app.sh
+CMD ["/bin/sh", "/usr/local/bin/app.sh"]
+```
+
+```sh
+docker load -i ubuntu-app-deps-22.04-amd64.tar
+docker build --platform linux/amd64 --network=none --no-cache \
+  -t my-app:offline .
+```
+
+`--network=none` 禁止 `RUN` 联网，`--no-cache` 确保实际执行这些步骤。构建器解析镜像的网络访问另算。多阶段构建时，要提前准备每个外部 `FROM` 和 `COPY --from` 引用的镜像。外部 `# syntax=` 前端和远程 `ADD` 也可能触发下载。这两个最小示例使用内置 Dockerfile 前端和本地构建上下文。实际项目的 Go 模块、Python wheel 或 npm 依赖，按目标平台提前放入依赖镜像或构建上下文。
+
+参考：[Docker 构建代理](https://docs.docker.com/engine/cli/proxy/) · [Docker 后台代理](https://docs.docker.com/engine/daemon/proxy/) · [Skopeo copy](https://github.com/podman-container-tools/skopeo/blob/main/docs/skopeo-copy.1.md) · [Docker buildx build](https://docs.docker.com/reference/cli/docker/buildx/build/)
