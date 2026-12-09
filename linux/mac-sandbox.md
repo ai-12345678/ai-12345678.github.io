@@ -2,32 +2,35 @@
 
 ## 1. 设计目标
 
-在 Apple Silicon Mac 上使用 Microsandbox（`msb`）作为底层 MicroVM runtime，以一个轻量 Bash wrapper `sandbox` 提供可重复进入、持久化 Linux 环境和退出后修改挂载的能力。无需 Docker Desktop，不自行实现虚拟化，不使用 `msb exec` 进入日常交互终端。
+在 Apple Silicon Mac 上，以 Microsandbox（`msb`）作为底层 MicroVM runtime，用轻量 Bash wrapper `sandbox` 兼容自研 Sandbox 的核心 Project CLI。以 [自研 sandbox README](https://github.com/ai-12345678/sandbox/blob/main/README.md) 为命令契约，不新增自定义子命令。无需 Docker Desktop 或 sudo。
 
-默认：实例 `demo`、`ubuntu:22.04`、2 vCPU、2G Guest Memory。每个名称对应独立持久化实例；资源参数只用于首次创建，已有实例以已保存配置为准。
+默认镜像 `ubuntu:22.04`、2 vCPU、2G Guest Memory。带 PROJECT 的调用持久化；不带 PROJECT 的调用是临时环境。PROJECT 是宿主目录，不是全局实例名。脚本用规范绝对路径的 SHA-256 前 24 位生成 msb 名称；同目录的相对路径、绝对路径及符号链接入口复用同一实例，不同目录下同名项目互不影响。项目移动或改名会改变实例标识。
+
+本方案是 Microsandbox 兼容层，并非自研 sandbox 的原生 macOS 二进制。底层隔离机制、磁盘布局、运行状态输出与资源配置不完全相同。
 
 ## 2. 安装
 
 在原生 ARM64 macOS 终端执行：
 
 ```bash
-uname -m   # 预期 arm64
+uname -m
 brew install superradcompany/tap/microsandbox
+brew install jq
 msb --version
 msb doctor
 msb modify --help
 ```
 
-也可以选择官方安装脚本（无需重复安装）：
+也可以使用官方安装脚本（无需重复安装）：
 
 ```bash
 curl -fsSL https://install.microsandbox.dev | sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-**版本要求：**本指南的动态挂载功能需要 `msb modify --help` 包含 `--volume` 和 `--volume-rm`。如缺失，请升级至包含对应能力的官方版本。以本地帮助输出为准；不能仅凭主分支文档假设稳定版具备全部功能。
+**版本要求：** `msb modify --help` 应包含 `--volume`、`--volume-rm`；`msb inspect NAME --format json` 应返回状态和挂载配置。脚本通过 jq 检查当前配置，无法解析时拒绝修改挂载。以本机 CLI 为准，不应假定稳定版本具备主分支的全部能力。请使用本机 Microsandbox runtime，不要切换到远程后端。
 
-下载配套脚本 [mac-sandbox.sh](https://raw.githubusercontent.com/ai-12345678/ai-12345678.github.io/main/linux/mac-sandbox.sh)，保存为 `sandbox` 后安装：
+下载配套脚本 [mac-sandbox.sh](https://raw.githubusercontent.com/ai-12345678/ai-12345678.github.io/main/linux/mac-sandbox.sh)：
 
 ```bash
 curl -fL --retry 3 -o sandbox https://raw.githubusercontent.com/ai-12345678/ai-12345678.github.io/main/linux/mac-sandbox.sh
@@ -38,122 +41,132 @@ export PATH="$HOME/.local/bin:$PATH"
 sandbox --help
 ```
 
-如需长期使用，将下面一行加入 `~/.zshrc`（如已配置，无须重复添加）：
+如需长期使用，将 PATH 配置加入 `~/.zshrc`。使用 `command -v sandbox` 确认调用的是预期脚本。
 
-```bash
-export PATH="$HOME/.local/bin:$PATH"
+## 3. 核心兼容命令
+
+```text
+sandbox [PROJECT] [-it] [-v HOST:GUEST[:ro|rw]] [-- COMMAND [args...]]
+sandbox mount PROJECT HOST:GUEST[:ro|rw]
+sandbox mount -replace PROJECT HOST:GUEST[:ro|rw]
+sandbox mount -remove PROJECT GUEST
+sandbox status PROJECT
+sandbox --help
 ```
-
-使用 `command -v sandbox` 确认实际调用的是新脚本，而非同名程序。
-
-## 3. 日常使用
-
-```bash
-sandbox                 # 默认 demo
-sandbox demo            # 等价
-sandbox run demo        # 等价
-sandbox dev             # 另一个独立实例
-```
-
-底层始终使用：
-
-```bash
-msb run --name demo -c 2 -m 2G ubuntu:22.04 -- bash
-```
-
-首次调用时，msb 会按自身镜像缓存及拉取策略获取 OCI 镜像，并创建持久化实例；再次调用复用同名实例。正常退出 shell（`exit`）后，前台启动的实例停止，已写入持久化文件系统的数据保留；如果实例原本已在后台运行，不应假定退出终端会停止它。通过 `sandbox ls` 查看状态。
-
-### 最佳实践：首次创建、挂载数据目录、按需后台运行
-
-在 Mac 终端中执行以下步骤。首次进入 Bash 后先执行 `exit` 回到宿主机，再修改挂载。
-
-```bash
-# 1. 首次创建或进入持久化 Sandbox
-msb run --name demo -c 2 -m 2G ubuntu:22.04 -- bash
-# 在 Guest 中执行 exit，返回 Mac 终端
-
-# 2. 确认实例已停止（如果仍在运行，先执行 msb stop demo）
-msb ls
-
-# 3. 在 Mac 上准备并挂载数据目录
-mkdir -p "$HOME/sandbox-data"
-msb modify demo --volume "$HOME/sandbox-data:/data:rw"
-
-# 4. 后台启动（仅在需要持续运行时执行）
-msb start demo
-
-# 5. 进入同一个 Sandbox
-msb run --name demo -c 2 -m 2G ubuntu:22.04 -- bash
-```
-
-如果只需要交互式 Linux 环境，第 4 步可以省略，直接执行第 5 步即可；正常退出 Bash 后，由前台命令启动的实例会停止并保留持久化数据。如果已经通过 `msb start demo` 后台启动，退出交互终端不会主动停止该实例；不再使用时执行 `msb stop demo`。
-
-以后追加或调整挂载时，先退出相关会话、停止实例，再执行 `sandbox mount`，最后按需重新启动。不要在执行 `msb start demo` 后直接假定挂载可以热更新。
-
-## 4. 追加、调整和移除挂载
-
-首先至少运行一次 `sandbox demo`，然后退出其终端。在 macOS 宿主机执行：
-
-```bash
-mkdir -p "$HOME/sandbox-data"
-sandbox mount demo "$HOME/sandbox-data" /data rw
-sandbox demo
-ls -lah /data
-```
-
-等价底层命令：
-
-```bash
-msb modify demo --volume "$HOME/sandbox-data:/data:rw"
-msb run --name demo -c 2 -m 2G ubuntu:22.04 -- bash
-```
-
-追加其他挂载（例如项目目录或单个文件，实际支持以安装版本为准）：
-
-```bash
-sandbox mount demo "$PWD" /workspace rw
-sandbox mount demo "$HOME/sandbox-data/config.json" /etc/demo.json ro
-```
-
-修改已有目标的权限或源、移除挂载：
-
-```bash
-sandbox mount demo "$HOME/sandbox-data" /data ro
-sandbox unmount demo /data
-```
-
-底层移除命令为 `msb modify demo --volume-rm /data`。挂载变更在停止状态下保存，下一次启动生效；脚本不会主动终止正在运行的工作负载。如 msb 提示实例仍运行，先退出其他会话并执行 `sandbox stop demo`，再修改。不要用重复 `msb run -v ...` 修改已有同名实例的配置。
-
-`rw` 允许 Guest 修改宿主机目录里的真实文件；`ro` 用于只读访问。请勿挂载整个 Home、SSH 密钥目录、宿主机根目录等不必要的敏感资源。挂载目标原有文件可能被遮挡。卸载不是删除宿主机数据。
-
-## 5. 管理命令
 
 | 命令 | 作用 |
 |---|---|
-| `sandbox` / `sandbox demo` | 创建或复用默认实例并进入 Bash |
-| `sandbox run dev` | 创建或复用 dev |
-| `sandbox mount demo SOURCE DEST [ro\|rw]` | 修改挂载（默认 rw） |
-| `sandbox unmount demo DEST` | 删除挂载配置 |
-| `sandbox ls` | 查看全部实例 |
-| `sandbox inspect demo` | 查看实例详情 |
-| `sandbox stop demo` | 停止实例 |
-| `msb modify demo -c 4 -m 4G` | 修改资源（受版本、最大值及重启规则约束） |
-| `msb rm demo` | 删除实例及其关联状态，谨慎使用 |
+| `sandbox` | 临时环境，退出后由 msb 回收 |
+| `sandbox ./demo` | 创建或复用持久化 Project 并进入 Bash |
+| `sandbox ./demo -it -- /bin/sh` | 指定交互 Shell |
+| `sandbox ./demo -- uname -m` | 执行单条命令，透传参数及退出码 |
+| `sandbox ./demo -v HOST:GUEST[:ro\|rw]` | 启动时登记挂载 |
+| `sandbox mount ./demo HOST:GUEST[:ro\|rw]` | 追加挂载，不静默覆盖已有映射 |
+| `sandbox mount -replace ./demo HOST:GUEST[:ro\|rw]` | 替换已有挂载 |
+| `sandbox mount -remove ./demo GUEST` | 移除挂载配置 |
+| `sandbox status ./demo` | 查看项目状态及配置 |
 
-## 6. 验证持久化与挂载
+PROJECT 选项可放在目录前后；`--` 后的内容原样传给 Guest。首次创建项目时，自动创建 `PROJECT/files` 并读写共享到 Guest 的 `/home/work`；Guest 的持久化系统盘由 msb 管理，不在自研 Linux sandbox 的 `PROJECT/.sandbox/rootfs` 中。
 
-1. `sandbox demo` 后执行 `echo persisted > /root/sandbox-test.txt`，然后 `exit`。
-2. 在宿主机创建 `mkdir -p "$HOME/sandbox-data"`，写入 `echo host > "$HOME/sandbox-data/host-test.txt"`。
-3. 执行 `sandbox mount demo "$HOME/sandbox-data" /data rw`，再执行 `sandbox demo`。
-4. 在 Guest 执行 `cat /root/sandbox-test.txt /data/host-test.txt`，应分别看到 `persisted` 与 `host`；执行 `echo guest > /data/guest-test.txt`。
-5. 退出后，在宿主机执行 `cat "$HOME/sandbox-data/guest-test.txt"`，应看到 `guest`。
-6. 执行 `sandbox ls`，检查状态。
+### 最佳实践：首次创建、挂载数据目录、重新进入
 
-## 7. 实现边界
+```bash
+# 1. 首次创建或进入持久化 Sandbox
+sandbox ./demo
+# 在 Guest 中执行 exit，返回 Mac 终端
 
-- 使用 macOS 自带 Bash 3.2 兼容语法，不要求额外 Python、Go 或 GNU realpath。
-- 不自己复制、删除、解包镜像，不改变 msb 的缓存、隔离和资源管理策略。
-- 对名字、路径、挂载模式和 CLI 功能做基本检查；不自动创建宿主机挂载目录，也不自动替换已有实例。
-- 脚本的参数传递通过模拟 msb 测试；尚未在真实 Apple Silicon Mac 或 MicroVM 中运行。第 6 节为实际验收步骤。
+# 2. 查看项目状态（退出所有会话后修改挂载）
+sandbox status ./demo
+
+# 3. 在 Mac 上准备并挂载数据目录
+mkdir -p "$HOME/sandbox-data"
+sandbox mount ./demo "$HOME/sandbox-data:/data:rw"
+
+# 4. 再次进入同一个 Sandbox
+sandbox ./demo
+
+# 5. Guest 中验证
+ls -lah /data
+```
+
+第 3 步的底层等价命令为（在 Mac 宿主机执行）：
+
+```bash
+digest=$(printf '%s' "$(cd ./demo && pwd -P)" | shasum -a 256)
+name="sandbox-${digest:0:24}"
+msb modify "$name" --volume "$HOME/sandbox-data:/data:rw"
+```
+
+直接调用 msb 会绕过 wrapper 的挂载冲突检查；仅执行两种写法之一。若要使用 msb 自身的实例管理功能，可使用 `msb inspect "$name"`、`msb stop "$name"`、`msb start "$name"`，这些是底层原生命令，不是 wrapper 新增的子命令。
+
+如果是旧版脚本创建的名为 `demo` 的 msb 实例，其底层挂载命令仍为：
+
+```bash
+msb modify demo --volume "$HOME/sandbox-data:/data:rw"
+```
+
+旧版实例不会自动迁移或删除；新版 `sandbox ./demo` 使用目录哈希作为名称，会建立不同的实例。需要继续使用旧环境时，仍可直接操作 `msb run --name demo ubuntu:22.04 -- bash`。
+
+## 4. 挂载管理
+
+```bash
+# 启动时追加挂载
+sandbox ./demo -v "$HOME/sandbox-data:/data:ro"
+
+# 追加独立目标（先退出所有会话）
+sandbox mount ./demo "$HOME/sandbox-data:/data:ro"
+
+# 调整已有目标
+sandbox mount -replace ./demo "$HOME/sandbox-data:/data:rw"
+
+# 移除已有目标
+sandbox mount -remove ./demo /data
+```
+
+以上是不同阶段的示例；同一映射重复登记没有副作用。普通 mount 遇到已有目标但源或权限不同会拒绝，必须使用 `-replace`。对应底层为 `msb modify NAME --volume HOST:GUEST:MODE` 与 `msb modify NAME --volume-rm GUEST`。
+
+外部挂载默认 `ro`，与自研 macOS CLI 的默认值一致；需要修改宿主文件时显式指定 `rw`。Microsandbox 支持的文件及读写挂载能力不等于自研原生 macOS 后端的能力，实际以安装版本为准。源路径须为已存在的绝对路径，目标须为规范绝对路径。为避免遮挡系统目录和默认工作区，wrapper 拒绝保留路径及其子路径（包括 `/proc`、`/sys`、`/dev`、`/tmp`、`/home/work`、`/workspace`、`/exchange`）和互相重叠的挂载目标。
+
+本 wrapper 不实现运行中热挂载或自动重启；新增、替换、移除均应在实例停止后操作，下次启动生效。重复登记相同映射不需要改变运行状态。`rw` 会修改宿主真实文件，不是 COW；移除挂载不会删除宿主数据。不要挂载整个 Home、SSH 密钥目录等敏感资源。
+
+## 5. 兼容边界
+
+| 接口 | 支持情况 |
+|---|---|
+| PROJECT 路径、默认 Bash、`-- COMMAND`、`-it` | 支持核心调用 |
+| `-v`、`mount`、`mount -replace`、`mount -remove` | 支持停止状态下持久化配置 |
+| `status PROJECT` | 使用 msb inspect，输出格式不完全一致 |
+| `-r`、`-priv`、`-dry-run`、`-w`、`-timeout`、`-port-offset`、Linux namespace/cgroup 参数 | 暂不封装；明确拒绝，不静默忽略 |
+| `debug`、`completion`、`cleanup`、镜像导出、PROJECT/run 自动生成 | 暂不实现 |
+
+不再提供旧 wrapper 的 `sandbox run`、`sandbox ls`、`sandbox inspect`、`sandbox stop`、`sandbox unmount`；也不新增 `sandbox start`。底层特有功能直接使用 `msb`。如果 Project 名恰好与子命令同名，使用 `./名称`。
+
+## 6. 验证
+
+```bash
+sandbox ./demo
+# Guest:
+echo persisted > /root/sandbox-test.txt
+exit
+
+# Host:
+mkdir -p "$HOME/sandbox-data"
+echo host > "$HOME/sandbox-data/host-test.txt"
+sandbox mount ./demo "$HOME/sandbox-data:/data:rw"
+sandbox ./demo -- cat /root/sandbox-test.txt /data/host-test.txt
+sandbox ./demo -- /bin/sh -c 'echo guest > /data/guest-test.txt'
+cat "$HOME/sandbox-data/guest-test.txt"
+sandbox status ./demo
+```
+
+应分别看到 persisted、host、guest。验证替换和移除：
+
+```bash
+sandbox mount -replace ./demo "$HOME/sandbox-data:/data:ro"
+sandbox ./demo -- cat /data/host-test.txt
+sandbox mount -remove ./demo /data
+```
+
+Bash wrapper 兼容 macOS 自带 Bash 3.2；挂载检查依赖 jq 和 msb JSON 输出。尚未在真实 Apple Silicon Mac 的 MicroVM 中验收；以上步骤用于实际验证实例复用、持久化、挂载及命令执行。
 
 参考：[Microsandbox 安装说明](https://github.com/superradcompany/microsandbox)、[CLI 命令](https://github.com/superradcompany/microsandbox/blob/main/docs/cli/sandbox-commands.mdx)、[发行版本](https://github.com/superradcompany/microsandbox/releases)。
