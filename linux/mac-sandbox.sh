@@ -148,7 +148,7 @@ case "${1:-}" in
         resolve_project "$1" no
         change_mount "$action" "$2"
         exit 0 ;;
-    run|ls|inspect|stop|start|unmount|help)
+    run|ls|inspect|stop|start|unmount|help|debug|completion|cleanup)
         fail "Unsupported subcommand: $1; use sandbox --help or ./<project>." ;;
 esac
 
@@ -160,7 +160,21 @@ while [ "$#" -gt 0 ]; do
         -v)
             [ "$#" -ge 2 ] || fail '-v requires HOST:GUEST[:ro|rw].'
             parse_mount "$2"
-            specs[$volume_count]="$volume"; volume_count=$((volume_count + 1)); shift 2 ;;
+            i=0; duplicate=no
+            while [ "$i" -lt "$volume_count" ]; do
+                prior="${specs[$i]}"; prior_target="${prior#*:}"; prior_target="${prior_target%:*}"
+                if [ "$prior_target" = "$target" ]; then
+                    [ "$prior" = "$volume" ] || fail "Conflicting -v target: $target"
+                    duplicate=yes
+                elif [[ "$target" == "$prior_target/"* || "$prior_target" == "$target/"* ]]; then
+                    fail "Overlapping -v target: $target"
+                fi
+                i=$((i + 1))
+            done
+            if [ "$duplicate" = no ]; then
+                specs[$volume_count]="$volume"; volume_count=$((volume_count + 1))
+            fi
+            shift 2 ;;
         -*) fail "Unsupported option: $1" ;;
         *)
             [ -z "$project_arg" ] || fail 'Only one PROJECT is allowed; put commands after --.'
