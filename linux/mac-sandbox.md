@@ -63,6 +63,33 @@ msb run --name demo -c 2 -m 2G ubuntu:22.04 -- bash
 
 首次调用时，msb 会按自身镜像缓存及拉取策略获取 OCI 镜像，并创建持久化实例；再次调用复用同名实例。正常退出 shell（`exit`）后，前台启动的实例停止，已写入持久化文件系统的数据保留；如果实例原本已在后台运行，不应假定退出终端会停止它。通过 `sandbox ls` 查看状态。
 
+### 最佳实践：首次创建、挂载数据目录、按需后台运行
+
+在 Mac 终端中执行以下步骤。首次进入 Bash 后先执行 `exit` 回到宿主机，再修改挂载。
+
+```bash
+# 1. 首次创建或进入持久化 Sandbox
+msb run --name demo -c 2 -m 2G ubuntu:22.04 -- bash
+# 在 Guest 中执行 exit，返回 Mac 终端
+
+# 2. 确认实例已停止（如果仍在运行，先执行 msb stop demo）
+msb ls
+
+# 3. 在 Mac 上准备并挂载数据目录
+mkdir -p "$HOME/sandbox-data"
+sandbox mount demo "$HOME/sandbox-data" /data rw
+
+# 4. 后台启动（仅在需要持续运行时执行）
+msb start demo
+
+# 5. 进入同一个 Sandbox
+msb run --name demo -c 2 -m 2G ubuntu:22.04 -- bash
+```
+
+如果只需要交互式 Linux 环境，第 4 步可以省略，直接执行第 5 步即可；正常退出 Bash 后，由前台命令启动的实例会停止并保留持久化数据。如果已经通过 `msb start demo` 后台启动，退出交互终端不会主动停止该实例；不再使用时执行 `msb stop demo`。
+
+以后追加或调整挂载时，先退出相关会话、停止实例，再执行 `sandbox mount`，最后按需重新启动。不要在执行 `msb start demo` 后直接假定挂载可以热更新。
+
 ## 4. 追加、调整和移除挂载
 
 首先至少运行一次 `sandbox demo`，然后退出其终端。在 macOS 宿主机执行：
