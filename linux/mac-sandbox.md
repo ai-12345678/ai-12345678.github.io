@@ -77,7 +77,7 @@ msb ls
 
 # 3. 在 Mac 上准备并挂载数据目录
 mkdir -p "$HOME/sandbox-data"
-sandbox mount demo "$HOME/sandbox-data" /data rw
+msb modify demo --volume "$HOME/sandbox-data:/data:rw"
 
 # 4. 后台启动（仅在需要持续运行时执行）
 msb start demo
