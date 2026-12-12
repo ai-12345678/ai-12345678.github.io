@@ -1,32 +1,26 @@
 # macOS Apple Silicon Sandbox 使用指南
 
-在 Mac 上进入准备存放项目的目录，运行 `sandbox ./demo` 即可进入 Linux 沙盒。Mac 和 Linux 使用同一个 `sandbox` 命令。Apple Silicon 安装包会自动调用本机的 Microsandbox（`msb`），并在 Mac 和沙盒之间转发端口。日常启动、执行命令和挂载目录都用 `sandbox`，在 Mac 上以普通用户运行。
+在 Apple Silicon Mac 上，用 Homebrew 安装 `sandbox` 后，运行 `sandbox ./demo` 就能进入一个持久化的 Ubuntu 环境。项目文件可以在 Mac 和沙盒之间双向读写，两端也可以通过 `localhost` 访问对方的服务。
 
-## 安装
+## 通过 Homebrew 安装
 
-在 Apple Silicon Mac 上安装官方运行时。已有 `msb` 的用户可直接检查其版本和 `exec` 选项，当前构建需要支持 `--local` 和 `--stream`。
+当前版本仅支持 Apple Silicon（M 系列），不支持 Intel Mac。安装包来自[公开的 Homebrew Tap](https://github.com/ai-12345678/homebrew-tap#sandbox)，无需登录 GitHub 或申请源码仓库权限。Homebrew 会自动安装官方 Microsandbox 运行时（`msb`）。
 
-```bash
-brew install superradcompany/tap/microsandbox
-msb --version
-msb exec --help
-```
-
-用有主仓库读取权限的 GitHub 账号登录，下载下面的 Apple Silicon 安装包，保存到 `~/Downloads`。本文对应 PR #28 的预览构建 `04fa5d2`，归档内含 `sandbox` 和内嵌的端口代理。[下载 sandbox-darwin-arm64.tar.gz](https://github.com/ai-12345678/sandbox/blob/9e1a0290b289c6bd7b4170fd543f64cb67b883df/preview/sandbox-darwin-arm64.tar.gz?raw=true) · [查看版本说明](https://github.com/ai-12345678/sandbox/pull/28)
+在 Mac 终端中以普通用户执行以下命令。两条 `brew trust` 分别授权安装指定的运行时和命令行工具。
 
 ```bash
-archive="$HOME/Downloads/sandbox-darwin-arm64.tar.gz"
-mkdir -p "$HOME/.local/bin"
-printf '%s  %s\n' '2ac9a088e5353e17840d9c7f1fe56e82d497c078e6c95e767ade5f221c025fd1' "$archive" |
-  shasum -a 256 -c - &&
-  tar -xzf "$archive" -C "$HOME/.local/bin" sandbox
-
-export PATH="$HOME/.local/bin:$PATH"
-command -v sandbox
+brew tap superradcompany/tap
+brew tap ai-12345678/tap
+brew trust --formula superradcompany/tap/microsandbox
+brew trust --formula ai-12345678/tap/sandbox
+brew install ai-12345678/tap/sandbox
 sandbox --help
+brew test ai-12345678/tap/sandbox
 ```
 
-`command -v sandbox` 应指向刚安装的 `~/.local/bin/sandbox`。如需每个新终端都能找到它，将上面的 `export PATH` 行加入 `~/.zshrc`。
+`brew test` 会验证代码签名、帮助命令和 Zsh 补全。首次启动虚拟机时，再按下一节检查 Linux 环境。
+
+如果以前手动安装过 `sandbox`，运行 `type -a sandbox` 检查优先使用的版本。若第一项是旧的 `~/.local/bin/sandbox`，可先用 `"$(brew --prefix ai-12345678/tap/sandbox)/bin/sandbox" --help` 验证新版，再调整 `PATH` 顺序。
 
 ## 创建项目并再次进入
 
@@ -36,15 +30,18 @@ sandbox --help
 sandbox ./demo
 ```
 
-进入后，`pwd` 应显示 `/home/work`。输入 `exit` 回到 Mac，继续使用同一个项目：
+进入后运行 `pwd`，应显示 `/home/work`。输入 `exit` 回到 Mac，再用以下命令查看状态或重新进入项目。
 
 ```bash
 sandbox status ./demo          # 查看实例状态
-sandbox ./demo -- uname -m     # 在沙盒中执行单条命令
+sandbox ./demo -- uname -m     # 查看 Linux 架构，预期为 aarch64
+sandbox ./demo -- uname -n     # 查看 Linux 主机名
 sandbox ./demo                 # 重新进入同一实例
 ```
 
-实例按 Mac 项目目录的规范绝对路径复用。退出终端后，已安装的软件和系统盘中的文件会保留；再开一个终端执行相同命令也能进入同一环境。
+同一个项目目录会复用系统盘，已安装的软件和文件会保留。另开一个 Mac 终端，在同一路径执行 `sandbox ./demo`，也能进入同一环境。
+
+从 `2026.12.11` 预览版起，新项目的 Linux 主机名按创建日期和序号生成，例如 `sandbox-20261211-001`。每个 Mac 用户按北京时间每天从 `001` 开始编号。升级前创建的项目保留原主机名。
 
 ## 与 Mac 共享文件
 
@@ -113,3 +110,31 @@ sandbox status ./demo
 ```
 
 下次仍用 `sandbox ./demo` 启动。
+
+## 更新 Homebrew 版本
+
+```bash
+brew update
+brew upgrade ai-12345678/tap/sandbox
+```
+
+如果项目正在运行，先保存工作，再按上一节的方法停止并重新启动项目，以加载新版端口代理。
+
+## 手动下载安装包（可选）
+
+已经通过 Homebrew 安装的用户可以跳过本节。要手动安装预览版 `2026.12.11`（构建 `b09f533`），请将 [ARM64 安装包](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/be7c4fa85ed04cd4de6c852f141e652700c828e1/dist/sandbox/2026.12.11/sandbox-darwin-arm64.tar.gz) 和 [SHA256SUMS](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/be7c4fa85ed04cd4de6c852f141e652700c828e1/dist/sandbox/2026.12.11/SHA256SUMS) 保存到 `~/Downloads`。压缩包内的 `sandbox` 已内嵌端口代理，仍需在 Mac 上安装 `msb`。
+
+```bash
+brew tap superradcompany/tap
+brew trust --formula superradcompany/tap/microsandbox
+brew install superradcompany/tap/microsandbox
+
+(
+  cd "$HOME/Downloads" &&
+  shasum -a 256 -c SHA256SUMS &&
+  mkdir -p "$HOME/.local/bin" &&
+  tar -xzf sandbox-darwin-arm64.tar.gz -C "$HOME/.local/bin" sandbox
+) && "$HOME/.local/bin/sandbox" --help
+```
+
+校验成功后，将 `export PATH="$HOME/.local/bin:$PATH"` 加入 `~/.zshrc`，打开新终端后用 `command -v sandbox` 确认路径。
