@@ -2,11 +2,9 @@
 
 在 Apple Silicon Mac 上，用 Homebrew 安装 `sandbox` 后，运行 `sandbox ./demo` 就能进入一个持久化的 Ubuntu 环境。项目文件可以在 Mac 和沙盒之间双向读写，两端也可以通过 `localhost` 访问对方的服务。
 
-## 通过 Homebrew 安装
+## 首次安装
 
-当前版本仅支持 Apple Silicon（M 系列），不支持 Intel Mac。安装包来自[公开的 Homebrew Tap](https://github.com/ai-12345678/homebrew-tap#sandbox)，无需登录 GitHub 或申请源码仓库权限。Homebrew 会自动安装官方 Microsandbox 运行时（`msb`）。
-
-在 Mac 终端中以普通用户执行以下命令。两条 `brew trust` 分别授权安装指定的运行时和命令行工具。
+适用于已安装 [Homebrew](https://brew.sh/zh-cn/) 的 Apple Silicon Mac（M 系列）。Intel Mac 暂不支持。请在 Mac 终端以普通用户运行，无需 `sudo`。
 
 ```bash
 brew tap superradcompany/tap
@@ -14,13 +12,19 @@ brew tap ai-12345678/tap
 brew trust --formula superradcompany/tap/microsandbox
 brew trust --formula ai-12345678/tap/sandbox
 brew install ai-12345678/tap/sandbox
+```
+
+前两条命令添加软件源，接着只信任指定的两个软件包。最后一条命令从[公开的 Homebrew Tap](https://github.com/ai-12345678/homebrew-tap#sandbox) 安装 `sandbox`，并自动安装官方 Microsandbox 运行时（`msb`）。无需登录 GitHub、手动解压或另行安装端口代理。
+
+## 验证安装
+
+```bash
 sandbox --help
+msb --version
 brew test ai-12345678/tap/sandbox
 ```
 
-`brew test` 会验证代码签名、帮助命令和 Zsh 补全。首次启动虚拟机时，再按下一节检查 Linux 环境。
-
-如果以前手动安装过 `sandbox`，运行 `type -a sandbox` 检查优先使用的版本。若第一项是旧的 `~/.local/bin/sandbox`，可先用 `"$(brew --prefix ai-12345678/tap/sandbox)/bin/sandbox" --help` 验证新版，再调整 `PATH` 顺序。
+前两条命令应分别显示 Sandbox 帮助和 Microsandbox 版本。`brew test` 检查签名、帮助命令和 Zsh 补全。要验证虚拟机能否启动，请继续创建项目。
 
 ## 创建项目并再次进入
 
@@ -111,30 +115,32 @@ sandbox status ./demo
 
 下次仍用 `sandbox ./demo` 启动。
 
-## 更新 Homebrew 版本
+## 升级与旧版迁移
+
+### 已通过 Homebrew 安装
 
 ```bash
 brew update
 brew upgrade ai-12345678/tap/sandbox
+brew list --versions ai-12345678/tap/sandbox
 ```
 
-如果项目正在运行，先保存工作，再按上一节的方法停止并重新启动项目，以加载新版端口代理。
+升级后，如果项目仍在运行，先保存工作，再按上一节的方法停止并重新启动项目，以加载新版端口代理。已有项目会保留原来的系统盘和主机名。
 
-## 手动下载安装包（可选）
+### 曾手动安装到 ~/.local/bin
 
-已经通过 Homebrew 安装的用户可以跳过本节。要手动安装预览版 `2026.12.11`（构建 `b09f533`），请将 [ARM64 安装包](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/be7c4fa85ed04cd4de6c852f141e652700c828e1/dist/sandbox/2026.12.11/sandbox-darwin-arm64.tar.gz) 和 [SHA256SUMS](https://raw.githubusercontent.com/ai-12345678/homebrew-tap/be7c4fa85ed04cd4de6c852f141e652700c828e1/dist/sandbox/2026.12.11/SHA256SUMS) 保存到 `~/Downloads`。压缩包内的 `sandbox` 已内嵌端口代理，仍需在 Mac 上安装 `msb`。
+先按本文开头的步骤通过 Homebrew 安装，再检查当前终端优先使用哪个程序。
 
 ```bash
-brew tap superradcompany/tap
-brew trust --formula superradcompany/tap/microsandbox
-brew install superradcompany/tap/microsandbox
-
-(
-  cd "$HOME/Downloads" &&
-  shasum -a 256 -c SHA256SUMS &&
-  mkdir -p "$HOME/.local/bin" &&
-  tar -xzf sandbox-darwin-arm64.tar.gz -C "$HOME/.local/bin" sandbox
-) && "$HOME/.local/bin/sandbox" --help
+type -a sandbox
+"$(brew --prefix ai-12345678/tap/sandbox)/bin/sandbox" --help
 ```
 
-校验成功后，将 `export PATH="$HOME/.local/bin:$PATH"` 加入 `~/.zshrc`，打开新终端后用 `command -v sandbox` 确认路径。
+如果第一项仍是旧的 `~/.local/bin/sandbox`，可在当前终端临时优先使用 Homebrew 版本。
+
+```bash
+export PATH="$(brew --prefix)/bin:$PATH"
+command -v sandbox
+```
+
+确认路径指向 Homebrew 后，使用 Zsh 的用户可将上面的 `export` 行放到 `~/.zshrc` 中设置 `~/.local/bin` 的语句之后。重新打开终端，再运行 `command -v sandbox` 确认。
