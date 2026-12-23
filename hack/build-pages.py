@@ -3,7 +3,7 @@
 
 Rules:
 - Copy the hand-written home page and publishable content directories to _site/.
-- Keep hand-written Kubernetes HTML unchanged.
+- Copy the Sandbox download app as static files, without article export controls.
 - Generate a sibling HTML page for every Markdown file under linux/, agents/, lang/, golang/, models/, network/, asm/, speech/, webrtc/, cpp/, and tcp/.
 - Keep the original Markdown files available for download.
 - Export each document as its own EPUB, and list the articles in opds.xml.
@@ -24,8 +24,14 @@ from epub_export import article_epub_path, build_article_epubs
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
-CONTENT_DIRS = (ROOT / "linux", ROOT / "agents", ROOT / "lang", ROOT / "golang", ROOT / "models", ROOT / "network", ROOT / "asm", ROOT / "speech", ROOT / "webrtc", ROOT / "cpp", ROOT / "tcp")
-PUBLISH_ENTRIES = ("index.html", "download", "assets", "kubernetes", "linux", "agents", "lang", "golang", "models", "network", "asm", "speech", "webrtc", "cpp", "tcp")
+# Download apps are prebuilt. Only documentation directories need Markdown conversion.
+STATIC_APPS = ("sandbox",)
+CONTENT_DIRS = tuple(ROOT / name for name in (
+    "linux", "agents", "lang", "golang", "models", "network", "asm", "speech", "webrtc", "cpp", "tcp",
+))
+PUBLISH_ENTRIES = (
+    "index.html", "download", "assets", "kubernetes", *(path.name for path in CONTENT_DIRS), *STATIC_APPS,
+)
 PDF_ASSET = Path("assets", "pdf-export.js")
 EPUB_STYLE = Path("assets", "epub-export.css")
 
@@ -188,7 +194,9 @@ def copy_publish_entries() -> None:
     for entry_name in PUBLISH_ENTRIES:
         source = ROOT / entry_name
         target = SITE / entry_name
-        if source.is_dir():
+        if entry_name in STATIC_APPS:
+            shutil.copytree(source, target, ignore=shutil.ignore_patterns("src"))
+        elif source.is_dir():
             shutil.copytree(source, target)
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -199,6 +207,8 @@ def inject_export_controls(generated_pages: set[Path]) -> int:
     """Attach download controls to the hand-written pages and keep PDF exports available."""
     injected = 0
     for html_path in SITE.rglob("*.html"):
+        if html_path.relative_to(SITE).parts[0] in STATIC_APPS:
+            continue
         if html_path in (SITE / "index.html", SITE / "download" / "index.html"):
             continue
         page = html_path.read_text(encoding="utf-8")
@@ -255,7 +265,7 @@ def main() -> None:
     document_sources = {
         page: generated_pages.get(page, ROOT / page.relative_to(SITE))
         for entry in PUBLISH_ENTRIES
-        if entry not in ("assets", "download") and (SITE / entry).is_dir()
+        if entry not in ("assets", "download", *STATIC_APPS) and (SITE / entry).is_dir()
         for page in (SITE / entry).rglob("*.html")
     }
     article_count = build_article_epubs(SITE, document_sources, source_root=ROOT)

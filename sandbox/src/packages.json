@@ -1,0 +1,29 @@
+[
+  {
+    "name": "sandbox",
+    "os": "darwin",
+    "arch": "arm64",
+    "rev": "ebee7f3",
+    "file": "sandbox-darwin-arm64-ebee7f3.tar.gz",
+    "mb": 5.25,
+    "sha": "931eb9822318e68697bc6dddbedcf653135fd4b52778ef4cbb40e39a4d7cf820"
+  },
+  {
+    "name": "sandbox",
+    "os": "linux",
+    "arch": "amd64",
+    "rev": "8675aef",
+    "file": "sandbox-linux-amd64-8675aef.tar.gz",
+    "mb": 4.3,
+    "sha": "882131bca4594b88ddc7748980333840afe9e15d3e4a988824fe2c26e869c81c"
+  },
+  {
+    "name": "sandbox",
+    "os": "linux",
+    "arch": "arm64",
+    "rev": "8675aef",
+    "file": "sandbox-linux-arm64-8675aef.tar.gz",
+    "mb": 3.86,
+    "sha": "32275444a44e9a53316eaf4e808d119466373df4f1af12659047babf37cb3030"
+  }
+]
