@@ -36,7 +36,7 @@ write('../index.html',`<!doctype html>
 <meta name="theme-color" content="#ffffff">
 <title>Sandbox · 下载与使用文档</title>
 <meta name="description" content="下载适用于 macOS ARM64、Linux AMD64 和 ARM64 的 Sandbox，查看 Homebrew 安装、命令行用法与本地和远程 MCP 接入指南。">
-<link rel="icon" href="./favicon.svg">
+<link rel="icon" href="./favicon.svg?v=blue">
 <link rel="stylesheet" href="./style.css?v=${style}">
 <script defer src="./app.js?v=${hash(app).slice(0,12)}"></script>
 </head>

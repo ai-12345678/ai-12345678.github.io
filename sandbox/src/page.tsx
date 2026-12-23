@@ -92,8 +92,8 @@ export default function Page(){
  <Steps blocks={mcp===0?local(client,os===1):mcp===1?remote:help}/>
  <div className="end"><Offline/><a className="sub" href="#docs">安装与使用文档<ChevronRight size={15}/></a></div></article>}
  function faq(){return <article className="single faq"><h1>常见问题</h1>{faqs.map(([t,a],i)=><details key={i+"-"+key} open={String(i)===key||(!key&&!i)}><summary>{t}<ChevronDown size={19}/></summary><p>{a}</p></details>)}<div className="end"><Offline/><a href="#mcp/trouble" className="sub">MCP 连接排查<ChevronRight size={16}/></a></div></article>}
- return <><header><div className="shell head"><a className="brand" href="#download"><img src="./favicon.svg" alt=""/>Sandbox</a><nav>{links()}</nav>
+ return <><header><div className="shell head"><a className="brand" href="#download"><img src="./favicon.svg?v=blue" alt=""/>Sandbox</a><nav>{links()}</nav>
  <div className="tools"><button className="search" onClick={search} aria-label="搜索文档"><Search size={17}/><span>搜索文档</span><kbd><Command size={12}/> K</kbd></button><a className="tap" href={tap} target="_blank" rel="noreferrer"><Package size={18}/>Homebrew Tap<ExternalLink size={14}/></a><div className="mobile relative"><button className="icon" aria-label="菜单" onClick={()=>setMenu(menu==="nav"?"":"nav")}><Menu/></button>{menu==="nav"&&<div className="dropdown">{links()}<a href={tap} target="_blank" rel="noreferrer">Homebrew Tap</a></div>}</div></div></div></header>
  <main className="shell">{page==="download"?home():page==="docs"?docs():page==="mcp"?mcpPage():faq()}</main>
- <footer className="shell"><a href="#download" className="brand"><img src="./favicon.svg" alt=""/>Sandbox</a><a className="sub" href="./downloads/SHA256SUMS.txt" download><FileCheck2 size={16}/>SHA256SUMS</a><Offline/></footer>{pop()}</>
+ <footer className="shell"><a href="#download" className="brand"><img src="./favicon.svg?v=blue" alt=""/>Sandbox</a><a className="sub" href="./downloads/SHA256SUMS.txt" download><FileCheck2 size={16}/>SHA256SUMS</a><Offline/></footer>{pop()}</>
 }
