@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react"
 import {Download,BookOpen,ChevronDown,Copy,Check,Search,Menu,X,Terminal,GitCommitHorizontal,FileCheck2,ChevronRight,Fingerprint,Command,Plug,Monitor,Cloud,LifeBuoy,Package,FileText,ExternalLink} from "lucide-react"
 import packs from "./packages.json"
-import {chips,systems,descriptors,labels,quick,sum,topics,faqs,clients,local,remote,help} from "./guide"
+import {npmURL,npmSteps,chips,systems,descriptors,labels,quick,sum,topics,faqs,clients,local,remote,help} from "./guide"
 import {Platform} from "./platform"
 const nav=[["download","下载中心"],["docs","使用文档"],["mcp","MCP 接入"],["faq","常见问题"]]
 const tap="https://github.com/ai-12345678/homebrew-tap#sandbox"
@@ -19,7 +19,7 @@ function Steps({blocks}:{blocks:string[][]}){return <div className="steps">{bloc
 function Offline(){
  function download(){
  const block=([title,text,cmd]:string[])=>"### "+title+"\n\n"+text+"\n\n"+(cmd?"~~~\n"+cmd+"\n~~~\n\n":"")
- const body="# Sandbox 使用手册\n\n"+packs.map((p,i)=>labels[i]+" · "+p.file+" · SHA-256 "+p.sha).join("\n\n")+"\n\n"+[3,0,1,2].map(i=>"## "+(labels[i]||"Homebrew")+" 安装\n\n"+quick(i).map(b=>block([b.title,b.text,b.code])).join("")).join("")+"\n以下项目操作以已加入 PATH 的 sandbox 为例，Linux 项目命令按需加 sudo。\n\n"+topics.slice(1).filter(t=>t.id!=="mcp").map(t=>"## "+t.title+"\n\n"+t.intro+"\n\n"+t.blocks.map(block).join("")).join("")+clients.map((c,i)=>"## MCP · "+c[0]+"（macOS 示例，Linux 在初始化命令前加 sudo）\n\n"+local(i,false).map(block).join("")).join("")+"## 远程 MCP\n\n"+remote.map(block).join("")+"## MCP 排查\n\n"+help.map(block).join("")+"## 常见问题\n\n"+faqs.map(block).join("")
+ const body="# Sandbox 使用手册\n\n"+packs.map((p,i)=>labels[i]+" · "+p.file+" · SHA-256 "+p.sha).join("\n\n")+"\n\n## npm 与 npx\n\n"+npmSteps.map(block).join("")+[3,0,1,2].map(i=>"## "+(labels[i]||"Homebrew")+" 安装\n\n"+quick(i).map(b=>block([b.title,b.text,b.code])).join("")).join("")+"\n以下项目操作以已加入 PATH 的 sandbox 为例，Linux 项目命令按需加 sudo。\n\n"+topics.slice(1).filter(t=>t.id!=="mcp").map(t=>"## "+t.title+"\n\n"+t.intro+"\n\n"+t.blocks.map(block).join("")).join("")+clients.map((c,i)=>"## MCP · "+c[0]+"（macOS 示例，Linux 在初始化命令前加 sudo）\n\n"+local(i,false).map(block).join("")).join("")+"## 远程 MCP\n\n"+remote.map(block).join("")+"## MCP 排查\n\n"+help.map(block).join("")+"## 常见问题\n\n"+faqs.map(block).join("")
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:"text/markdown;charset=utf-8"}));a.download="Sandbox-Guide.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
  return <button className="sub" onClick={download}><FileText size={16}/>下载离线文档</button>
@@ -28,7 +28,10 @@ function Install({initial=3}:{initial?:number}){
  const [pkg,setPkg]=useState(initial)
  const [mode,setMode]=useState(0)
  const linux=pkg===1||pkg===2
- return <><Tabs items={["Homebrew",...labels]} active={pkg===3?0:pkg+1} set={n=>{setPkg(n?n-1:3);setMode(0)}}/>
+ const tabs=<Tabs items={["Homebrew","npm / npx",...labels]} active={pkg>=3?pkg-3:pkg+2} set={n=>{setPkg(n<2?n+3:n-2);setMode(0)}}/>
+ if(pkg===4)return <>{tabs}<div className="packageLine"><Package size={17}/>官网直装 · 未发布到 npm 仓库<a href={npmURL} download><Download size={14}/>下载 .tgz</a><a href={npmURL+".sha256"} download>SHA-256</a></div>
+ <Steps blocks={npmSteps}/><a className="sub" href="#docs/priv">Linux 特权模式 -priv<ChevronRight size={16}/></a></>
+ return <>{tabs}
  <div className="packageLine">{pkg===3?<><Package size={17}/>Apple Silicon · Tap 2026.12.20<a href={tap} target="_blank" rel="noreferrer">查看配方<ExternalLink size={13}/></a></>:<><Package size={17}/>{packs[pkg].file}<a href={locationOf(pkg)} download><Download size={14}/>下载</a></>}</div>
  {linux&&<div className="installmode"><Tabs items={["普通模式","特权模式 -priv"]} active={mode} set={setMode}/><a href="#docs/priv" className="sub">查看 -priv 示例<ChevronRight size={15}/></a></div>}
  <Steps blocks={quick(pkg,linux&&mode===1).map(b=>[b.title,b.text,b.code])}/>
@@ -37,6 +40,7 @@ function Install({initial=3}:{initial?:number}){
 }
 export default function Page(){
  const [hash,setHash]=useState("download"),[menu,setMenu]=useState(""),[modal,setModal]=useState(""),[q,setQ]=useState("")
+ const [npmMode,setNpmMode]=useState(0)
  const [client,setClient]=useState(0),[os,setOS]=useState(0)
  const dialog=useRef<HTMLDialogElement>(null)
  const [section,key,extra]=hash.split("/")
@@ -54,7 +58,7 @@ export default function Page(){
  useEffect(()=>{if(modal){dialog.current?.showModal();dialog.current?.querySelector("input")?.focus()}else dialog.current?.close()},[modal])
  const mcpLinks=[["local","本地接入"],["cloud","远程 HTTPS"],["trouble","工具与排查"]]
  const mcp=key==="cloud"?1:key==="trouble"?2:0
- const results=[...topics.filter(t=>t.id!=="mcp").map(t=>[t.title,"docs/"+t.id,t.intro+JSON.stringify(t.blocks)]),...mcpLinks.map(([k,n],i)=>["MCP · "+n,"mcp/"+k,JSON.stringify([clients,remote,help][i])]),...faqs.map(([n,a],i)=>[n,"faq/"+i,a])]
+ const results=[["npm / npx 安装","docs/start/npm",JSON.stringify(npmSteps)],...topics.filter(t=>t.id!=="mcp").map(t=>[t.title,"docs/"+t.id,t.intro+JSON.stringify(t.blocks)]),...mcpLinks.map(([k,n],i)=>["MCP · "+n,"mcp/"+k,JSON.stringify([clients,remote,help][i])]),...faqs.map(([n,a],i)=>[n,"faq/"+i,a])]
  function pop(){
  const i=Number(modal),p=packs[i]
  return <dialog ref={dialog} onCancel={close} onClick={e=>{if(e.target===e.currentTarget)close()}}><div className="popup">
@@ -68,7 +72,7 @@ export default function Page(){
  <h1>Sandbox<span>_</span></h1>
  <p>为 AI Agent 和开发工具打造的轻量级 Linux 沙箱。<br/>一条命令创建独立环境，在 macOS 和 Linux 上运行。</p>
  <div className="actions"><div className="relative"><button className="btn primary" onClick={()=>setMenu(menu==="download"?"":"download")}><Download size={19}/>下载 Sandbox<ChevronDown size={17}/></button>
- {menu==="download"&&<div className="dropdown">{packs.map((p,i)=><a key={i} href={locationOf(i)} download onClick={close}><Platform p={p.os}/>{labels[i]}<Download size={16}/></a>)}</div>}</div>
+ {menu==="download"&&<div className="dropdown">{packs.map((p,i)=><a key={i} href={locationOf(i)} download onClick={close}><Platform p={p.os}/>{labels[i]}<Download size={16}/></a>)}<a href="#docs/start/npm"><Package size={18}/>npm / npx<ChevronRight size={16}/></a></div>}</div>
  <a className="btn" href="#docs/start"><BookOpen size={18}/>快速开始</a></div>
  </div></section>
  <div className="row"><h2>选择下载平台</h2><button className="sub" onClick={()=>setModal("arch")}><Terminal size={16}/>如何查看架构？</button></div>
@@ -77,13 +81,17 @@ export default function Page(){
  <a className="download" aria-label={"下载 "+labels[i]} href={locationOf(i)} download title={p.file}><Download size={21}/></a></div>
  <div className="cardbottom"><GitCommitHorizontal size={16}/><code>{p.rev}</code><i/>{p.mb} MB<button onClick={()=>setModal(String(i))}>SHA-256<Fingerprint size={15}/></button></div>
  </section>)}</div>
+ <div className="brew"><div className="row"><h2>通过 npm 安装</h2><a className="sub" href="#docs/start/npm">安装与卸载<ChevronRight size={16}/></a></div>
+ <p>官网直装包自动选择 macOS ARM64 或 Linux AMD64 / ARM64。Mac 需另装 Microsandbox。</p>
+ <Tabs items={["npm 全局安装","npx 临时运行"]} active={npmMode} set={setNpmMode}/>
+ <Code value={npmSteps[npmMode][2].split("\n")[0]}/></div>
  <div className="brew"><div className="row"><h2>通过 Homebrew 安装</h2><a className="sub" href="#docs/start">完整安装步骤<ChevronRight size={16}/></a></div>
  <p>适用于 Apple Silicon Mac，自动安装 Microsandbox 依赖。Tap 版本为 2026.12.20。</p><Code value="brew install ai-12345678/tap/sandbox"/></div>
  <div className="guides">{[["使用文档","从启动项目到镜像拉取、挂载与迁移","docs"],["MCP 接入","连接 Codex、Claude Code 和 agy","mcp"],["常见问题","检查架构、依赖和运行环境","faq"]].map(([t,b,n],i)=>{const I=[BookOpen,Plug,LifeBuoy][i];return <a key={n} href={"#"+n}><I size={21}/><b>{t}</b><p>{b}</p></a>})}</div>
  </>}
  function docs(){return <div className="doclayout"><aside><h3>使用文档</h3>{topics.map(t=><a key={t.id} href={t.id==="mcp"?"#mcp":"#docs/"+t.id} className={t.id===topic.id?"current":""}>{t.title}</a>)}<Offline/></aside>
  <article><h1>{topic.title}</h1><p>{topic.intro}</p>
- {topic.id==="start"?<Install key={extra} initial={["0","1","2"].includes(extra)?Number(extra):3}/>:<>{topic.id!=="priv"&&<div className="tip">示例使用 PATH 中的 sandbox。Linux 项目操作需加 sudo，镜像下载与补全可用普通用户运行。{["project","resources"].includes(topic.id)&&<a href="#docs/priv">查看 Linux 特权模式示例<ChevronRight size={15}/></a>}</div>}<Steps blocks={topic.blocks}/></>}
+ {topic.id==="start"?<Install key={extra} initial={extra==="npm"?4:["0","1","2"].includes(extra)?Number(extra):3}/>:<>{topic.id!=="priv"&&<div className="tip">示例使用 PATH 中的 sandbox。Linux 项目操作需加 sudo，镜像下载与补全可用普通用户运行。{["project","resources"].includes(topic.id)&&<a href="#docs/priv">查看 Linux 特权模式示例<ChevronRight size={15}/></a>}</div>}<Steps blocks={topic.blocks}/></>}
  <div className="end"><a className="sub" href="#download"><Download size={16}/>下载中心</a><a className="sub" href="#mcp"><Plug size={16}/>MCP 接入</a></div></article></div>}
  function mcpPage(){return <article className="single"><h1>MCP 接入</h1><p>让 Agent 在宿主机运行，通过 MCP 在沙箱内读写文件、安装依赖、编译和测试。</p>
  <div className="modes">{mcpLinks.map(([id,n],i)=>{const I=[Monitor,Cloud,LifeBuoy][i];return <a key={id} href={"#mcp/"+id} className={mcp===i?"chosen":""}><I size={19}/>{n}</a>})}</div>

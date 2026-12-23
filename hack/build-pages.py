@@ -15,6 +15,8 @@ import html
 import os
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
@@ -242,6 +244,13 @@ def main() -> None:
         shutil.rmtree(SITE)
     SITE.mkdir(parents=True)
     copy_publish_entries()
+
+    # Keep each npm URL tied to its own checksums and launcher. No network access
+    # or install scripts are needed to pack the already-published executables.
+    downloads = SITE / "sandbox/downloads"
+    for recipe in sorted((ROOT / "sandbox/src/npm").glob("*/pack.py")):
+        subprocess.run([sys.executable, str(recipe)], check=True,
+                       env={**os.environ, "SANDBOX_PAGES_DOWNLOADS": str(downloads)})
 
     generated_pages = {}
     for content_dir in CONTENT_DIRS:

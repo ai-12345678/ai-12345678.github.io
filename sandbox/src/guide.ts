@@ -3,6 +3,14 @@ export const systems=["macOS","Linux","Linux"]
 export const chips=["Apple Silicon","AMD64","ARM64"]
 export const labels=["macOS ARM64","Linux AMD64","Linux ARM64"]
 export const descriptors=["Apple M 系列芯片","Intel / AMD · x86_64","ARM · aarch64"]
+export const npmURL="https://ai-12345678.github.io/sandbox/downloads/sandbox-0.1.0.tgz"
+export const npmSteps=[
+ ["全局安装","已安装 Node.js 和 npm 后，复制完整链接安装。若已有同名命令，先用 command -v sandbox 确认来源。","npm install -g "+npmURL+"\nsandbox --help"],
+ ["用 npx 临时试运行","无需全局安装。请保留网址，直接输入 npx sandbox 会运行其他项目。不要用 sudo 执行 npx。","npx "+npmURL+" --help"],
+ ["macOS · Apple Silicon","如已安装 Microsandbox（msb），可跳过第一行。全局安装后以普通用户运行。","brew install superradcompany/tap/microsandbox\nsandbox ./demo"],
+ ["Linux · AMD64 / ARM64","全局安装后，确认命令来自可信目录。新项目需指定基础镜像，建议先用普通模式。",'sudo "$(command -v sandbox)" ./demo -r ubuntu:22.04'],
+ ["卸载命令行工具","不会删除已有项目。","npm uninstall -g @ai-12345678/sandbox"]
+]
 export const brew=[
 "brew tap superradcompany/tap",
 "brew tap ai-12345678/tap",
@@ -29,7 +37,7 @@ export function quick(i:number,privileged=false){
  ]
 }
 export const topics=[
- {id:"start",title:"安装与快速开始",intro:"先按宿主机的系统与 CPU 选择安装方式。Apple Silicon 推荐使用 Homebrew，也可以直接下载压缩包。",blocks:[]},
+ {id:"start",title:"安装与快速开始",intro:"已安装 Node.js 可用 npm 或 npx。Apple Silicon 也可用 Homebrew，手动安装请选择对应的系统与架构。",blocks:[]},
  {id:"project",title:"项目与命令执行",intro:"项目目录保存配置、工作区和运行状态。示例从宿主终端执行，使用已加入 PATH 的 sandbox。",blocks:[
  ["进入项目","下方以已建好的 demo 为例。直接进入会打开交互式 Bash，双横线后可传单条命令。","sandbox ./demo\nsandbox ./demo -- /bin/ls -la /home/work"],
  ["管理后台项目","exit 只退出当前终端。stop 会结束项目内任务并释放相关资源，请先保存工作。","sandbox list\nsandbox status ./demo\nsandbox stop ./demo"],

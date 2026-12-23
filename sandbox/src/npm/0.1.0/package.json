@@ -1,0 +1,12 @@
+{
+  "name": "@ai-12345678/sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sandbox CLI for Apple Silicon Macs and Linux x86_64 / ARM64",
+  "homepage": "https://ai-12345678.github.io/sandbox/",
+  "license": "UNLICENSED",
+  "bin": { "sandbox": "bin/sandbox" },
+  "files": ["bin/sandbox", "native/", "THIRD_PARTY_NOTICES.txt"],
+  "os": ["darwin", "linux"],
+  "cpu": ["arm64", "x64"]
+}
