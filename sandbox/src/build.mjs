@@ -33,7 +33,7 @@ write('../index.html',`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101113">
+<meta name="theme-color" content="#ffffff">
 <title>Sandbox · 下载与使用文档</title>
 <meta name="description" content="下载适用于 macOS ARM64、Linux AMD64 和 ARM64 的 Sandbox，查看 Homebrew 安装、命令行用法与本地和远程 MCP 接入指南。">
 <link rel="icon" href="./favicon.svg">
