@@ -43,7 +43,7 @@ export const topics=[
  ["本次临时挂载","在宿主执行。额外挂载通过 -v 传入，不写入项目启动配置。示例把一个已有目录以只读方式挂到 /mnt/data。","mkdir -p \"$HOME/sandbox-data\"\nsudo ./sandbox -priv ./demo -v \"$HOME/sandbox-data:/mnt/data:ro\" -- ls -la /mnt/data"],
  ["CPU、内存与子进程","特权会话单独创建挂载命名空间，共享调用者的进程、网络和 cgroup 视图。会话及其子进程仍受宿主或上级 cgroup 的配额约束。可在宿主和项目内分别查看 cgroup 路径。","cat /proc/self/cgroup\nsudo ./sandbox -priv ./demo -- cat /proc/self/cgroup"],
  ["退出与普通模式","status 不跟踪独立特权进程，stop 也不会替你结束它们。先退出特权终端并结束相关任务，之后省略 -priv 即可按普通模式使用项目。","sudo ./sandbox ./demo"],
- ["与其他功能搭配","限制网络或有待审核的 COW 副本时不能使用 -priv。MCP 按普通项目权限运行，无法通过工具调用开启特权。若需要 MCP，请先按普通模式初始化项目。",""]
+ ["与其他功能搭配","限制网络或有待审核的 COW 副本时不能使用 -priv。Linux 远程 MCP 可由服务端在启动时指定 -priv，本地 stdio MCP 和普通远程服务保持原权限。客户端无法通过工具调用开启特权。",""]
  ]},
  {id:"images",title:"镜像拉取与代理",intro:"Sandbox 内置镜像拉取功能，可以把指定架构的镜像保存为 tar。默认方式无需启动 Docker。",blocks:[
  ["按目标机器选择架构","下例在当前电脑上为 Linux x86_64 下载 Ubuntu。ARM64 目标机请把 linux/amd64 换成 linux/arm64。","sandbox pull ubuntu:22.04 --platform linux/amd64 -o ubuntu.tar"],
@@ -85,7 +85,7 @@ export const topics=[
 ]
 export const faqs=[
  ["如何确认要下载哪个架构？","在目标电脑运行 uname -s 和 uname -m。Darwin + arm64 选 macOS ARM64，Linux + x86_64 选 Linux AMD64，Linux + aarch64 或 arm64 选 Linux ARM64。Mac 可在“关于本机”确认是否为 Apple 芯片。本站未提供 Intel Mac 版。"],
- ["Homebrew 和手动下载是同一构建吗？","Homebrew 配方版本为 2026.12.20（4510663），会安装 Microsandbox 依赖。本站 Mac 手动安装包来自 ebee7f3，Linux 来自 8675aef。构建号用于区分产物，不代表正式版本号。"],
+ ["Homebrew 和手动下载是同一构建吗？","Homebrew 配方版本为 2026.12.20（4510663），会安装 Microsandbox 依赖。本站手动安装包的构建号分别为 "+packages.map((p,i)=>labels[i]+" "+p.rev).join("、")+"。构建号用于区分产物，不代表正式版本号。"],
  ["Linux 首次运行为什么找不到 Ubuntu Base？","本站压缩包只包含 sandbox。首次创建项目请执行 sudo ./sandbox ./demo -r ubuntu:22.04，或使用 -r 指定匹配本机架构的本地镜像归档。"],
  ["必须先安装 Docker 吗？","Linux 可直接拉取镜像。Apple Silicon Mac 上的项目依赖 Microsandbox。只有明确使用 sandbox pull --docker 时才需要 Docker CLI 和可用的 Docker Engine。"],
  ["如何确认安装包完整？","点击下载卡片里的 SHA-256，复制当前压缩包的校验值或校验命令。在文件所在目录执行命令并确认显示 OK。校验失败请停止安装并重新下载。"],
@@ -117,7 +117,7 @@ export const remote=[
  ["结束和重连","退出本地客户端不会关闭服务器。服务端按 Ctrl+C 会结束这次 MCP 服务和对应任务，项目后台仍保留。默认自签名证书和密钥随服务重启更新，请用新打印的命令重连。使用自备证书时不会提供 /server.crt。",""]
 ]
 export const help=[
- ["MCP 能否使用 -priv？","MCP 通过普通项目会话执行命令。-priv 仅对当次 Linux 命令行调用有效，无法传递给本地或远程 MCP。仅用 -priv 创建的项目，请先在宿主以普通模式打开一次，再从项目根目录启动客户端。","sudo sandbox ./demo -- /bin/true"],
+ ["MCP 能否使用 -priv？","仅 Linux 远程 MCP 支持。服务端启动时加 -priv，命令和子进程沿用宿主服务的资源配额。仅限可信客户端，持有密钥即可用宿主机 root 权限执行命令。请把示例 IP 换成服务器内网地址并限制访问来源。重启服务时省略 -priv 即可恢复普通模式。","sudo sandbox ./demo -mcp-port 8787 -priv -mcp-host 10.0.0.5"],
  ["可用工具","list_files 与 search 用于浏览和搜索。read_file、view_image 用于读取。write_file 会替换整个文件，edit_file 按唯一匹配编辑。exec 在沙箱内执行命令，默认目录为 /home/work。",""],
  ["环境变量没有保留","每次 exec 都是新的非交互 Shell。把加载 SDK 和构建放在同一次调用里。示例适用于已安装对应 ESP-IDF 的环境。","bash -lc 'source /opt/esp/idf/export.sh && idf.py build'"],
  ["Linux 上无法连接","在启动客户端的同一终端更新 sudo 授权，再以普通用户重新启动客户端。项目必须已初始化。","sudo -v"],
