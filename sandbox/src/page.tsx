@@ -26,9 +26,12 @@ function Offline(){
 }
 function Install({initial=3}:{initial?:number}){
  const [pkg,setPkg]=useState(initial)
- return <><Tabs items={["Homebrew",...labels]} active={pkg===3?0:pkg+1} set={n=>setPkg(n?n-1:3)}/>
+ const [mode,setMode]=useState(0)
+ const linux=pkg===1||pkg===2
+ return <><Tabs items={["Homebrew",...labels]} active={pkg===3?0:pkg+1} set={n=>{setPkg(n?n-1:3);setMode(0)}}/>
  <div className="packageLine">{pkg===3?<><Package size={17}/>Apple Silicon · Tap 2026.12.20<a href={tap} target="_blank" rel="noreferrer">查看配方<ExternalLink size={13}/></a></>:<><Package size={17}/>{packs[pkg].file}<a href={locationOf(pkg)} download><Download size={14}/>下载</a></>}</div>
- <Steps blocks={quick(pkg).map(b=>[b.title,b.text,b.code])}/>
+ {linux&&<div className="installmode"><Tabs items={["普通模式","特权模式 -priv"]} active={mode} set={setMode}/><a href="#docs/priv" className="sub">查看 -priv 示例<ChevronRight size={15}/></a></div>}
+ <Steps blocks={quick(pkg,linux&&mode===1).map(b=>[b.title,b.text,b.code])}/>
  <h3>后续使用</h3><p>压缩包解压后可直接运行 ./sandbox。要使用文档中的 sandbox 命令，请将已校验的程序安装到 PATH 里的可信目录。Homebrew 用户跳过此步。</p>
  {pkg!==3&&<Code value={pkg===0?'mkdir -p "$HOME/.local/bin"\ninstall -m 755 ./sandbox "$HOME/.local/bin/sandbox"\nexport PATH="$HOME/.local/bin:$PATH"':'sudo install -m 755 ./sandbox /usr/local/bin/sandbox'}/>}</>
 }
@@ -80,7 +83,7 @@ export default function Page(){
  </>}
  function docs(){return <div className="doclayout"><aside><h3>使用文档</h3>{topics.map(t=><a key={t.id} href={t.id==="mcp"?"#mcp":"#docs/"+t.id} className={t.id===topic.id?"current":""}>{t.title}</a>)}<Offline/></aside>
  <article><h1>{topic.title}</h1><p>{topic.intro}</p>
- {topic.id==="start"?<Install key={extra} initial={["0","1","2"].includes(extra)?Number(extra):3}/>:<><div className="tip">示例使用 PATH 中的 sandbox。Linux 项目操作需加 sudo，镜像下载与补全可用普通用户运行。</div><Steps blocks={topic.blocks}/></>}
+ {topic.id==="start"?<Install key={extra} initial={["0","1","2"].includes(extra)?Number(extra):3}/>:<>{topic.id!=="priv"&&<div className="tip">示例使用 PATH 中的 sandbox。Linux 项目操作需加 sudo，镜像下载与补全可用普通用户运行。{["project","resources"].includes(topic.id)&&<a href="#docs/priv">查看 Linux 特权模式示例<ChevronRight size={15}/></a>}</div>}<Steps blocks={topic.blocks}/></>}
  <div className="end"><a className="sub" href="#download"><Download size={16}/>下载中心</a><a className="sub" href="#mcp"><Plug size={16}/>MCP 接入</a></div></article></div>}
  function mcpPage(){return <article className="single"><h1>MCP 接入</h1><p>让 Agent 在宿主机运行，通过 MCP 在沙箱内读写文件、安装依赖、编译和测试。</p>
  <div className="modes">{mcpLinks.map(([id,n],i)=>{const I=[Monitor,Cloud,LifeBuoy][i];return <a key={id} href={"#mcp/"+id} className={mcp===i?"chosen":""}><I size={19}/>{n}</a>})}</div>

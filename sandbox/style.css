@@ -144,3 +144,5 @@ footer.shell{margin-top:24px;flex-wrap:wrap;gap:16px;justify-content:space-betwe
 article h1{font-size:1.8rem}.single{margin:32px auto}.modes{gap:17px;font-size:.92rem}.modes svg{display:none}.tabs button{padding:7px 9px;font-size:.85rem}.popup{padding:18px}.tip{font-size:.91rem}.options{gap:10px}
 }
 @media(max-width:370px){.btn{font-size:.86rem;padding:0 9px}.hero h1{font-size:3.25rem}.drawing{height:180px}.cardbottom{gap:6px}.modes{gap:12px}.brand{font-size:1.15rem}.hero p{font-size:.92rem}}
+.installmode{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-top:20px}
+.tip a{color:var(--orange);gap:2px}

@@ -11,13 +11,21 @@ export const brew=[
 "brew install ai-12345678/tap/sandbox"
 ].join("\n")
 export function sum(i:number){const p=packages[i];return "printf '%s  %s\\n' "+p.sha+" "+p.file+" | "+(i===0?"shasum -a 256":"sha256sum")+" -c -"}
-export function quick(i:number){
+export const privWarning="仅用于 Linux 上的可信项目。通过 sudo 启动后，程序可控制宿主进程和设备。请先确认镜像、代码及依赖可信。"
+export const privStart="sudo ./sandbox -priv ./demo -r ubuntu:22.04"
+export const privResume="sudo ./sandbox -priv ./demo"
+export function quick(i:number,privileged=false){
  const byBrew=i===3,mac=i===0||byBrew,p=packages[i]
  const cli=byBrew?"sandbox":mac?"./sandbox":"sudo ./sandbox"
  return [
  {title:byBrew?"使用 Homebrew 安装":"校验并解压",text:byBrew?"适用于 Apple Silicon。先确认信任这两个 Tap，安装时会一并安装 Microsandbox。":"在下载目录执行校验，确认输出 OK 后再解压到空目录。"+(mac?"已安装 msb 时可以跳过安装依赖的命令。":"安装包仅含命令行程序，首次启动需指定镜像或本地 rootfs。"),code:byBrew?brew:sum(i)+" &&\n  tar -xzf "+p.file+(mac?"\nbrew install superradcompany/tap/microsandbox":"")},
+ ...(!mac&&privileged?[
+ {title:"首次启动特权会话",text:privWarning+" 首次创建项目时，用 -r 指定镜像。",code:privStart},
+ {title:"再次以特权模式进入",text:"在沙箱中用 exit 退出。下次进入时复用系统盘，仍需显式传入 -priv。普通 status 不跟踪独立特权会话。",code:privResume}
+ ]:[
  {title:"创建第一个项目",text:mac?"以普通用户运行。首次启动由 Microsandbox 按需拉取 Ubuntu，进入 /home/work。":"Linux 使用原生隔离，需要可写的 cgroup 和 namespace 支持。此命令为新项目拉取 Ubuntu 镜像。",code:cli+" ./demo"+(mac?"":" -r ubuntu:22.04")},
  {title:"退出并重新进入",text:"在沙箱中输入 exit 返回宿主终端。项目会继续在后台运行。在宿主执行下面两条命令，查看状态并重新进入。",code:cli+" status ./demo\n"+cli+" ./demo"}
+ ])
  ]
 }
 export const topics=[
@@ -27,6 +35,15 @@ export const topics=[
  ["管理后台项目","exit 只退出当前终端。stop 会结束项目内任务并释放相关资源，请先保存工作。","sandbox list\nsandbox status ./demo\nsandbox stop ./demo"],
  ["文件交换","宿主的 ./demo/files 对应沙箱内的 /home/work。默认直接写入，编辑前请确认当前操作的是哪份文件。","sandbox ./demo -- pwd"],
  ["命令补全","使用 Zsh 时先启用补全系统。Bash 用户可改用下方最后一条命令。","autoload -Uz compinit && compinit\nsource <(sandbox completion zsh)\n\n# Bash\nsource <(sandbox completion bash)"]
+ ]},
+ {id:"priv",title:"Linux 特权模式 -priv",intro:privWarning,blocks:[
+ ["首次启动","适用于 Linux AMD64 和 ARM64。以下命令在解压目录执行，已安装到 PATH 时可把 ./sandbox 换成 sandbox。新项目用 -r 指定镜像。",privStart],
+ ["再次进入已有项目","在终端输入 exit 返回宿主。已有项目直接复用原系统盘。-priv 只影响本次调用，每次使用都要明确指定。使用映射 UID 的项目需另建目录。",privResume],
+ ["执行单条命令","也可以把 -priv 写在项目路径后、双横线前。以下示例在具备 NVIDIA 驱动和工具的主机上查看 GPU 进程。","sudo ./sandbox ./demo -priv -- nvidia-smi"],
+ ["本次临时挂载","在宿主执行。额外挂载通过 -v 传入，不写入项目启动配置。示例把一个已有目录以只读方式挂到 /mnt/data。","mkdir -p \"$HOME/sandbox-data\"\nsudo ./sandbox -priv ./demo -v \"$HOME/sandbox-data:/mnt/data:ro\" -- ls -la /mnt/data"],
+ ["CPU、内存与子进程","特权会话单独创建挂载命名空间，共享调用者的进程、网络和 cgroup 视图。会话及其子进程仍受宿主或上级 cgroup 的配额约束。可在宿主和项目内分别查看 cgroup 路径。","cat /proc/self/cgroup\nsudo ./sandbox -priv ./demo -- cat /proc/self/cgroup"],
+ ["退出与普通模式","status 不跟踪独立特权进程，stop 也不会替你结束它们。先退出特权终端并结束相关任务，之后省略 -priv 即可按普通模式使用项目。","sudo ./sandbox ./demo"],
+ ["与其他功能搭配","限制网络或有待审核的 COW 副本时不能使用 -priv。MCP 按普通项目权限运行，无法通过工具调用开启特权。若需要 MCP，请先按普通模式初始化项目。",""]
  ]},
  {id:"images",title:"镜像拉取与代理",intro:"Sandbox 内置镜像拉取功能，可以把指定架构的镜像保存为 tar。默认方式无需启动 Docker。",blocks:[
  ["按目标机器选择架构","下例在当前电脑上为 Linux x86_64 下载 Ubuntu。ARM64 目标机请把 linux/amd64 换成 linux/arm64。","sandbox pull ubuntu:22.04 --platform linux/amd64 -o ubuntu.tar"],
@@ -61,7 +78,7 @@ export const topics=[
  ["Linux 资源限制","普通会话受 cgroup 约束。先查看进程所属的 cgroup，再按宿主的 v1 或 v2 层级查看 CPU、内存和 PID 上限。-priv 会改变隔离边界，仅适用于可信工作负载。","sudo sandbox ./demo -- cat /proc/self/cgroup"]
  ]},
  {id:"migrate",title:"项目迁移与升级",intro:"先保存并退出正在运行的任务。复制整个项目，包括隐藏的 .sandbox/ 目录。",blocks:[
- ["复制项目","以下为 Linux 示例，macOS 去掉 sudo。等待 stop 成功后复制，目标目录应尚不存在。","sudo sandbox stop ./demo\nsudo cp -a ./demo ./demo2\nsudo sandbox ./demo2"],
+ ["复制项目","先单独退出所有 -priv 会话。以下为 Linux 示例，macOS 去掉 sudo。等待 stop 成功后复制，目标目录应尚不存在。","sudo sandbox stop ./demo\nsudo cp -a ./demo ./demo2\nsudo sandbox ./demo2"],
  ["跨机器迁移","目标机需使用相同系统和 CPU 架构。保留文件权限、UID/GID 与 ACL，核对外部挂载目录。不要把宿主授权文件 ~/.sandbox/host.key 一起复制。",""],
  ["升级 Homebrew 版","停止旧版本任务后升级。手动安装的用户请从下载中心获取新包，校验并替换旧程序。","brew update && brew upgrade ai-12345678/tap/sandbox\nbrew list --versions sandbox"]
  ]}
@@ -72,7 +89,7 @@ export const faqs=[
  ["Linux 首次运行为什么找不到 Ubuntu Base？","本站压缩包只包含 sandbox。首次创建项目请执行 sudo ./sandbox ./demo -r ubuntu:22.04，或使用 -r 指定匹配本机架构的本地镜像归档。"],
  ["必须先安装 Docker 吗？","Linux 可直接拉取镜像。Apple Silicon Mac 上的项目依赖 Microsandbox。只有明确使用 sandbox pull --docker 时才需要 Docker CLI 和可用的 Docker Engine。"],
  ["如何确认安装包完整？","点击下载卡片里的 SHA-256，复制当前压缩包的校验值或校验命令。在文件所在目录执行命令并确认显示 OK。校验失败请停止安装并重新下载。"],
- ["退出终端后如何重新进入？","输入 exit 仅退出当前终端。再次运行 sandbox ./demo 即可进入原项目。要结束后台任务请先保存工作，再运行 sandbox stop ./demo。Linux 请按安装方式补上 sudo 和程序路径。"],
+ ["退出终端后如何重新进入？","普通模式下，输入 exit 仅退出当前终端。再次运行 sandbox ./demo 即可进入原项目。要结束后台任务请先保存工作，再运行 sandbox stop ./demo。Linux 请按安装方式补上 sudo 和程序路径。"],
  ["Mac 无法启动或磁盘空间不足怎么办？","先用 msb --version 确认依赖可用。使用 sandbox ./demo -- df -h / /tmp /home/work 区分系统盘和工作区，按文档的磁盘章节扩容。"],
  ["下载后出现 Permission denied 怎么办？","解压后执行 ls -l ./sandbox 检查执行权限。确认校验通过后，可使用 chmod +x ./sandbox 恢复权限。若当前目录禁止执行，请换到可执行目录。"]
 ]
@@ -100,6 +117,7 @@ export const remote=[
  ["结束和重连","退出本地客户端不会关闭服务器。服务端按 Ctrl+C 会结束这次 MCP 服务和对应任务，项目后台仍保留。默认自签名证书和密钥随服务重启更新，请用新打印的命令重连。使用自备证书时不会提供 /server.crt。",""]
 ]
 export const help=[
+ ["MCP 能否使用 -priv？","MCP 通过普通项目会话执行命令。-priv 仅对当次 Linux 命令行调用有效，无法传递给本地或远程 MCP。仅用 -priv 创建的项目，请先在宿主以普通模式打开一次，再从项目根目录启动客户端。","sudo sandbox ./demo -- /bin/true"],
  ["可用工具","list_files 与 search 用于浏览和搜索。read_file、view_image 用于读取。write_file 会替换整个文件，edit_file 按唯一匹配编辑。exec 在沙箱内执行命令，默认目录为 /home/work。",""],
  ["环境变量没有保留","每次 exec 都是新的非交互 Shell。把加载 SDK 和构建放在同一次调用里。示例适用于已安装对应 ESP-IDF 的环境。","bash -lc 'source /opt/esp/idf/export.sh && idf.py build'"],
  ["Linux 上无法连接","在启动客户端的同一终端更新 sudo 授权，再以普通用户重新启动客户端。项目必须已初始化。","sudo -v"],
