@@ -20,8 +20,12 @@ export const brew=[
 ].join("\n")
 export function sum(i:number){const p=packages[i];return "printf '%s  %s\\n' "+p.sha+" "+p.file+" | "+(i===0?"shasum -a 256":"sha256sum")+" -c -"}
 export const privWarning="仅用于 Linux 上的可信项目。通过 sudo 启动后，程序可控制宿主进程和设备。请先确认镜像、代码及依赖可信。"
-export const privStart="sudo ./sandbox -priv ./demo -r ubuntu:22.04"
-export const privResume="sudo ./sandbox -priv ./demo"
+function privCommands(cli:string){
+ const resume="sudo "+cli+" -priv ./demo"
+ return {start:resume+" -r ubuntu:22.04",resume}
+}
+export const {start:privStart,resume:privResume}=privCommands("./sandbox")
+const installedPriv=privCommands("sandbox")
 export function quick(i:number,privileged=false){
  const byBrew=i===3,mac=i===0||byBrew,p=packages[i]
  const cli=byBrew?"sandbox":mac?"./sandbox":"sudo ./sandbox"
@@ -31,8 +35,10 @@ export function quick(i:number,privileged=false){
  {title:"首次启动特权会话",text:privWarning+" 首次创建项目时，用 -r 指定镜像。",code:privStart},
  {title:"再次以特权模式进入",text:"在沙箱中用 exit 退出。下次进入时复用系统盘，仍需显式传入 -priv。普通 status 不跟踪独立特权会话。",code:privResume}
  ]:[
- {title:"创建第一个项目",text:mac?"以普通用户运行。首次启动由 Microsandbox 按需拉取 Ubuntu，进入 /home/work。":"Linux 使用原生隔离，需要可写的 cgroup 和 namespace 支持。此命令为新项目拉取 Ubuntu 镜像。",code:cli+" ./demo"+(mac?"":" -r ubuntu:22.04")},
- {title:"退出并重新进入",text:"在沙箱中输入 exit 返回宿主终端。项目会继续在后台运行。在宿主执行下面两条命令，查看状态并重新进入。",code:cli+" status ./demo\n"+cli+" ./demo"}
+ {title:byBrew?"macOS · 创建第一个项目":"创建第一个项目",text:mac?"以普通用户运行。首次启动由 Microsandbox 按需拉取 Ubuntu，进入 /home/work。":"Linux 使用原生隔离，需要可写的 cgroup 和 namespace 支持。此命令为新项目拉取 Ubuntu 镜像。",code:cli+" ./demo"+(mac?"":" -r ubuntu:22.04")},
+ ...(byBrew?[{title:"Linux · 首次以特权模式启动",text:"仅在已将 sandbox 安装到 PATH 的 Linux 主机上执行。-priv 让程序获得宿主机 root 权限，仅用于可信镜像和代码。新项目用 -r 指定镜像。",code:installedPriv.start}]:[]),
+ {title:byBrew?"macOS · 退出并重新进入":"退出并重新进入",text:"在沙箱中输入 exit 返回宿主终端。项目会继续在后台运行。在宿主执行下面两条命令，查看状态并重新进入。",code:cli+" status ./demo\n"+cli+" ./demo"},
+ ...(byBrew?[{title:"Linux · 再次以特权模式进入",text:"在沙箱中输入 exit 返回宿主终端。再次进入会复用系统盘。-priv 只对本次调用生效，仅在可信项目上使用。status 不跟踪独立的特权会话。",code:installedPriv.resume}]:[])
  ])
  ]
 }
