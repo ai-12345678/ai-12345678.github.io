@@ -151,3 +151,7 @@ article h1{font-size:1.8rem}.single{margin:32px auto}.modes{gap:17px;font-size:.
 @media(max-width:370px){.btn{font-size:.86rem;padding:0 9px}.hero h1{font-size:3.25rem}.drawing{height:180px}.cardbottom{gap:6px}.modes{gap:12px}.brand{font-size:1.15rem}.hero p{font-size:.92rem}}
 .installmode{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-top:20px}
 .tip a{color:var(--accent);gap:2px}
+
+.release-links{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-top:18px;font-size:.92rem}
+.release-links a{color:var(--accent);gap:2px}
+@media(max-width:680px){.release-links strong{width:100%}}

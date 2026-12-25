@@ -3,9 +3,10 @@ export const systems=["macOS","Linux","Linux"]
 export const chips=["Apple Silicon","AMD64","ARM64"]
 export const labels=["macOS ARM64","Linux AMD64","Linux ARM64"]
 export const descriptors=["Apple M 系列芯片","Intel / AMD · x86_64","ARM · aarch64"]
-export const npmURL="https://ai-12345678.github.io/sandbox/downloads/sandbox-0.1.0.tgz"
+export const npmVersion="0.1.1"
+export const npmURL="https://ai-12345678.github.io/sandbox/downloads/sandbox-"+npmVersion+".tgz"
 export const npmSteps=[
- ["全局安装","已安装 Node.js 和 npm 后，复制完整链接安装。若已有同名命令，先用 command -v sandbox 确认来源。","npm install -g "+npmURL+"\nsandbox --help"],
+ ["全局安装","官网直装包 "+npmVersion+" 包含 Linux AMD64 / ARM64 "+packages[1].rev+" 和 macOS ARM64 "+packages[0].rev+"。安装 Node.js 和 npm 后，复制完整链接安装或升级。若已有同名命令，先用 command -v sandbox 确认来源。","npm install -g "+npmURL+"\nsandbox --help"],
  ["用 npx 临时试运行","无需全局安装。请保留网址，直接输入 npx sandbox 会运行其他项目。不要用 sudo 执行 npx。","npx "+npmURL+" --help"],
  ["macOS · Apple Silicon","如已安装 Microsandbox（msb），可跳过第一行。全局安装后以普通用户运行。","brew install superradcompany/tap/microsandbox\nsandbox ./demo"],
  ["Linux · AMD64 / ARM64","全局安装后，确认命令来自可信目录。新项目需指定基础镜像，建议先用普通模式。",'sudo "$(command -v sandbox)" ./demo -r ubuntu:22.04'],
@@ -50,6 +51,14 @@ export const topics=[
  ["文件交换","宿主的 ./demo/files 对应沙箱内的 /home/work。默认直接写入，编辑前请确认当前操作的是哪份文件。","sandbox ./demo -- pwd"],
  ["命令补全","使用 Zsh 时先启用补全系统。Bash 用户可改用下方最后一条命令。","autoload -Uz compinit && compinit\nsource <(sandbox completion zsh)\n\n# Bash\nsource <(sandbox completion bash)"]
  ]},
+ {id:"shell",title:"终端与 Agent 环境",intro:"适用于本站 Linux "+packages[1].rev+"（AMD64 / ARM64）。换用新版后重新进入已有项目即可，系统盘、源码和自定义配置都会保留。已打开的终端继续使用原环境。",blocks:[
+ ["检查交互式 Bash","在 Linux 宿主机运行 sudo sandbox ./demo 进入已有项目，再在沙箱里运行下面两行。默认应看到 interactive 和 C.UTF-8。终端继承有效的 TERM，窗口大小随宿主终端变化。","printf '%s %s %s\\n' \"$SANDBOX_PROFILE\" \"$LANG\" \"$TERM\"\nstty size"],
+ ["命令行和 MCP 用哪个环境？","输入 exit 回到宿主机后执行下面的命令。非交互命令和 MCP 的 exec 使用 Agent 环境，默认输出 agent、C.UTF-8 和 dumb。它们不会自动加载交互式 Bash 的别名或写入历史。","sudo sandbox ./demo -- sh -c 'printf \"%s %s %s\\n\" \"$SANDBOX_PROFILE\" \"$LANG\" \"$TERM\"'"],
+ ["中文文件名和 Git","两种环境都设置 LANG 和 LC_ALL 为 C.UTF-8，TMPDIR 为 /tmp。Git 使用进程级的 core.quotepath=false 显示中文路径，不会改写 ~/.gitconfig。若镜像自带的精简版 ls 仍显示问号，可在沙箱中用 printf 查看原文件名。","printf '%s\\n' ./*"],
+ ["补全、颜色与自定义配置","默认交互式 Bash 提供 ll、la、l 和目录补全。有 bash-completion 时会自动加载。内置设置之后依次读取 ~/.bashrc 和 ~/.config/sandbox/interactive.bash。以下示例在沙箱内追加一个别名，下次进入生效。启动前设置非空的 NO_COLOR 或使用 TERM=dumb 可关闭内置配色。","mkdir -p ~/.config/sandbox\necho \"alias ll='ls -lhA'\" >> ~/.config/sandbox/interactive.bash"],
+ ["保留命令历史","默认 Bash 在每次出现提示符时追加记录。Linux 上的 ~/.bash_history 通常对应宿主项目的 files/.bash_history。迁移时复制整个项目并保留隐藏文件。分享项目前检查是否含有密钥。自定义 HISTFILE 和禁用历史的设置仍然有效。","printf '%s\\n' \"$HISTFILE\""],
+ ["在 Agent 任务中使用 SDK","每次 exec 都会启动新的 Shell。请在同一个调用中加载环境脚本并编译。下面的示例用于已安装 ESP-IDF 的沙箱，在 MCP 的 exec 中执行。","bash -lc 'source /opt/esp/idf/export.sh && idf.py build'"]
+ ]},
  {id:"priv",title:"Linux 特权模式 -priv",intro:privWarning,blocks:[
  ["首次启动","适用于 Linux AMD64 和 ARM64。以下命令在解压目录执行，已安装到 PATH 时可把 ./sandbox 换成 sandbox。新项目用 -r 指定镜像。",privStart],
  ["再次进入已有项目","在终端输入 exit 返回宿主。已有项目直接复用原系统盘。-priv 只影响本次调用，每次使用都要明确指定。使用映射 UID 的项目需另建目录。",privResume],
@@ -92,6 +101,7 @@ export const topics=[
  ["Linux 资源限制","普通会话受 cgroup 约束。先查看进程所属的 cgroup，再按宿主的 v1 或 v2 层级查看 CPU、内存和 PID 上限。-priv 会改变隔离边界，仅适用于可信工作负载。","sudo sandbox ./demo -- cat /proc/self/cgroup"]
  ]},
  {id:"migrate",title:"项目迁移与升级",intro:"先保存并退出正在运行的任务。复制整个项目，包括隐藏的 .sandbox/ 目录。",blocks:[
+ ["升级已有 Linux 项目","请按系统架构下载并校验新版程序，替换原来的 sandbox。新开终端进入原项目即可，无需重新指定镜像。重启本地 Agent 客户端以加载项目配置。远程服务请在任务结束后重启 -mcp-port，使用新输出的命令重连。","command -v sandbox\nsudo sandbox ./demo -- printenv SANDBOX_PROFILE"],
  ["复制项目","先单独退出所有 -priv 会话。以下为 Linux 示例，macOS 去掉 sudo。等待 stop 成功后复制，目标目录应尚不存在。","sudo sandbox stop ./demo\nsudo cp -a ./demo ./demo2\nsudo sandbox ./demo2"],
  ["跨机器迁移","目标机需使用相同系统和 CPU 架构。保留文件权限、UID/GID 与 ACL，核对外部挂载目录。不要把宿主授权文件 ~/.sandbox/host.key 一起复制。",""],
  ["升级 Homebrew 版","停止旧版本任务后升级。手动安装的用户请从下载中心获取新包，校验并替换旧程序。","brew update && brew upgrade ai-12345678/tap/sandbox\nbrew list --versions sandbox"]
@@ -124,7 +134,7 @@ export function local(client:number,linux:boolean){
  ...(command==="agy"?[]:[["手动接入其他客户端","仅在没有自动配置时使用。在项目根目录执行 pwd 获取绝对路径，用它替换示例中的 /path/to/demo。客户端需要能在 PATH 中找到 sandbox。",'{"mcpServers":{"sandbox":{"command":"sandbox","args":["mcp","/path/to/demo"]}}}']])
  ]
 }
-const startRemote=["在远程主机启动","在 Linux 服务器运行以下命令，macOS 去掉 sudo。将 /data/demo 换成项目路径。已有直写项目只运行第二行。保持服务运行，并将端口限制为仅可信客户端可访问。","sudo sandbox /data/demo -r ubuntu:24.04 -- /bin/true\nsudo sandbox /data/demo -mcp-port 8787"]
+const startRemote=["在远程主机启动","以下命令在 Linux 服务器运行。macOS 请使用下载中心的独立包并去掉 sudo，Homebrew 2026.12.20 尚不支持 -mcp-port。将 /data/demo 换成项目路径。已有直写项目只运行第二行。保持服务运行，并限制为仅可信客户端可访问。","sudo sandbox /data/demo -r ubuntu:24.04 -- /bin/true\nsudo sandbox /data/demo -mcp-port 8787"]
 const remoteAddress=["指定监听与访问地址","多网卡主机使用 -mcp-host 选择监听 IP。存在地址映射时，用 -mcp-url 指定真实可达的外部 URL。下方地址仅作示例，请替换主机与端口，并确认转发关系。","sudo sandbox /data/demo -mcp-port 8787 -mcp-host 10.0.0.5 -mcp-url https://dev.example.com:9443/mcp"]
 const endRemote=["结束和重连","退出本地客户端不会关闭服务器。服务端按 Ctrl+C 会结束这次 MCP 服务和对应任务，项目后台仍保留。默认自签名证书和密钥随服务重启更新，请用新打印的命令重连。使用自备证书时不会提供 /server.crt。",""]
 const verifyRemote="只用 sandbox-cloud 的 exec 执行 pwd 和 uname -s，再用 list_files 列出 /home/work。连接失败就停止，不要在本机执行。"
@@ -138,7 +148,7 @@ const remoteClaude=[
 ]
 export const agyLegacy=[
  "只看到 Codex 命令？展开兼容方法",
- "无需运行 Codex。把下方整段复制到本机 Bash 或 Zsh，回车后按提示逐项输入服务端本次输出的三个值。先填以 /mcp 结尾的 HTTPS 地址，再填 --pinnedpubkey 后的完整 sha256// 指纹，最后填 SANDBOX_MCP_API_KEY 的值。都去掉引号。仅当服务端明确使用本机已信任的自备证书时，指纹一项填 trust。请勿把密钥粘贴到网页、聊天或仓库。",
+ "当服务端是本站 macOS 构建 "+packages[0].rev+" 或只输出 Codex 命令的旧版 Linux 时，无需运行 Codex。把下方整段复制到本机 Bash 或 Zsh，回车后按提示逐项输入服务端本次输出的三个值。先填以 /mcp 结尾的 HTTPS 地址，再填 --pinnedpubkey 后的完整 sha256// 指纹，最后填 SANDBOX_MCP_API_KEY 的值。都去掉引号。仅当服务端明确使用本机已信任的自备证书时，指纹一项填 trust。请勿把密钥粘贴到网页、聊天或仓库。",
  `(
   set -e
   umask 077
@@ -186,7 +196,7 @@ SANDBOX_MCP
 )`
 ]
 const remoteAgy=[
- ["在本机执行 agy 连接命令","查看服务器的启动输出。如果只有 Codex 命令，展开下方兼容方法。如果有 Antigravity CLI 段，只复制这一段到本机 Bash 或 Zsh，包含首尾括号、中间的 JSON、结束行 SANDBOX_MCP 和 agy --no-server。两段含同一密钥，请保护终端和命令历史。",""],
+ ["在本机执行 agy 连接命令","Linux 服务端 "+packages[1].rev+" 会先打印 Codex，再打印 Antigravity CLI。只把第二段完整复制到本机 Bash 或 Zsh，保留首尾括号、JSON、结束行 SANDBOX_MCP 和 agy --no-server。本机可以是 Mac 或 Linux。两段含同一密钥，请保护终端和命令历史。",""],
  agyLegacy,
  ["确认连到了云端项目","在 agy 中按提示审核工作区和服务，输入 /mcp 确认 sandbox-cloud 已连接，再发送下面的任务。默认应看到 /home/work 和 Linux。用 sandbox-cloud 写入 /home/work 会直接修改示例服务器的 /data/demo/files/。agy 自带的本地工具仍可访问本机，请检查每次调用的服务名。",verifyRemote],
  ["本次连接用了哪些配置？","agy --no-server 启动独立会话。命令在本地临时工作区的 .agents/mcp_config.json 中写入 serverUrl、Bearer 请求头和超时。默认通过 curl --pinnedpubkey 校验公钥，再用 AGY_CA_CERT 加载临时证书。原项目的 sandbox 和全局 MCP 配置保持不变。",""],

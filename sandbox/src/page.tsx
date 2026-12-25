@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react"
 import {Download,BookOpen,ChevronDown,Copy,Check,Search,Menu,X,Terminal,GitCommitHorizontal,FileCheck2,ChevronRight,Fingerprint,Command,Plug,Monitor,Cloud,LifeBuoy,Package,FileText,ExternalLink} from "lucide-react"
 import packs from "./packages.json"
-import {npmURL,npmSteps,chips,systems,descriptors,labels,quick,sum,topics,faqs,clients,local,remote,agyLegacy,help} from "./guide"
+import {npmURL,npmVersion,npmSteps,chips,systems,descriptors,labels,quick,sum,topics,faqs,clients,local,remote,agyLegacy,help} from "./guide"
 import {Platform} from "./platform"
 const nav=[["download","下载中心"],["docs","使用文档"],["mcp","MCP 接入"],["faq","常见问题"]]
 const tap="https://github.com/ai-12345678/homebrew-tap#sandbox"
@@ -35,7 +35,7 @@ function Install({initial=3}:{initial?:number}){
  const [mode,setMode]=useState(0)
  const linux=pkg===1||pkg===2
  const tabs=<Tabs items={["Homebrew","npm / npx",...labels]} active={pkg>=3?pkg-3:pkg+2} set={n=>{setPkg(n<2?n+3:n-2);setMode(0)}}/>
- if(pkg===4)return <>{tabs}<div className="packageLine"><Package size={17}/>官网直装 · 未发布到 npm 仓库<a href={npmURL} download><Download size={14}/>下载 .tgz</a><a href={npmURL+".sha256"} download>SHA-256</a></div>
+ if(pkg===4)return <>{tabs}<div className="packageLine"><Package size={17}/>官网直装 · {npmVersion}<a href={npmURL} download><Download size={14}/>下载 .tgz</a><a href={npmURL+".sha256"} download>SHA-256</a></div>
  <Steps blocks={npmSteps}/><a className="sub" href="#docs/priv">Linux 特权模式 -priv<ChevronRight size={16}/></a></>
  return <>{tabs}
  <div className="packageLine">{pkg===3?<><Package size={17}/>Apple Silicon · Tap 2026.12.20<a href={tap} target="_blank" rel="noreferrer">查看配方<ExternalLink size={13}/></a></>:<><Package size={17}/>{packs[pkg].file}<a href={locationOf(pkg)} download><Download size={14}/>下载</a></>}</div>
@@ -99,8 +99,9 @@ export default function Page(){
  <a className="download" aria-label={"下载 "+labels[i]} href={locationOf(i)} download title={p.file}><Download size={21}/></a></div>
  <div className="cardbottom"><GitCommitHorizontal size={16}/><code>{p.rev}</code><i/>{p.mb} MB<button onClick={()=>setModal(String(i))}>SHA-256<Fingerprint size={15}/></button></div>
  </section>)}</div>
+ <div className="release-links"><strong>Linux {packs[1].rev}</strong><a href="#docs/shell">UTF-8、终端与 Agent 环境<ChevronRight size={15}/></a><a href="#mcp/cloud/agy">agy 云端接入<ChevronRight size={15}/></a></div>
  <div className="brew"><div className="row"><h2>通过 npm 安装</h2><a className="sub" href="#docs/start/npm">安装与卸载<ChevronRight size={16}/></a></div>
- <p>官网直装包自动选择 macOS ARM64 或 Linux AMD64 / ARM64。Mac 需另装 Microsandbox。</p>
+ <p>官网直装包 {npmVersion} 自动选择上方对应平台的程序。Mac 需另装 Microsandbox。</p>
  <Tabs items={["npm 全局安装","npx 临时运行"]} active={npmMode} set={setNpmMode}/>
  <Code value={npmSteps[npmMode][2].split("\n")[0]}/></div>
  <div className="brew"><div className="row"><h2>通过 Homebrew 安装</h2><a className="sub" href="#docs/start">完整安装步骤<ChevronRight size={16}/></a></div>
@@ -109,7 +110,7 @@ export default function Page(){
  </>}
  function docs(){return <div className="doclayout"><aside><h3>使用文档</h3>{topics.map(t=><a key={t.id} href={t.id==="mcp"?"#mcp":"#docs/"+t.id} className={t.id===topic.id?"current":""}>{t.title}</a>)}<Offline/></aside>
  <article><h1>{topic.title}</h1><p>{topic.intro}</p>
- {topic.id==="start"?<Install key={extra} initial={extra==="npm"?4:["0","1","2"].includes(extra)?Number(extra):3}/>:<>{topic.id!=="priv"&&<div className="tip">示例使用 PATH 中的 sandbox。Linux 项目操作需加 sudo，镜像下载与补全可用普通用户运行。{["project","resources"].includes(topic.id)&&<a href="#docs/priv">查看 Linux 特权模式示例<ChevronRight size={15}/></a>}</div>}<Steps blocks={topic.blocks}/></>}
+ {topic.id==="start"?<Install key={extra} initial={extra==="npm"?4:["0","1","2"].includes(extra)?Number(extra):3}/>:<>{topic.id!=="priv"&&topic.id!=="shell"&&<div className="tip">示例使用 PATH 中的 sandbox。Linux 项目操作需加 sudo，镜像下载与补全可用普通用户运行。{["project","resources"].includes(topic.id)&&<a href="#docs/priv">查看 Linux 特权模式示例<ChevronRight size={15}/></a>}</div>}<Steps blocks={topic.blocks}/></>}
  <div className="end"><a className="sub" href="#download"><Download size={16}/>下载中心</a><a className="sub" href="#mcp"><Plug size={16}/>MCP 接入</a></div></article></div>}
  function mcpPage(){return <article className="single"><h1>MCP 接入</h1><p>让 Agent 在宿主机运行，通过 MCP 在沙箱内读写文件、安装依赖、编译和测试。</p>
  <div className="modes">{mcpLinks.map(([id,n],i)=>{const I=[Monitor,Cloud,LifeBuoy][i];return <a key={id} href={"#mcp/"+id+(i===2?"":clientPath)} className={mcp===i?"chosen":""}><I size={19}/>{n}</a>})}</div>

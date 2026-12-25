@@ -1,0 +1,26 @@
+#!/bin/sh
+# npm links this script into the global bin directory or node_modules/.bin.
+set -eu
+file=$0
+while [ -L "$file" ]; do
+    target=$(readlink "$file")
+    case $target in
+        /*) file=$target ;;
+        *) file=$(dirname "$file")/$target ;;
+    esac
+done
+platform=$(uname -sm)
+case $platform in
+    'Linux x86_64') native=linux-amd64 ;;
+    'Linux aarch64'|'Linux arm64') native=linux-arm64 ;;
+    'Darwin arm64') native=darwin-arm64 ;;
+    'Darwin x86_64')
+        if [ "$(/usr/sbin/sysctl -n sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
+            native=darwin-arm64
+        else
+            echo 'Sandbox requires an Apple Silicon Mac.' >&2
+            exit 1
+        fi ;;
+    *) echo "Unsupported Sandbox platform: $platform" >&2; exit 1 ;;
+esac
+exec "$(dirname "$file")/../native/$native/sandbox" "$@"

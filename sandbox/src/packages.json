@@ -12,18 +12,18 @@
     "name": "sandbox",
     "os": "linux",
     "arch": "amd64",
-    "rev": "2b07cf1",
-    "file": "sandbox-linux-amd64-2b07cf1.tar.gz",
-    "mb": 4.3,
-    "sha": "ac71fabffe772d44f7e208dcc897706afca052415e4f1a33c3a9d39fed217e3d"
+    "rev": "06e98e7",
+    "file": "sandbox-linux-amd64-06e98e7.tar.gz",
+    "mb": 4.31,
+    "sha": "f7be56775f4e84025611df18a582b5a461ec24eef4fb6ae8200827b2ae4e4a38"
   },
   {
     "name": "sandbox",
     "os": "linux",
     "arch": "arm64",
-    "rev": "2b07cf1",
-    "file": "sandbox-linux-arm64-2b07cf1.tar.gz",
-    "mb": 3.86,
-    "sha": "936aab4e14d420f92f37400c5bc2cca885dbfbe85e69f0d927261e4f4324d8b6"
+    "rev": "06e98e7",
+    "file": "sandbox-linux-arm64-06e98e7.tar.gz",
+    "mb": 3.87,
+    "sha": "3adeaedc8e4f5baa499f998eb5b32dd2bd32f3a82f66cca40657457fa3223a95"
   }
 ]
