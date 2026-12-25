@@ -110,13 +110,18 @@ article>.tabs{margin:26px 0 18px}
 .modes a{padding:11px 0;color:#505b69}
 .modes .chosen{background:none;color:var(--accent);box-shadow:0 2px var(--accent)}
 .options{flex-wrap:wrap;gap:12px;justify-content:space-between}
+.single .tip,.steps{overflow-wrap:anywhere}
+.agy-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:.92rem;color:var(--accent)}
+.agy-links a{gap:5px}
+.alternative{margin:18px 0 0;padding:13px 16px;border:1px solid #c3dbff;border-radius:9px}
+.alternative summary{font-size:.98rem;color:var(--accent)}
 .end{border-top:1px solid var(--line);margin-top:48px;padding-top:24px}
 .faq h1{margin-bottom:32px}
 details{border-top:1px solid var(--line);padding:20px 0}
 summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:1.05rem;list-style:none}
 summary::-webkit-details-marker{display:none}
 details[open] summary{color:var(--accent)}
-details[open] svg{transform:rotate(180deg)}
+details[open] summary svg{transform:rotate(180deg)}
 details p{margin-top:14px}
 @media(max-width:1140px){
 .shell{width:91%}.tools{gap:16px}.head{gap:36px}nav{gap:22px}.search{min-width:155px}

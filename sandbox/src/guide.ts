@@ -104,31 +104,100 @@ export const faqs=[
 export const clients=[
  ["Codex CLI","codex",".codex/config.toml","在项目根目录启动 Codex，信任项目后输入 /mcp，查看 sandbox 及可用工具。"],
  ["Claude Code","claude",".mcp.json","首次启动时审核并批准项目的 sandbox 服务。用 /mcp 或在宿主运行 claude mcp get sandbox 查看连接。"],
- ["Antigravity CLI","agy",".agents/mcp_config.json","进入会话后输入 /mcp。agy mcp list 可能只列出全局服务，请以项目会话为准。"]
+ ["Antigravity CLI（agy）","agy",".agents/mcp_config.json","按提示审核工作区和服务，输入 /mcp 确认 sandbox 已连接。agy mcp list 可能只列出全局服务，请以项目会话为准。"]
 ]
+const agySetup=["在本机准备 Antigravity CLI","请使用 agy 1.6 或更高版本。本例使用 1.6.4。首次使用时，另行运行 agy login 登录。","agy --version"]
 export function local(client:number,linux:boolean){
  const [name,command,path,note]=clients[client]
  return [
- ["准备项目","首次在宿主安装并登录 "+name+"。使用 PATH 中的 sandbox 初始化项目。把源码放入 ./demo/files/，编译器和 SDK 装在沙箱里。已有项目可以省略 -r 参数。",(linux?"sudo ":"")+"sandbox ./demo -r ubuntu:22.04 -- /bin/true"],
- ["在宿主启动 "+name,"Sandbox 会为项目生成 "+path+"。从包含 .sandbox/ 和 files/ 的项目根目录启动客户端，客户端本身使用普通用户运行。","cd ./demo\n"+command],
+ ...(command==="agy"?[agySetup]:[]),
+ ["准备项目",(command==="agy"?"":"首次在宿主安装并登录 "+name+"。")+"首次运行以下命令初始化项目，再将源码放入 ./demo/files/，把编译器和 SDK 装在沙箱里。已有项目去掉 -r ubuntu:22.04，打开一次即可刷新配置。",(linux?"sudo ":"")+"sandbox ./demo -r ubuntu:22.04 -- /bin/true"],
+ ["在宿主启动 "+name,"Sandbox 会为项目生成 "+path+(command==="agy"?" 和 .agents/rules/sandbox.md，指引 agy 用沙箱工具读写文件、运行 Git 和编译代码":"")+"。从包含 .sandbox/ 和 files/ 的项目根目录以普通用户启动客户端。","cd ./demo\n"+command],
  ["确认连接",note+" 项目配置自动调用 sandbox mcp .，通过标准输入输出通信，无需密钥。把下面的测试要求发给客户端。","只使用 sandbox MCP 的 exec 执行 pwd 和 uname -s，显示输出。连接失败就停止，不要用宿主终端代替。"],
  ["检查执行位置","默认结果应包含 /home/work 和 Linux。Claude Code 与 agy 的项目规则不会禁用所有宿主工具，请同时检查工具调用记录。", ""],
- ["手动接入其他客户端","仅在没有自动配置时使用。在项目根目录执行 pwd 获取绝对路径，用它替换示例中的 /path/to/demo。客户端需要能在 PATH 中找到 sandbox。",'{"mcpServers":{"sandbox":{"command":"sandbox","args":["mcp","/path/to/demo"]}}}']
+ ...(command==="agy"?[]:[["手动接入其他客户端","仅在没有自动配置时使用。在项目根目录执行 pwd 获取绝对路径，用它替换示例中的 /path/to/demo。客户端需要能在 PATH 中找到 sandbox。",'{"mcpServers":{"sandbox":{"command":"sandbox","args":["mcp","/path/to/demo"]}}}']])
  ]
 }
-export const remote=[
- ["在远程主机启动","以下命令在 Linux 服务器执行，Mac 去掉 sudo。新建项目前请准备好可用目录。已有直写项目跳过第一行。服务只绑定一个项目，请将端口限制为可信客户端可访问。","sudo sandbox /data/demo -r ubuntu:24.04 -- /bin/true\nsudo sandbox /data/demo -mcp-port 8787"],
+const startRemote=["在远程主机启动","在 Linux 服务器运行以下命令，macOS 去掉 sudo。将 /data/demo 换成项目路径。已有直写项目只运行第二行。保持服务运行，并将端口限制为仅可信客户端可访问。","sudo sandbox /data/demo -r ubuntu:24.04 -- /bin/true\nsudo sandbox /data/demo -mcp-port 8787"]
+const remoteAddress=["指定监听与访问地址","多网卡主机使用 -mcp-host 选择监听 IP。存在地址映射时，用 -mcp-url 指定真实可达的外部 URL。下方地址仅作示例，请替换主机与端口，并确认转发关系。","sudo sandbox /data/demo -mcp-port 8787 -mcp-host 10.0.0.5 -mcp-url https://dev.example.com:9443/mcp"]
+const endRemote=["结束和重连","退出本地客户端不会关闭服务器。服务端按 Ctrl+C 会结束这次 MCP 服务和对应任务，项目后台仍保留。默认自签名证书和密钥随服务重启更新，请用新打印的命令重连。使用自备证书时不会提供 /server.crt。",""]
+const verifyRemote="只用 sandbox-cloud 的 exec 执行 pwd 和 uname -s，再用 list_files 列出 /home/work。连接失败就停止，不要在本机执行。"
+const remoteCodex=[
  ["在本机连接 Codex","保持服务运行。从可信的服务端终端复制从左括号到右括号的整段命令，在本地 Bash 或 Zsh 中执行。它会用 --pinnedpubkey 校验公钥，下载 /server.crt，再通过 CODEX_CA_CERTIFICATE 和 SANDBOX_MCP_API_KEY 为本次 Codex 加载 sandbox-cloud。不要删除指纹校验，也不要把密钥贴到网站、聊天或仓库中。",""],
- ["验证远程执行","在 Codex 中输入 /mcp，检查 sandbox-cloud。若同时启用了本地 sandbox，请在任务中指定远端服务。","只用 sandbox-cloud 的 exec 执行 pwd 和 uname -s。列出 /home/work 的文件，连接失败就停止。"],
- ["指定监听与访问地址","多网卡主机使用 -mcp-host 选择监听 IP。存在地址映射时，用 -mcp-url 指定真实可达的外部 URL。下方地址仅作示例，请替换主机与端口，并确认转发关系。","sudo sandbox /data/demo -mcp-port 8787 -mcp-host 10.0.0.5 -mcp-url https://dev.example.com:9443/mcp"],
- ["Claude Code 与其他 HTTP 客户端","在客户端信任服务端证书的前提下，使用 Streamable HTTP、以 /mcp 结尾的地址和 Bearer 请求头。下面是 Claude Code 配置片段，合并到已有设置中。先在本地环境设置本次密钥，替换示例域名。",JSON.stringify({mcpServers:{"sandbox-cloud":{type:"http",url:"https://dev.example.com:9443/mcp",headers:{Authorization:"Bearer ${SANDBOX_MCP_API_KEY}"}}}},null,2)],
- ["结束和重连","退出本地客户端不会关闭服务器。服务端按 Ctrl+C 会结束这次 MCP 服务和对应任务，项目后台仍保留。默认自签名证书和密钥随服务重启更新，请用新打印的命令重连。使用自备证书时不会提供 /server.crt。",""]
+ ["验证远程执行","在 Codex 中输入 /mcp，检查 sandbox-cloud。若同时启用了本地 sandbox，请在任务中指定远端服务。",verifyRemote]
 ]
+const remoteClaude=[
+ ["Claude Code 与其他 HTTP 客户端","在客户端信任服务端证书的前提下，使用 Streamable HTTP、以 /mcp 结尾的地址和 Bearer 请求头。下面是 Claude Code 配置片段，合并到已有设置中。先在本地环境设置本次密钥，替换示例域名。",JSON.stringify({mcpServers:{"sandbox-cloud":{type:"http",url:"https://dev.example.com:9443/mcp",headers:{Authorization:"Bearer ${SANDBOX_MCP_API_KEY}"}}}},null,2)],
+ ["验证远程执行","在 Claude Code 中输入 /mcp，确认 sandbox-cloud 已连接，再发送下面的任务。",verifyRemote]
+]
+export const agyLegacy=[
+ "只看到 Codex 命令？展开兼容方法",
+ "无需运行 Codex。把下方整段复制到本机 Bash 或 Zsh，回车后按提示逐项输入服务端本次输出的三个值。先填以 /mcp 结尾的 HTTPS 地址，再填 --pinnedpubkey 后的完整 sha256// 指纹，最后填 SANDBOX_MCP_API_KEY 的值。都去掉引号。仅当服务端明确使用本机已信任的自备证书时，指纹一项填 trust。请勿把密钥粘贴到网页、聊天或仓库。",
+ `(
+  set -e
+  umask 077
+  printf 'MCP URL (https://.../mcp) > '
+  IFS= read -r url
+  printf '公钥指纹 (sha256//...) 或 trust > '
+  IFS= read -r pin
+  printf 'API Key（不回显）> '
+  IFS= read -rs token
+  printf '\\n'
+  url_re='^https://([a-zA-Z0-9._-]+|\\[[a-fA-F0-9:]+\\])(:[0-9]+)?/mcp$'
+  pin_re='^sha256//[a-zA-Z0-9+/]{43}=$'
+  key_re='^[a-zA-Z0-9_-]{43}$'
+  [[ $url =~ $url_re && $token =~ $key_re ]] || {
+    echo '请核对地址和密钥，去掉引号。' >&2
+    exit 1
+  }
+  d=$(mktemp -d "\${TMPDIR:-/tmp}/sandbox-agy.XXXXXXXX") || exit $?
+  [[ $d = /* ]] || d="$PWD/$d"
+  trap 'rm -f "$d/.agents/mcp_config.json" "$d/server.crt"; rmdir "$d/.agents" "$d" 2>/dev/null || :' EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  if [[ $pin != trust ]]; then
+    [[ $pin =~ $pin_re ]] || { echo '请核对公钥指纹。' >&2; exit 1; }
+    curl -q -fkSs --pinnedpubkey "$pin" "\${url%/mcp}/server.crt" \\
+      -o "$d/server.crt" || exit $?
+    export AGY_CA_CERT="$d/server.crt"
+  fi
+  mkdir "$d/.agents" || exit $?
+  cat > "$d/.agents/mcp_config.json" <<SANDBOX_MCP || exit $?
+{
+  "mcpServers": {
+    "sandbox-cloud": {
+      "serverUrl": "$url",
+      "headers": { "Authorization": "Bearer $token" },
+      "timeoutSeconds": 3660
+    }
+  }
+}
+SANDBOX_MCP
+  unset token
+  cd -- "$d" || exit $?
+  agy --no-server || exit $?
+)`
+]
+const remoteAgy=[
+ ["在本机执行 agy 连接命令","查看服务器的启动输出。如果只有 Codex 命令，展开下方兼容方法。如果有 Antigravity CLI 段，只复制这一段到本机 Bash 或 Zsh，包含首尾括号、中间的 JSON、结束行 SANDBOX_MCP 和 agy --no-server。两段含同一密钥，请保护终端和命令历史。",""],
+ agyLegacy,
+ ["确认连到了云端项目","在 agy 中按提示审核工作区和服务，输入 /mcp 确认 sandbox-cloud 已连接，再发送下面的任务。默认应看到 /home/work 和 Linux。用 sandbox-cloud 写入 /home/work 会直接修改示例服务器的 /data/demo/files/。agy 自带的本地工具仍可访问本机，请检查每次调用的服务名。",verifyRemote],
+ ["本次连接用了哪些配置？","agy --no-server 启动独立会话。命令在本地临时工作区的 .agents/mcp_config.json 中写入 serverUrl、Bearer 请求头和超时。默认通过 curl --pinnedpubkey 校验公钥，再用 AGY_CA_CERT 加载临时证书。原项目的 sandbox 和全局 MCP 配置保持不变。",""],
+ ["退出 agy 后密钥还有效吗？","正常退出会清理本地临时配置和证书。只要服务端的 -mcp-port 进程还在运行，同一密钥仍可用于重连。若密钥泄露或本地被强制终止，请先停止该服务，再检查并清理本次遗留的 sandbox-agy.* 临时目录。",""]
+]
+export function remote(client:number){
+ const command=clients[client][1]
+ const instructions=command==="agy"?remoteAgy:command==="claude"?remoteClaude:remoteCodex
+ return [...(command==="agy"?[agySetup]:[]),startRemote,...instructions,remoteAddress,endRemote]
+}
 export const help=[
+ ["agy 找不到 sandbox 或 sandbox-cloud","本地请从包含 .agents/mcp_config.json 的项目根目录启动 agy。远程请使用本次完整命令，单独运行 agy --no-server 不会加载临时配置。用会话内的 /mcp 检查连接。若提示不支持 --no-server，请检查 agy --version 并升级到 1.6 或更高版本。",""],
+ ["远程 agy 提示 401 或证书错误","确认地址、密钥、公钥指纹来自同一次服务启动。服务重启后请重新复制命令，保留 --pinnedpubkey 校验。使用自备证书时，请检查本机是否信任签发机构。",""],
  ["MCP 能否使用 -priv？","仅 Linux 远程 MCP 支持。服务端启动时加 -priv，命令和子进程沿用宿主服务的资源配额。仅限可信客户端，持有密钥即可用宿主机 root 权限执行命令。请把示例 IP 换成服务器内网地址并限制访问来源。重启服务时省略 -priv 即可恢复普通模式。","sudo sandbox ./demo -mcp-port 8787 -priv -mcp-host 10.0.0.5"],
  ["可用工具","list_files 与 search 用于浏览和搜索。read_file、view_image 用于读取。write_file 会替换整个文件，edit_file 按唯一匹配编辑。exec 在沙箱内执行命令，默认目录为 /home/work。",""],
  ["环境变量没有保留","每次 exec 都是新的非交互 Shell。把加载 SDK 和构建放在同一次调用里。示例适用于已安装对应 ESP-IDF 的环境。","bash -lc 'source /opt/esp/idf/export.sh && idf.py build'"],
- ["Linux 上无法连接","在启动客户端的同一终端更新 sudo 授权，再以普通用户重新启动客户端。项目必须已初始化。","sudo -v"],
+ ["Linux 本地 MCP 无法连接","在启动客户端的同一终端更新 sudo 授权，再以普通用户重新启动客户端。项目必须已初始化。","sudo -v"],
  ["迁移后找不到项目","用新路径正常打开一次以刷新项目配置，再从新项目根目录重启客户端。Linux 在第一条命令前加 sudo。","sandbox ./new-project -- /bin/true\ncd ./new-project"],
  ["证书或密钥失效","先确认 /mcp 的主机名、端口、证书与本次服务一致。默认模式下服务重启后需要重新复制连接命令。空闲一小时后会话失效，重新连接即可。",""],
  ["并发编辑冲突","遇到 file changed since read 时，先重新读取文件再编辑。默认直写模式会立即同步到项目 files/。如有待审核的 COW 改动，请先检查差异，处理后再连接。",""]
