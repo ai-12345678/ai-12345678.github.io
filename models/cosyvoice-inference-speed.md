@@ -2,6 +2,8 @@
 
 [阅读与朗读第 01 期](../audio/index.html#cosyvoice) · [逐字稿](../audio/cosyvoice.txt) · 2026 年 12 月 26 日
 
+[直达第七章 · 自定义 KV 缓存插件](#cosykv) · [收听第 04 期补篇](../audio/index.html#cosykv)
+
 要让同一位主播读完一百条新闻，先看整批需要多久。要让电话里的第一声“早上好”来得更快，先看请求发出后，多久能收到第一段可播放的声音。两件事都叫加速，却可能随着并发增加朝相反的方向变化。
 
 **FlashCosyVoice 报告的约 9 倍，指的是 CosyVoice2-0.5B 在特定离线批处理配置下，相对单条 PyTorch 基线的吞吐提升。** 这篇笔记复核了项目的测试表和推理代码。下面的 GPU 数字均引自项目方，计算示例只对这些数字进行换算。本期旁白使用微软云扬合成，不能用来评价 CosyVoice 的音质。
@@ -101,3 +103,76 @@ for factor in (2, 10, float("inf")):
 4. 在线报告首包 P50、P95、播放中断率和整句耗时，离线报告每秒产出音频秒数、显存峰值与失败数。再用中文字符错误率、说话人相似度和同音量盲听检查人名、数字、重复、漏读和停顿。
 
 如果实际使用的是 CosyVoice 3，请看[对应的独立测试表](https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/runtime/triton_trtllm/README.Cosyvoice3.md#L62-L87)。同样叫声音复刻，模型版本、服务配置和参考材料不同，性能应分别验证。
+
+<a id="cosykv"></a>
+
+## 七、声音复刻补篇，如何优化 vLLM 的 KV 缓存插件
+
+[第 04 期 · 播放全文或点选段落](../audio/index.html#cosykv) · [下载这期逐字稿](../audio/cosykv.txt) · 2026 年 12 月 26 日
+
+“您的包裹已到站”和“您的包裹已签收”用同一位授权主播。前端可以复用整份参考录音的特征。到了语言模型，能复用的 KV 要从输入开头一块一块地核对。**先看第二句话实际命中了多少，再决定是否要写插件。**
+
+本章讨论官方 CosyVoice 2/3 接 vLLM 的整句零样本推理，完整文本输入后可以流式输出音频。第 01 期提到的 FlashCosyVoice 使用自己的推理引擎，以下连接器配置适用于 vLLM V1。
+
+### 1. 把复用分成三层
+
+| 复用层 | 做法 | 可以省掉什么 |
+| --- | --- | --- |
+| 参考特征 | 用 `add_zero_shot_spk` 登记授权录音和对应文本，后续通过 `zero_shot_spk_id` 读取 | 重复提取参考语音 Token、说话人向量和参考频谱 |
+| 本机自动前缀缓存（APC） | 让命中同一段开头的请求尽量落到同一引擎，在负载允许时复用显存里的完整块 | 已命中部分的预填充计算 |
+| 外部 KV 连接器 | 只从主机内存或另一台机器取回本机缺少、能接上当前前缀且值得搬的块 | 显存淘汰后或跨实例访问时的重复计算 |
+
+[官方整句输入代码](https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/cosyvoice/llm/llm.py#L473-L513)依次拼接起始符、参考文字、**目标文字**、任务标记和参考语音符号。目标文字分叉后，后续各层的注意力状态会受不同上下文影响。即使后面是同一段参考语音，也不能跳过差异，按音色编号直接拼回旧 KV。不要为了提高命中率擅自调整模型训练时约定的输入顺序。
+
+参考特征可以按租户、授权音色版本、录音与参考稿内容、模型与预处理版本区分。更换录音或撤销授权时同步失效。源码见[登记入口](https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/cosyvoice/cli/cosyvoice.py#L69-L78)和[前端取用](https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/cosyvoice/cli/frontend.py#L168-L189)。
+
+### 2. 先验证向量输入能不能命中
+
+CosyVoice [创建引擎时启用向量输入](https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/cosyvoice/cli/model.py#L281-L289)，提交的是 `prompt_embeds`。这里有个版本差异。
+
+- [vLLM 0.11.0 的 V1 参数处理](https://github.com/vllm-project/vllm/blob/v0.11.0/vllm/engine/arg_utils.py#L1540-L1558)在这条生成路径启用向量输入时会关闭自动前缀缓存。仅添加 `enable_prefix_caching=True` 不能解决这个问题。
+- [vLLM 0.35.0 的块标识逻辑](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/kv_cache_utils.py#L650-L712)已纳入每块的实际输入向量，并结合[之前的块标识](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/kv_cache_utils.py#L747-L777)。这是源码对照，尚未验证该版本与特定 CosyVoice 模型、依赖及显卡的兼容性。
+
+先查启动日志和生效配置。在同一实例上串行跑一条足够长的固定输入，再原样重复，然后只换目标文案。可以在 [CosyVoice 处理引擎结果的循环](https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/cosyvoice/llm/llm.py#L517-L522)中，按请求首次有效值记录 [`RequestOutput.num_cached_tokens`](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/outputs.py#L155-L182)。字段未提供时记为未知，逐步返回的累计值不要重复相加。完全重复也可能为生成首个输出而保留末尾重算，见[命中上限](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/kv_cache_manager.py#L340-L356)。
+
+### 3. 插件只补本机缺少的连续块
+
+下面以 [vLLM 0.35.0 的连接器接口](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/distributed/kv_transfer/kv_connector/v1/base.py)为例。若只是想腾出显存，先用内置的 `OffloadingConnector` 做基线。需要自定义查找、准入或存储策略时，才实现 `KVConnectorBase_V1`。
+
+在 [`load_vllm` 创建 `EngineArgs` 的位置](https://github.com/QwenAudio/CosyVoice/blob/06becc8476ae40d1cb9afe8143e7311e650a301c/cosyvoice/cli/model.py#L281-L289)传入 `kv_transfer_config`。其中 `kv_connector` 填类名，`kv_connector_module_path` 填各进程都可导入的 Python 模块路径。负责读写两端的实例使用 `kv_role="kv_both"`。类的动态加载见[工厂代码](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/distributed/kv_transfer/kv_connector/factory.py#L108-L128)。
+
+| 位置 | 接口 | 优化和正确性要求 |
+| --- | --- | --- |
+| 调度器查找 | `get_num_new_matched_tokens` | 从本机已有位置开始，只报告额外可读的连续长度。查找可能重复调用，避免在这里发起重复搬运 |
+| 显存分配后 | `update_state_after_alloc`、`build_connector_meta` | 记录本轮目标块和外部对象的对应关系，批量交给执行进程 |
+| 执行进程读取 | `start_load_kv`、`wait_for_layer_load` | 尽早发起异步拷贝，在使用对应层之前确认就绪。缺块后停止扩展命中 |
+| 保存和回收 | `save_kv_layer`、`wait_for_save` | 优先写回高复用完整块。异步保存完成之前保留源块，避免显存被复用后读错数据 |
+
+外部存储需要隔离租户和模型版本，核对适配器、精度、并行分片、层号、块大小与 KV 布局。使用包含上下文与真实输入向量的块标识，不能只看占位 Token 或说话人 ID。若已经承诺命中却加载失败，按连接器接口报告失败块。该版本的 [`kv_load_failure_policy`](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/kv_transfer.py#L107-L120) 默认值是 `fail`，要回退重算需明确设置 `recompute` 并验证错误恢复路径。
+
+### 4. 用 35 个输入位置算一次
+
+假设两条长请求从第 36 个位置开始不同，块长为 16。前 35 个位置里有 32 个能组成完整块。本机已有第一块，外部只需补第二块，也就是 16 个位置。余下 3 个相同位置与新内容落在同一块，随新内容重算。这里的块长是算例，实际值以引擎配置为准。
+
+下面的 Python 小实验只模拟调度器的取舍。假定单一块布局、本机命中已对齐、还有未命中的后续输入，且可读列表已经按前缀顺序核对过每一块的身份。两个耗时参数分别代表重算和取回候选块在关键路径上的总耗时，单位为毫秒。
+
+```python
+def worthwhile_tokens(shared, local, block, readable, compute_ms, fetch_ms):
+    assert block > 0 and 0 <= local <= shared and local % block == 0
+    extra = 0
+    for ok in readable:  # 从本机命中之后的第一块开始
+        if not ok or local + extra + block > shared:
+            break
+        extra += block
+    return extra if compute_ms > fetch_ms else 0
+
+assert worthwhile_tokens(35, 16, 16, [True], 3, 1) == 16
+assert worthwhile_tokens(35, 16, 16, [True], 2, 3) == 0
+assert worthwhile_tokens(64, 16, 16, [False, True], 9, 1) == 0
+```
+
+### 5. 用首段声音验收
+
+固定硬件、并发、输入分布和分块设置，分别测仅复用参考特征、再开本机 APC、再加外部连接器。各组都测冷启动与预热后的表现，并分开统计完全重复、同音色换稿、同稿换参考录音。记录命中位置数、实际搬运字节、传输等待、首个语音 Token、首段可播放音频的 P50 和 P95，以及每秒产出的音频时长。
+
+如果同音色换稿几乎没有完整块命中，优先优化参考特征复用和批量解码。如果首个语音 Token 已经变快，首段音频仍然迟到，再检查声学模型积累语音 Token 的等待、声码器和输出缓冲。抽听时特别核对数字、停顿和音色，避免跨请求串音。本章没有用 GPU 实测加速倍数。
