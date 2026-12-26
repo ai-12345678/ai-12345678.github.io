@@ -22,6 +22,7 @@
 | 14 | 音频重采样、插值、低通/高通与多声道混合 | [图解与手算 Demo](audio-resampling-filtering-mixing.html) |
 | 15 | 语音合成、声音复刻与推理加速 | [CosyVoice 加速原理](cosyvoice-inference-speed.html) · [语音博客文字稿与朗读](../audio/index.html#cosyvoice) |
 | 16 | 嵌入式语音设备上电与任务调度 | [ESP32-S3 与 FreeRTOS 启动流程](../speech/freertos-esp32s3-boot.html) · [语音博客文字稿与朗读](../audio/index.html#freertos) |
+| 17 | 视频生成、声画对齐与成片成本 | [阿里、快手、字节视频模型盘点](video-models-20261226.html) · [语音博客文字稿与朗读](../audio/index.html#video20261226) |
 
 前三篇是概念入口，后续从数学与信号处理基础展开。每次完成一篇后更新此表；「待写」表示尚未完成，没有预先创建空文章。
 

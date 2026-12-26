@@ -10,6 +10,7 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 03 | [视频模型早报｜阿里、快手、字节，十秒短片怎么选？](https://ai-12345678.github.io/audio/#video20261226) | [三家模型与试拍方法](../models/video-models-20261226.md) |
 | 02 | [从通电到开口，谁启动了 FreeRTOS？](https://ai-12345678.github.io/audio/#freertos) | [启动流程](../speech/freertos-esp32s3-boot.md) |
 | 01 | [CosyVoice 的 9 倍加速，快在哪儿？](https://ai-12345678.github.io/audio/#cosyvoice) | [推理加速](../models/cosyvoice-inference-speed.md) |
 
