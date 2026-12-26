@@ -10,6 +10,7 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 05 | [Qwen3-TTS 声音克隆｜只改一个字，vLLM 的 KV 缓存还能用吗？](https://ai-12345678.github.io/audio/#qwen3kv) | [五组对照与插件评估](../models/qwen3-tts-kv-cache.md) |
 | 04 | [CosyVoice 补篇｜用 vLLM 的 KV 缓存加速声音复刻](https://ai-12345678.github.io/audio/#cosykv) | [第七章 · KV 连接器](../models/cosyvoice-inference-speed.md#cosykv) |
 | 03 | [视频模型早报｜阿里、快手、字节，十秒短片怎么选？](https://ai-12345678.github.io/audio/#video20261226) | [三家模型与试拍方法](../models/video-models-20261226.md) |
 | 02 | [从通电到开口，谁启动了 FreeRTOS？](https://ai-12345678.github.io/audio/#freertos) | [启动流程](../speech/freertos-esp32s3-boot.md) |
