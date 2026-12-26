@@ -7,6 +7,7 @@
 ## 目录与来源
 
 - `index.html`：手写首页、文档卡片与入口数量。
+- `audio/`：语音博客与独立 RSS。新增节目按 [制作与发布流程](audio/README.md) 更新音频、章节、文字稿和配套笔记，保留旧集链接。
 - `models/`：人工智能、DSP、算法及模型部署笔记；学习路线为 `ai-dsp-algorithms-roadmap.md`。统一使用此目录名称，不创建或引用旧的单数目录。
 - `linux/`、`agents/`、`lang/`：对应主题的 Markdown 文档。
 - `kubernetes/`：现有 HTML 文档及 Markdown 资料；构建时直接复制，当前不自动转换其中的 Markdown。

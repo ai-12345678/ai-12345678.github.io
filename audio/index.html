@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>语音博客 · AI 工程早报</title>
+  <meta name="description" content="从一个熟悉的场景出发，用几分钟听懂一个工程问题。收听关于语音、模型推理和嵌入式的中文节目，查看分章文字稿和源码笔记。">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:image" content="https://ai-12345678.github.io/audio/cover.jpg">
+  <link rel="alternate" type="application/rss+xml" href="./feed.xml" title="语音博客 · AI 工程早报">
+  <link rel="stylesheet" href="./player.css">
+  <script src="./player.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="./" aria-label="语音博客首页">
+        <svg viewBox="0 0 36 34" aria-hidden="true" class="logo"><path d="M3 14v6m7-13v19M17 3v28m7-21v15m7-11v6" stroke-width="4.5"/><circle cx="31" cy="6" r="3" fill="#ff754d" stroke="none"/></svg>
+        语音博客 <span>AI 工程早报</span>
+      </a>
+      <div class="actions">
+        <a href="../" class="home">技术学习笔记</a>
+        <a href="./feed.xml" id="subscribe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="18.5" r="2.2" fill="currentColor" stroke="none"/><path d="M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10"/></svg>订阅节目
+        </a>
+      </div>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div id="status" role="status">正在加载节目…</div>
+    <noscript>请通过 <a href="feed.xml">RSS</a> 订阅，或从 <a href="https://github.com/ai-12345678/ai-12345678.github.io/tree/main/audio">节目目录</a> 打开 MP3。</noscript>
+    <div id="app" hidden>
+      <section class="hero" aria-label="当前节目">
+        <img class="cover" src="./cover.jpg" alt="语音博客 · AI 工程早报" width="1800" height="1800">
+        <div class="headings">
+          <div class="meta"><strong id="ep-number"></strong><i></i><time id="date"></time><i></i><span id="duration"></span></div>
+          <h1 id="title"></h1>
+        </div>
+        <p id="summary"></p>
+        <div class="player">
+          <audio id="sound" preload="metadata" playsinline></audio>
+          <div id="seekbar">
+            <svg id="wave" viewBox="0 0 880 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="progress"><stop id="played" stop-color="#214adf" offset="0"/><stop id="waiting" stop-color="#b0c0e7" offset="0"/></linearGradient></defs>
+              <path fill="url(#progress)" id="bars"></path>
+            </svg>
+            <div id="needle" aria-hidden="true"></div>
+            <input type="range" id="seek" min="0" value="0" step="0.1" aria-label="播放进度">
+          </div>
+          <div class="controls">
+            <button class="play" id="play" type="button" aria-label="播放">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="triangle" d="M7 4 20 12 7 20Z"/><path class="pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            </button>
+            <button data-skip="-15" aria-label="后退 15 秒" title="后退 15 秒" type="button">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.5 8.8A12 12 0 1 1 4 16M6.5 3v6h6"/><text x="16" y="20.6">15</text></svg>
+            </button>
+            <button data-skip="15" aria-label="前进 15 秒" title="前进 15 秒" type="button">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25.5 8.8A12 12 0 1 0 28 16M25.5 3v6h-6"/><text x="16" y="20.6">15</text></svg>
+            </button>
+            <div class="clock"><span id="now">00:00</span> <span class="slash">/</span> <span id="end"></span></div>
+            <select id="speed" aria-label="播放倍速" title="播放倍速">
+              <option value=".75">0.75×</option><option value="1" selected>1.0×</option>
+              <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+              <option value="1.75">1.75×</option><option value="2">2.0×</option>
+            </select>
+            <a id="download" download aria-label="下载本期 MP3" title="下载本期 MP3">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m5-5-5 5-5-5M4 15v5h16v-5"/></svg><span>MP3</span>
+            </a>
+          </div>
+          <p id="audio-error" role="alert" hidden></p>
+        </div>
+      </section>
+      <div class="more">
+        <aside>
+          <h2>全部节目 <small id="count"></small></h2>
+          <div id="episodes"></div>
+          <div class="about">
+            <h2>关于语音博客</h2>
+            <p>每期从一个日常场景讲起，用几分钟说清一个工程问题。这里聊语音技术、模型推理和嵌入式开发，也把源码和实验留在笔记里。</p>
+            <p>普通话 · AI 合成旁白 · 微软云扬</p>
+          </div>
+        </aside>
+        <section class="reader">
+          <div class="tabs">
+            <button type="button" id="chapters-tab" aria-pressed="true" aria-controls="chapters">本期章节</button>
+            <button type="button" id="text-tab" aria-pressed="false" aria-controls="transcript">文字稿</button>
+            <a id="notes" target="_blank" rel="noopener">原理笔记 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+          </div>
+          <div id="chapters"></div>
+          <article id="transcript" hidden></article>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap"><a href="../">技术学习笔记</a><a href="./feed.xml">RSS 订阅源</a><a href="https://github.com/ai-12345678/ai-12345678.github.io/tree/main/audio">GitHub</a></footer>
+  <dialog id="box" aria-labelledby="subscribe-title">
+    <form method="dialog"><button type="submit" aria-label="关闭">×</button></form>
+    <h2 id="subscribe-title">订阅语音博客</h2>
+    <p>复制下方的 RSS 地址。在 iPhone「播客」中，打开「资料库」，轻点右上角的「更多」，选择「通过 URL 关注节目」，粘贴地址并确认。</p>
+    <input id="rss" type="url" readonly aria-label="RSS 订阅地址" value="https://ai-12345678.github.io/audio/feed.xml">
+    <div class="dialog-actions"><button id="copy" type="button">复制 RSS 地址</button><a href="./feed.xml">打开订阅源</a></div>
+    <span id="copy-status" role="status"></span>
+  </dialog>
+</body>
+</html>

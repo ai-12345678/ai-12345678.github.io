@@ -3,7 +3,7 @@
 
 Rules:
 - Copy the hand-written home page and publishable content directories to _site/.
-- Copy the Sandbox download app as static files, without article export controls.
+- Copy the Sandbox download app and audio player without article export controls.
 - Generate a sibling HTML page for every Markdown file under linux/, agents/, lang/, golang/, models/, network/, asm/, speech/, webrtc/, cpp/, and tcp/.
 - Keep the original Markdown files available for download.
 - Export each document as its own EPUB, and list the articles in opds.xml.
@@ -26,8 +26,8 @@ from epub_export import article_epub_path, build_article_epubs
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
-# Download apps are prebuilt. Only documentation directories need Markdown conversion.
-STATIC_APPS = ("sandbox",)
+# The audio player and download app are prebuilt. Their pages need no PDF or EPUB controls.
+STATIC_APPS = ("sandbox", "audio")
 CONTENT_DIRS = tuple(ROOT / name for name in (
     "linux", "agents", "lang", "golang", "models", "network", "asm", "speech", "webrtc", "cpp", "tcp",
 ))

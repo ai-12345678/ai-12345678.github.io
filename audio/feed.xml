@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+  <channel>
+    <title>语音博客 · AI 工程早报</title>
+    <link>https://ai-12345678.github.io/audio/</link>
+    <atom:link href="https://ai-12345678.github.io/audio/feed.xml" rel="self" type="application/rss+xml" />
+    <language>zh-cn</language>
+    <description>从一个熟悉的场景出发，用几分钟听懂一个工程问题。覆盖语音合成、模型推理与嵌入式开发，附分章音频、文字稿和源码笔记。</description>
+    <itunes:author>AI 工程早报</itunes:author>
+    <itunes:type>episodic</itunes:type>
+    <itunes:category text="Technology" />
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:image href="https://ai-12345678.github.io/audio/cover.jpg" />
+    <image>
+      <url>https://ai-12345678.github.io/audio/cover.jpg</url>
+      <title>语音博客 · AI 工程早报</title>
+      <link>https://ai-12345678.github.io/audio/</link>
+    </image>
+    <lastBuildDate>Sat, 26 Dec 2026 16:50:00 +0800</lastBuildDate>
+    <item>
+      <title>从通电到开口，谁启动了 FreeRTOS？</title>
+      <link>https://ai-12345678.github.io/audio/#freertos</link>
+      <guid isPermaLink="false">ai-12345678.github.io/audio/freertos-002</guid>
+      <pubDate>Sat, 26 Dec 2026 16:50:00 +0800</pubDate>
+      <description>按下电源，玩具小鸭子说了一声“早上好”。从 ESP32-S3 的第一条指令讲起，看看芯片如何找到固件，又是谁调用了你写的 app_main()。
+
+技术笔记与源码
+https://ai-12345678.github.io/speech/freertos-esp32s3-boot.html
+
+AI 合成旁白 · 微软云扬</description>
+      <itunes:episode>2</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:duration>384</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <enclosure url="https://ai-12345678.github.io/audio/freertos.mp3" length="3916770" type="audio/mpeg" />
+      <podcast:transcript url="https://ai-12345678.github.io/audio/freertos.txt" type="text/plain" language="zh-CN" />
+    </item>
+    <item>
+      <title>CosyVoice 的 9 倍加速，快在哪儿？</title>
+      <link>https://ai-12345678.github.io/audio/#cosyvoice</link>
+      <guid isPermaLink="false">ai-12345678.github.io/audio/cosyvoice-001</guid>
+      <pubDate>Sat, 26 Dec 2026 16:00:00 +0800</pubDate>
+      <description>一张显卡合成的语音变多了，电话那头的“早上好”却来得更晚。从声音复刻的四个环节，听懂吞吐量和首包延迟的区别。
+
+技术笔记与源码
+https://ai-12345678.github.io/models/cosyvoice-inference-speed.html
+
+AI 合成旁白 · 微软云扬</description>
+      <itunes:episode>1</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:duration>347</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <enclosure url="https://ai-12345678.github.io/audio/cosyvoice.mp3" length="3548556" type="audio/mpeg" />
+      <podcast:transcript url="https://ai-12345678.github.io/audio/cosyvoice.txt" type="text/plain" language="zh-CN" />
+    </item>
+  </channel>
+</rss>
