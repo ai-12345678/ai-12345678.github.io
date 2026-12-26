@@ -1,6 +1,6 @@
 # 从通电到开口，谁启动了 FreeRTOS？
 
-[收听第 02 期](../audio/index.html#freertos) · [下载 MP3](../audio/freertos.mp3) · [逐字稿](../audio/freertos.txt) · 2026 年 12 月 26 日
+[阅读与朗读第 02 期](../audio/index.html#freertos) · [逐字稿](../audio/freertos.txt) · 2026 年 12 月 26 日
 
 按下小鸭子玩具的电源键，几秒后，它说了一声“早上好”。你往工程里写了一个播放声音的函数，却从来没有写过“通电后请执行我的函数”。这中间谁接了手？
 

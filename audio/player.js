@@ -1,234 +1,218 @@
-"use strict";
+'use strict';
 
-const byId = (id) => document.getElementById(id);
-const sound = byId("sound");
-const seek = byId("seek");
-const play = byId("play");
-const speed = byId("speed");
-const pad = (n) => String(n).padStart(2, "0");
-const clock = (s) => pad(Math.floor(s / 60)) + ":" + pad(s % 60);
-const lengthText = (ep) => clock(Math.round(ep.duration));
-let catalog = [];
-let current;
-let chapter = -1;
-let deferredPosition = null;
-let lastSaved = -1;
-
-function element(tag, text, cls) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-}
-
-function storePosition() {
-  if (!current || deferredPosition !== null || !sound.readyState) return;
-  const seconds = Math.floor(sound.currentTime);
-  if (lastSaved === seconds) return;
-  lastSaved = seconds;
-  try {
-    const key = "voice-blog:" + current.slug;
-    if (seconds < 4 || seconds >= current.duration - 2) localStorage.removeItem(key);
-    else localStorage.setItem(key, String(seconds));
-  } catch { /* Storage may be unavailable in a private window. */ }
-}
-
-function refresh() {
-  if (!current) return;
-  const seconds = deferredPosition ?? sound.currentTime;
-  const t = Math.min(1, seconds / current.duration);
-  const shown = sound.ended && deferredPosition === null ? lengthText(current) : clock(Math.floor(seconds));
-  seek.value = seconds;
-  seek.setAttribute("aria-valuetext", shown + " / " + lengthText(current));
-  byId("now").textContent = shown;
-  byId("played").setAttribute("offset", t);
-  byId("waiting").setAttribute("offset", t);
-  byId("needle").style.left = (t * 100) + "%";
-  const index = current.chapters.filter((c) => c.start <= seconds + 0.001).length - 1;
-  if (index !== chapter) {
-    chapter = index;
-    document.querySelectorAll("[data-chapter]").forEach((btn) => {
-      if (Number(btn.dataset.chapter) === index) btn.setAttribute("aria-current", "true");
-      else btn.removeAttribute("aria-current");
-    });
-  }
-}
-
-function move(seconds) {
-  const pos = Math.max(0, Math.min(seconds, current.duration));
-  if (sound.readyState >= 1) {
-    deferredPosition = null;
-    sound.currentTime = pos;
-  } else deferredPosition = pos;
-  refresh();
-}
-
-function audioError(message) {
-  byId("audio-error").textContent = message;
-  byId("audio-error").hidden = false;
-}
-
-async function start() {
-  byId("audio-error").hidden = true;
-  try {
-    await sound.play();
-  } catch (err) {
-    if (err.name !== "AbortError") audioError("未能播放，请再轻点播放键，或直接下载 MP3。");
-  }
-}
-
-function showText(show) {
-  byId("chapters").hidden = show;
-  byId("transcript").hidden = !show;
-  byId("chapters-tab").setAttribute("aria-pressed", String(!show));
-  byId("text-tab").setAttribute("aria-pressed", String(show));
-}
-
-function listChapters(ep) {
-  const list = byId("chapters");
-  const text = byId("transcript");
-  list.replaceChildren();
-  text.replaceChildren();
-  ep.chapters.forEach((c, index) => {
-    const btn = element("button", "", "chapter");
-    btn.append(element("span", pad(index + 1)), document.createTextNode(c.title),
-               element("time", clock(Math.round(c.start))));
-    const cue = element("button", c.title, "cue");
-    cue.append(element("time", clock(Math.round(c.start))));
-    for (const b of [btn, cue]) {
-      b.type = "button";
-      b.dataset.chapter = index;
-      b.setAttribute("aria-label", "从 " + clock(Math.round(c.start)) + " 播放 " + c.title);
-      b.onclick = () => { move(c.start); start(); };
-    }
-    list.append(btn);
-    text.append(cue, ...c.paras.map(p => element("p", p)));
-  });
-  const link = element("a", "下载文字稿 ↓");
-  link.href = "./" + ep.slug + ".txt";
-  link.download = ep.slug + ".txt";
-  text.append(link);
-}
-
-function selectEpisode(ep) {
-  if (current === ep) return;
-  storePosition();
-  sound.pause();
-  current = ep;
-  lastSaved = -1;
-  chapter = -1;
-  byId("audio-error").hidden = true;
-  document.title = ep.title + " · 语音博客";
-  byId("title").textContent = ep.title;
-  byId("ep-number").textContent = "第 " + pad(ep.number) + " 期";
-  byId("date").dateTime = ep.published;
-  byId("date").textContent = ep.published.slice(0, 10).replaceAll("-", ".");
-  const secs = Math.round(ep.duration);
-  byId("duration").textContent = Math.floor(secs / 60) + " 分 " + pad(secs % 60) + " 秒";
-  byId("summary").textContent = ep.summary;
-  byId("notes").href = "../" + ep.note;
-  byId("end").textContent = lengthText(ep);
-  byId("download").href = "./" + ep.slug + ".mp3";
-  byId("download").download = ep.slug + ".mp3";
-  document.querySelectorAll(".episode").forEach(a => {
-    if (a.hash === "#" + ep.slug) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  });
-  // Amplitudes are measured from each published episode, in equal time windows.
-  byId("bars").setAttribute("d", ep.waveform.map((h,i) =>
-    "M" + (i * 5 + 1) + "," + (50 - h / 2) + "h3v" + h + "h-3z").join(" "));
-  seek.max = ep.duration;
-  listChapters(ep);
-  showText(false);
-  deferredPosition = 0;
-  try {
-    const old = Number(localStorage.getItem("voice-blog:" + ep.slug));
-    if (old > 0 && old < ep.duration - 2) deferredPosition = old;
-  } catch { /* Resume is optional. */ }
-  sound.src = byId("download").href;
-  sound.defaultPlaybackRate = sound.playbackRate = Number(speed.value);
-  refresh();
-  if ("mediaSession" in navigator && "MediaMetadata" in window) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: ep.title, artist: "AI 工程早报", album: "语音博客",
-      artwork: [{src: "./cover.jpg", sizes: "1800x1800", type: "image/jpeg"}]
-    });
-  }
-}
-
-function fromHash() {
-  selectEpisode(catalog.find(ep => "#" + ep.slug === location.hash) || catalog[0]);
-}
-
-function init(items) {
-  catalog = items;
-  byId("count").textContent = items.length + " 期";
-  for (const ep of items) {
-    const a = element("a", "", "episode");
-    a.href = "#" + ep.slug;
-    a.append(element("span", "第 " + pad(ep.number) + " 期　·　" + lengthText(ep)), element("b", ep.title));
-    a.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      e.preventDefault();
-      if (location.hash !== a.hash) history.pushState(null, "", a.hash);
-      selectEpisode(ep);
-      if (sound.paused) start();
-      window.scrollTo({top:0, behavior:"instant"});
-    });
-    byId("episodes").append(a);
-  }
-  fromHash();
-  window.addEventListener("hashchange", fromHash);
-  byId("app").hidden = false;
-  byId("status").hidden = true;
-}
-
-play.onclick = () => sound.paused ? start() : sound.pause();
-byId("chapters-tab").onclick = () => showText(false);
-byId("text-tab").onclick = () => showText(true);
-seek.oninput = () => move(Number(seek.value));
-speed.onchange = () => { sound.defaultPlaybackRate = sound.playbackRate = Number(speed.value); };
-document.querySelectorAll("[data-skip]").forEach(btn => {
-  btn.onclick = () => move((deferredPosition ?? sound.currentTime) + Number(btn.dataset.skip));
-});
-for (const e of ["play", "pause", "ended"]) {
-  sound.addEventListener(e, () => {
-    play.classList.toggle("playing", !sound.paused);
-    play.setAttribute("aria-label", sound.paused ? "播放" : "暂停");
-    refresh();
-  });
-}
-sound.addEventListener("loadedmetadata", () => {
-  if (deferredPosition !== null) move(deferredPosition);
-});
-sound.addEventListener("timeupdate", () => { refresh(); storePosition(); });
-window.addEventListener("pagehide", storePosition);
-sound.addEventListener("error", () => audioError("音频加载失败，请刷新页面，或通过 MP3 链接收听。"));
-
-const box = byId("box");
-byId("subscribe").onclick = (e) => {
-  if (!box.showModal) return;
-  e.preventDefault();
-  byId("copy-status").textContent = "";
-  box.showModal();
+const api = 'https://ai-morning-fm.kaedai505.chatgpt.site/read/';
+const $ = id => document.getElementById(id);
+const two = n => String(n).padStart(2, '0');
+const element = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
 };
-byId("copy").onclick = async () => {
-  const rss = byId("rss");
+let list, episode, parts = [], current = 0, state = 'idle';
+let context, source, pending, queue, generation = 0;
+
+function show(newState, message) {
+  state = newState;
+  const label = {idle:'播放全文',loading:'取消加载',playing:'暂停',paused:'继续朗读',
+                 error:'重新播放',done:'再听一遍'}[state];
+  $('action').textContent = label;
+  $('play').setAttribute('aria-label', label);
+  $('play').classList.toggle('active', ['playing','loading'].includes(state));
+  $('speech').textContent = message;
+  $('speech').toggleAttribute('data-error', state === 'error');
+  $('position').textContent = (current + 1) + ' / ' + parts.length;
+  $('progress').style.width = (state === 'done' ? 100 : 100 * current / parts.length) + '%';
+  $('previous').disabled = current === 0;
+  $('next').disabled = current === parts.length - 1;
+  for (const [i, part] of parts.entries()) {
+    if (i === current && !['idle','done'].includes(state)) part.node.setAttribute('aria-current','true');
+    else part.node.removeAttribute('aria-current');
+  }
+}
+
+function stop() {
+  generation++;
+  if (source) {
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+    source = null;
+  }
+  pending?.abort();
+  pending = null;
+  queue = null;
+}
+
+function follow() {
+  if (!$('follow').checked) return;
+  const node = parts[current].node;
+  const top = $('play').closest('.player').offsetHeight + 16;
+  const rect = node.getBoundingClientRect();
+  if (rect.top < top || rect.bottom > innerHeight - 24) {
+    node.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+}
+
+async function getAudio(index, signal) {
+  const {chapter, para} = parts[index];
+  const url = api + episode.published.slice(0,10) + '-' + episode.slug + '/' + chapter + '/' + para;
+  const response = await fetch(url, {signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+  if (!response.ok || !response.headers.get('Content-Type')?.startsWith('audio/mpeg')) throw Error('speech');
+  const data = await response.arrayBuffer();
+  if (signal.aborted) return null;
+  return context.decodeAudioData(data);
+}
+
+// Buffer only the next paragraph in memory. Ignore late responses after a seek or topic change.
+function ahead() {
+  if (queue || current+1 >= parts.length || !pending) return;
+  queue = getAudio(current+1, pending.signal).catch(() => null);
+}
+
+async function read(index, run, ready) {
+  current = index;
+  show('loading','正在合成第 ' + (index+1) + ' 段…');
   try {
-    await navigator.clipboard.writeText(rss.value);
-    byId("copy-status").textContent = "已复制订阅地址";
+    let buffer = ready && await ready;
+    if (run !== generation) return;
+    if (!buffer) buffer = await getAudio(index,pending.signal);
+    if (run !== generation) return;
+    if (!buffer || context.state !== 'running') throw Error('context');
+    const clip = context.createBufferSource();
+    source = clip;
+    clip.buffer = buffer;
+    clip.connect(context.destination);
+    clip.onended = () => {
+      if (run !== generation) return;
+      clip.disconnect();
+      source = null;
+      const next = queue;
+      queue = null;
+      if (index+1 < parts.length) {
+        read(index+1, run, next);
+      } else {
+        pending = null;
+        show('done','已读完本期');
+        context.suspend().catch(()=>{});
+      }
+    };
+    clip.start();
+    show('playing','正在朗读第 ' + (index+1) + ' 段');
+    follow();
+    ahead();
   } catch {
-    rss.focus();
-    rss.setSelectionRange(0, rss.value.length);
-    byId("copy-status").textContent = "地址已选中，请手动复制。";
+    if (run !== generation) return;
+    stop();
+    show('error','此段朗读失败，请点重试');
   }
-};
+}
 
-fetch("./episodes.json").then((res) => {
-  if (!res.ok) throw new Error("Catalog unavailable");
-  return res.json();
-}).then(init).catch(() => {
-  const link = element("a", "打开 RSS 订阅源收听");
-  link.href = "./feed.xml";
-  byId("status").replaceChildren("暂时无法加载节目。", link);
+async function start(index) {
+  if (index < 0 || index >= parts.length) return;
+  stop();
+  const run = generation;
+  pending = new AbortController();
+  try {
+    // Unlock Web Audio inside the initial tap, before fetching speech (iOS Safari).
+    if (!context || context.state === 'closed') context = new (window.AudioContext || window.webkitAudioContext)();
+    const unlock = context.resume();
+    current = index;
+    show('loading','正在准备朗读…');
+    await unlock;
+    if (run === generation) await read(index,run);
+  } catch {
+    if (run !== generation) return;
+    stop();
+    show('error','浏览器无法播放，请重试');
+  }
+}
+
+$('play').onclick = async () => {
+  if (state === 'loading') {
+    stop();
+    show(current ? 'paused':'idle','已取消加载');
+  } else if (state === 'playing' || (state === 'paused' && source)) {
+    const clip = source, pause = state === 'playing';
+    try {
+      if (pause) await context.suspend();
+      else await context.resume();
+      if (source !== clip) return;
+      show(pause?'paused':'playing',(pause?'已暂停在第 ':'正在朗读第 ') + (current+1) + ' 段');
+      if (!pause) follow();
+    } catch {
+      if (source === clip) {stop();show('error','请重新播放此段');}
+    }
+  } else start(state === 'done' ? 0 : current);
+};
+$('previous').onclick = () => start(current-1);
+$('next').onclick = () => start(current+1);
+$('follow').onchange = () => { if (state === 'playing') follow(); };
+$('to-top').onclick = event => {event.preventDefault();window.scrollTo(0,0);};
+window.addEventListener('pagehide', () => {
+  if (state === 'playing' || state === 'loading' || source) {
+    stop();
+    show('paused','已暂停');
+  }
 });
+
+function render() {
+  stop();
+  episode = list.find(e=>e.slug === location.hash.slice(1)) || list[0];
+  const date = episode.published.slice(0,10);
+  $('number').textContent = '第 ' + two(episode.number) + ' 期';
+  $('date').dateTime = date;
+  $('date').textContent = date.replaceAll('-','.');
+  $('count').textContent = list.length;
+  $('chapters').textContent = episode.chapters.length+' 章';
+  $('title').textContent = episode.title;
+  document.title = episode.title + ' · 语音博客';
+  $('summary').textContent = episode.summary;
+  $('notes').href = '../'+episode.note;
+  $('text').href = './'+episode.slug+'.txt';
+  $('episodes').replaceChildren();
+  for (const ep of list) {
+    const item = element('a',null,'episode');
+    item.href = '#'+ep.slug;
+    if (ep === episode) item.setAttribute('aria-current','page');
+    item.append(element('span','第 '+two(ep.number)+' 期'), ep.title);
+    $('episodes').append(item);
+  }
+  parts = [];
+  current = 0;
+  $('transcript').replaceChildren();
+  episode.chapters.forEach((chapter,c) => {
+    const section = element('section');
+    const heading = element('h2',null,'section-heading');
+    heading.append(element('span',two(c+1)),chapter.title);
+    section.append(heading);
+    chapter.paras.forEach((para,p) => {
+      const node = element('p',para,'para');
+      const index = parts.length;
+      node.tabIndex = 0;
+      node.setAttribute('role','button');
+      node.title = '从这段开始朗读';
+      node.onclick = () => { if (!getSelection()?.toString()) start(index); };
+      node.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') {e.preventDefault();start(index);}
+      };
+      parts.push({chapter:c,para:p,node});
+      section.append(node);
+    });
+    $('transcript').append(section);
+  });
+  show('idle','点击段落即可从该处朗读');
+  $('status').hidden = true;
+  $('app').hidden = false;
+  $('episodes').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});
+  window.scrollTo(0,0);
+}
+
+fetch('./episodes.json',{cache:'no-cache'}).then(r=>{
+  if (!r.ok) throw Error('transcripts');
+  return r.json();
+}).then(items=>{
+  list=items;
+  render();
+  window.addEventListener('hashchange',render);
+}).catch(()=>{ $('status').textContent='文字稿暂时无法加载，请刷新页面。'; });

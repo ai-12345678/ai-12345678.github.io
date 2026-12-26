@@ -20,8 +20,8 @@
 | 12 | ONNX、量化与端侧部署 | 待写 |
 | 13 | 分类任务、Sigmoid / Softmax 与损失函数 | [分类任务的激活函数与损失函数](classification-activation-functions.html) |
 | 14 | 音频重采样、插值、低通/高通与多声道混合 | [图解与手算 Demo](audio-resampling-filtering-mixing.html) |
-| 15 | 语音合成、声音复刻与推理加速 | [CosyVoice 加速原理](cosyvoice-inference-speed.html) · [收听语音博客](../audio/index.html#cosyvoice) |
-| 16 | 嵌入式语音设备上电与任务调度 | [ESP32-S3 与 FreeRTOS 启动流程](../speech/freertos-esp32s3-boot.html) · [收听语音博客](../audio/index.html#freertos) |
+| 15 | 语音合成、声音复刻与推理加速 | [CosyVoice 加速原理](cosyvoice-inference-speed.html) · [语音博客文字稿与朗读](../audio/index.html#cosyvoice) |
+| 16 | 嵌入式语音设备上电与任务调度 | [ESP32-S3 与 FreeRTOS 启动流程](../speech/freertos-esp32s3-boot.html) · [语音博客文字稿与朗读](../audio/index.html#freertos) |
 
 前三篇是概念入口，后续从数学与信号处理基础展开。每次完成一篇后更新此表；「待写」表示尚未完成，没有预先创建空文章。
 

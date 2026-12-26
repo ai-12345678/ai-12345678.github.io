@@ -1,6 +1,6 @@
 # CosyVoice 的 9 倍加速，快在哪儿？
 
-[收听第 01 期](../audio/index.html#cosyvoice) · [下载 MP3](../audio/cosyvoice.mp3) · [逐字稿](../audio/cosyvoice.txt) · 2026 年 12 月 26 日
+[阅读与朗读第 01 期](../audio/index.html#cosyvoice) · [逐字稿](../audio/cosyvoice.txt) · 2026 年 12 月 26 日
 
 要让同一位主播读完一百条新闻，先看整批需要多久。要让电话里的第一声“早上好”来得更快，先看请求发出后，多久能收到第一段可播放的声音。两件事都叫加速，却可能随着并发增加朝相反的方向变化。
 

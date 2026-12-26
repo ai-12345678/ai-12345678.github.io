@@ -12,6 +12,7 @@ Rules:
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import shutil
@@ -192,11 +193,44 @@ for (const [index, code] of Array.from(document.querySelectorAll('pre > code.lan
 """
 
 
+def publish_transcripts(source: Path, target: Path) -> None:
+    """Only ship reading UI and text. Generate .txt links from the same paragraphs."""
+    target.mkdir(parents=True, exist_ok=True)
+    for name in ("index.html", "player.css", "player.js", "episodes.json"):
+        shutil.copy2(source / name, target / name)
+    seen: set[str] = set()
+    links = []
+    for ep in json.loads((target / "episodes.json").read_text(encoding="utf-8")):
+        slug = ep["slug"]
+        if not re.fullmatch("[a-z][a-z0-9]{0,23}", slug) or slug in seen:
+            raise ValueError(f"Invalid or duplicate episode slug: {slug}")
+        seen.add(slug)
+        links.append(f'<p><a href="./{slug}.txt">{html.escape(ep["title"])}</a></p>')
+        if not re.fullmatch(r"[a-z0-9_-]+/[a-z0-9-]+\.html", ep["note"]) or not (ROOT / Path(ep["note"]).with_suffix(".md")).is_file():
+            raise ValueError(f"Missing episode notes: {slug}")
+        if not 1 <= len(ep["chapters"]) <= 12:
+            raise ValueError(f"Invalid chapter count: {slug}")
+        text = [ep["title"], f'语音博客 · AI 工程早报  ·  第 {ep["number"]:02d} 期  ·  {ep["published"][:10]}']
+        for chapter in ep["chapters"]:
+            if not chapter["paras"] or not all(p.strip() and len(p) <= 360 and "\n" not in p for p in chapter["paras"]):
+                raise ValueError(f"Invalid paragraph: {slug}")
+            stamp = ""
+            if "start" in chapter:
+                minutes, seconds = divmod(round(chapter["start"]), 60)
+                stamp = f"[{minutes:02d}:{seconds:02d}] "
+            text.extend(["", stamp + chapter["title"], "", "\n\n".join(chapter["paras"])])
+        (target / (slug + ".txt")).write_text("\n".join(text) + "\n", encoding="utf-8")
+    index = target / "index.html"
+    index.write_text(index.read_text(encoding="utf-8").replace("<!-- transcripts -->", "".join(links)), encoding="utf-8")
+
+
 def copy_publish_entries() -> None:
     for entry_name in PUBLISH_ENTRIES:
         source = ROOT / entry_name
         target = SITE / entry_name
-        if entry_name in STATIC_APPS:
+        if entry_name == "audio":
+            publish_transcripts(source, target)
+        elif entry_name in STATIC_APPS:
             shutil.copytree(source, target, ignore=shutil.ignore_patterns("src"))
         elif source.is_dir():
             shutil.copytree(source, target)

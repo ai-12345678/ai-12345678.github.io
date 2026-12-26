@@ -1,48 +1,37 @@
 # 语音博客 · AI 工程早报
 
-[在线收听](https://ai-12345678.github.io/audio/) · [订阅 RSS](https://ai-12345678.github.io/audio/feed.xml)
+[阅读与实时朗读](https://ai-12345678.github.io/audio/) · [进入已有播客频道](https://ai-morning-fm.kaedai505.chatgpt.site/)
 
-从一个熟悉的场景出发，花几分钟听懂一个工程问题。内容覆盖语音技术、模型推理与嵌入式开发。每期都有中文旁白、可跳转的章节、文字稿以及附一手来源的技术笔记。网页支持调速、前后跳转 15 秒和在本机续听。
+网页打开时只加载文字。点击「播放全文」或任意一段，Edge TTS 会用普通话云扬朗读当前段落，播放器在内存里预取下一段。支持暂停、继续、上下段和跟随朗读。切换专题会停止播放。
 
-## 节目目录
+完整节目沿用 chatgpt.site 上「AI 工程早报」的专属订阅。已经订阅的听众直接在播客 App 刷新即可。频道首页需要已有的专属链接。离线、锁屏和倍速收听请使用播客 App。
 
-| 期数 | 题目 | 收听与阅读 |
+## 专题
+
+| 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
-| 02 | 从通电到开口，谁启动了 FreeRTOS？ | [收听 06:24](https://ai-12345678.github.io/audio/#freertos) · [MP3](https://ai-12345678.github.io/audio/freertos.mp3) · [原理笔记](../speech/freertos-esp32s3-boot.md) |
-| 01 | CosyVoice 的 9 倍加速，快在哪儿？ | [收听 05:47](https://ai-12345678.github.io/audio/#cosyvoice) · [MP3](https://ai-12345678.github.io/audio/cosyvoice.mp3) · [原理笔记](../models/cosyvoice-inference-speed.md) |
+| 02 | [从通电到开口，谁启动了 FreeRTOS？](https://ai-12345678.github.io/audio/#freertos) | [启动流程](../speech/freertos-esp32s3-boot.md) |
+| 01 | [CosyVoice 的 9 倍加速，快在哪儿？](https://ai-12345678.github.io/audio/#cosyvoice) | [推理加速](../models/cosyvoice-inference-speed.md) |
 
-在 iPhone 上，打开「播客」中的「资料库」，轻点「更多」→「通过 URL 关注节目」，粘贴下方的[公开订阅地址](https://ai-12345678.github.io/audio/feed.xml)。也可以在网页右上角点击「订阅节目」复制。新节目沿用同一条 RSS。
+## 每次新增语音博客的流程
 
-```text
-https://ai-12345678.github.io/audio/feed.xml
-```
+1. **先定稿。** 查阅一手资料，用生活里的例子解释技术问题。正文按口语写，自然分段。代码、命令和来源写入相应主题的 Markdown 笔记。只使用可公开的内容。
+2. **一份稿件供两处使用。** 在 [episodes.json](episodes.json) 开头添加一期，沿用现有字段。期号递增，发布时间使用北京时间（UTC+8）。选唯一的短标识 `slug`，用小写字母开头，限 24 个小写字母或数字。每期 1 至 12 章，每段独占一个数组元素，最多 360 字，不含换行。章节的 `start` 可省略，仅在已知音频时间时填写实测秒数。已发布节目的标识、日期和段落顺序应保持稳定。
+3. **先发布到原订阅。** 使用「AI 工程早报」站点中与线上版本一致的 `studio/blog.py` 和 `studio/produce.py`。在仓库外的临时目录生成带章节的完整节目。默认使用微软云扬 `zh-CN-YunyangNeural`，语速 -6%。抽听并检查章节、读音和时长。用专题发布功能写入原频道，保留每日早报、历史节目和订阅地址。仅对同意公开朗读的稿件使用此流程。
+4. **同步发布文字。** 更新上表、配套笔记和学习路线。构建脚本按同一份稿件生成每期 TXT，在 `/audio/` 仅发布 HTML、CSS、JS、JSON 和 TXT。本仓库不提交节目音频、封面、波形、制作缓存、独立 RSS 或私密链接。
+5. **验收两处结果。** 核对专题在原订阅中出现且校验值一致。检查 GitHub Pages 构建与线上文章链接，确认首次打开没有语音请求，点播放后才有声音，抽查第一段、跨章、暂停续听、切换节目和末段结束。若口播稿修订涉及已发布内容，先确认两处版本一致，避免网页和朗读错段。
 
-## 新增一期的流程
+### 制作命令
 
-1. 从官方文档、源码或论文核对关键事实。先讲清一个实际问题，再沿事件顺序解释原理。每期保留一个能自己观察或复算的小例子。稿子里读自然语言，网址、长命令与代码留在笔记里。
-2. 在对应的文档目录写 Markdown 技术笔记，按主题更新学习路线。链接 `../audio/index.html#<slug>` 可以直接定位这一期。标清版本、假设、引用的测试和真实运行结果。
-3. 在 `audio/src/` 新建一份以小写英文短名命名的 JSON，参考 [freertos.json](https://github.com/ai-12345678/ai-12345678.github.io/blob/main/audio/src/freertos.json)。按顺序填入新期号、带 `+08:00` 的发布时间、题目、摘要、笔记发布路径和各章的标题与正文段落。可用 `pronounce` 字典单独调整朗读。使用已确认的中文音色云扬，语速为 -6%。节目内容将公开，勿放入私人信息、访问令牌或未公开材料。
-4. 运行下方的制作命令。脚本只合成指定的新一期，以音频实测时间写入 MP3 章节，并为全部节目更新 `episodes.json`、带时间的文字稿与 `feed.xml`。节目按发布时间倒序显示。保留历史期号和文件名，避免订阅端把旧集识别为新集。
-5. 更新上方的节目目录。抽听开头、各章交接、外文缩写、数字和末尾。检查音量、时长与下载文件，确保章节跳转、文字稿和笔记都对应当前节目。
-6. 构建全站并检查手机和桌面布局。在 main 上发布后，核对 Pages 部署、线上订阅源以及 MP3 的完整长度和分段请求。只提交成品与源码，缓存、临时试听文件和 `_site/` 留在本地。
-
-### 本地制作
-
-在仓库根目录使用 Python 3.11 或更高版本、FFmpeg、ffprobe 和 Pandoc。合成会把公开口播稿发送到微软语音服务，重建已有节目的索引只读取本地文件。下面以已有的一期作为命名示例。新增时将命令末尾的 `freertos` 换成新文件名，不带扩展名。
+在站点源码目录外准备 Python 3.11+、`edge-tts==7.4.2`、`mutagen==1.47.0`、FFmpeg 和 ffprobe。以下命令使用站点源码中的工具。变量 `STUDIO` 指向其 `studio` 目录，`REPO` 指向本仓库，`SLUG` 是新一期标识，`WORK` 为仓库外的临时目录。
 
 ```bash
-python -m pip install -r requirements.txt -r audio/src/requirements.txt
-python audio/src/produce.py freertos
-```
-
-同名 MP3 已存在时会停止。编辑已发布节目时，在确认需要重制的那一期后使用 `--replace`。默认缓存位于 `~/.cache/ai-audio-blog`，可以用 `--cache` 指定其他目录。仅重建索引、构建与预览时执行以下命令。
-
-```bash
-python audio/src/produce.py
+python "$STUDIO/blog.py" render "$REPO/audio/episodes.json" "$SLUG" "$WORK/$SLUG.mp3"
+python "$STUDIO/blog.py" test "$REPO/audio/episodes.json" "$SLUG" "$WORK/$SLUG.mp3"
+python "$STUDIO/blog.py" publish "$REPO/audio/episodes.json" "$SLUG" "$WORK/$SLUG.mp3"
+python "$STUDIO/blog.py" check "$REPO/audio/episodes.json" "$SLUG"
+cd "$REPO"
 python hack/build-pages.py
-python -m http.server 8000 --directory _site
 ```
 
-预览地址是 [本地语音博客](http://localhost:8000/audio/)。Pages 直接复制 `audio/` 中的静态成品，跳过 `src/`，部署期间无需再次调用合成服务。网页播放器和 RSS 共用同一份 MP3。
-
-[Apple 关于通过 URL 添加节目的说明](https://support.apple.com/zh-cn/guide/iphone/iph19bb8e705/27/ios/27) · [RSS 要求](https://podcasters.apple.com/support/823-podcast-requirements)
+发布工具通过隐藏输入或标准输入接收本站服务凭据。不要将凭据或专属订阅地址放入参数、日志或仓库。发布超时先用 `check` 回读。确认 `ready`、`inFeed` 和 `readAloud` 均为真后再发布文字。网页仅按已启用公开朗读的节目编号、章号、段号请求合成，无法指定任意文本。
