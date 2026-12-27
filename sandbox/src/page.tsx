@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react"
 import {Download,BookOpen,ChevronDown,Copy,Check,Search,Menu,X,Terminal,GitCommitHorizontal,FileCheck2,ChevronRight,Fingerprint,Command,Plug,Monitor,Cloud,LifeBuoy,Package,FileText,ExternalLink} from "lucide-react"
 import packs from "./packages.json"
-import {npmURL,npmVersion,npmSteps,chips,systems,descriptors,labels,quick,sum,topics,faqs,clients,local,remote,agyLegacy,help} from "./guide"
+import {npmURL,registryVersion,npmVersion,npmSteps,chips,systems,descriptors,labels,quick,sum,topics,faqs,clients,local,remote,agyLegacy,help} from "./guide"
 import {Platform} from "./platform"
 const nav=[["download","下载中心"],["docs","使用文档"],["mcp","MCP 接入"],["faq","常见问题"]]
 const tap="https://github.com/ai-12345678/homebrew-tap#sandbox"
@@ -35,7 +35,7 @@ function Install({initial=3}:{initial?:number}){
  const [mode,setMode]=useState(0)
  const linux=pkg===1||pkg===2
  const tabs=<Tabs items={["Homebrew","npm / npx",...labels]} active={pkg>=3?pkg-3:pkg+2} set={n=>{setPkg(n<2?n+3:n-2);setMode(0)}}/>
- if(pkg===4)return <>{tabs}<div className="packageLine"><Package size={17}/>官网直装 · {npmVersion}<a href={npmURL} download><Download size={14}/>下载 .tgz</a><a href={npmURL+".sha256"} download>SHA-256</a></div>
+ if(pkg===4)return <>{tabs}<div className="packageLine"><Package size={17}/><a href="https://www.npmjs.com/package/@ai-12345678/sandbox" target="_blank" rel="noreferrer">npm · {registryVersion}<ExternalLink size={13}/></a>官网直装 · {npmVersion}<a href={npmURL} download><Download size={14}/>下载 .tgz</a><a href={npmURL+".sha256"} download>SHA-256</a></div>
  <Steps blocks={npmSteps}/><a className="sub" href="#docs/priv">Linux 特权模式 -priv<ChevronRight size={16}/></a></>
  return <>{tabs}
  <div className="packageLine">{pkg===3?<><Package size={17}/>Apple Silicon · Tap 2026.12.20<a href={tap} target="_blank" rel="noreferrer">查看配方<ExternalLink size={13}/></a></>:<><Package size={17}/>{packs[pkg].file}<a href={locationOf(pkg)} download><Download size={14}/>下载</a></>}</div>
@@ -101,7 +101,7 @@ export default function Page(){
  </section>)}</div>
  <div className="release-links"><strong>Linux {packs[1].rev}</strong><a href="#docs/shell">UTF-8、终端与 Agent 环境<ChevronRight size={15}/></a><a href="#mcp/cloud/agy">agy 云端接入<ChevronRight size={15}/></a></div>
  <div className="brew"><div className="row"><h2>通过 npm 安装</h2><a className="sub" href="#docs/start/npm">安装与卸载<ChevronRight size={16}/></a></div>
- <p>官网直装包 {npmVersion} 自动选择上方对应平台的程序。Mac 需另装 Microsandbox。</p>
+ <p>npm 当前版本为 {registryVersion}。如需上方的 Linux 构建，请使用<a className="sub" href="#docs/start/npm">官网直装包 {npmVersion}</a>。Mac 需另装 Microsandbox。</p>
  <Tabs items={["npm 全局安装","npx 临时运行"]} active={npmMode} set={setNpmMode}/>
  <Code value={npmSteps[npmMode][2].split("\n")[0]}/></div>
  <div className="brew"><div className="row"><h2>通过 Homebrew 安装</h2><a className="sub" href="#docs/start">完整安装步骤<ChevronRight size={16}/></a></div>

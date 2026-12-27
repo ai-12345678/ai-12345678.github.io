@@ -3,11 +3,14 @@ export const systems=["macOS","Linux","Linux"]
 export const chips=["Apple Silicon","AMD64","ARM64"]
 export const labels=["macOS ARM64","Linux AMD64","Linux ARM64"]
 export const descriptors=["Apple M 系列芯片","Intel / AMD · x86_64","ARM · aarch64"]
+export const registryVersion="0.1.0"
 export const npmVersion="0.1.1"
 export const npmURL="https://ai-12345678.github.io/sandbox/downloads/sandbox-"+npmVersion+".tgz"
 export const npmSteps=[
- ["全局安装","官网直装包 "+npmVersion+" 包含 Linux AMD64 / ARM64 "+packages[1].rev+" 和 macOS ARM64 "+packages[0].rev+"。安装 Node.js 和 npm 后，复制完整链接安装或升级。若已有同名命令，先用 command -v sandbox 确认来源。","npm install -g "+npmURL+"\nsandbox --help"],
- ["用 npx 临时试运行","无需全局安装。请保留网址，直接输入 npx sandbox 会运行其他项目。不要用 sudo 执行 npx。","npx "+npmURL+" --help"],
+ ["从 npm 全局安装","安装 Node.js 和 npm 后，使用完整包名安装。npm 当前版本为 "+registryVersion+"。若已有同名命令，先用 command -v sandbox 确认来源。","npm install -g @ai-12345678/sandbox\nsandbox --help"],
+ ["用 npx 临时运行","无需全局安装。请保留 @ai-12345678/ 前缀，npx sandbox 会运行其他项目。请勿使用 sudo 运行 npx。","npx -y @ai-12345678/sandbox --help"],
+ ["从官网直装 "+npmVersion,"如需 Linux AMD64 / ARM64 "+packages[1].rev+"，可直接安装官网包。macOS ARM64 版本为 "+packages[0].rev+"。两种全局安装方式共用 sandbox 命令，任选一种即可。","npm install -g "+npmURL+"\nsandbox --help"],
+ ["用 npx 临时运行官网包","通过完整下载链接运行官网版本 "+npmVersion+"。","npx -y "+npmURL+" --help"],
  ["macOS · Apple Silicon","如已安装 Microsandbox（msb），可跳过第一行。全局安装后以普通用户运行。","brew install superradcompany/tap/microsandbox\nsandbox ./demo"],
  ["Linux · AMD64 / ARM64","全局安装后，确认命令来自可信目录。新项目需指定基础镜像，建议先用普通模式。",'sudo "$(command -v sandbox)" ./demo -r ubuntu:22.04'],
  ["卸载命令行工具","不会删除已有项目。","npm uninstall -g @ai-12345678/sandbox"]
