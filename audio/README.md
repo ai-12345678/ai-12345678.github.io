@@ -10,6 +10,8 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 07 | [ALSA 批量收音实测｜播了 32 条，录下的片段识别准吗？](https://ai-12345678.github.io/audio/#alsabatch) | [批量收音、切句与逐句评分](../speech/alsa-batch-asr.md) |
+| 06 | [vLLM 扩展原理｜两通电话同时识别，热词怎么才不会串？](https://ai-12345678.github.io/audio/#vllmext) | [插件加载、解码热词与多卡扩容](../models/vllm-extension-points.md) |
 | 05 | [Qwen3-TTS 声音克隆｜只改一个字，vLLM 的 KV 缓存还能用吗？](https://ai-12345678.github.io/audio/#qwen3kv) | [五组对照与插件评估](../models/qwen3-tts-kv-cache.md) |
 | 04 | [CosyVoice 补篇｜用 vLLM 的 KV 缓存加速声音复刻](https://ai-12345678.github.io/audio/#cosykv) | [第七章 · KV 连接器](../models/cosyvoice-inference-speed.md#cosykv) |
 | 03 | [视频模型早报｜阿里、快手、字节，十秒短片怎么选？](https://ai-12345678.github.io/audio/#video20261226) | [三家模型与试拍方法](../models/video-models-20261226.md) |
