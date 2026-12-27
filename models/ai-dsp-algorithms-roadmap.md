@@ -21,7 +21,7 @@
 | 13 | 分类任务、Sigmoid / Softmax 与损失函数 | [分类任务的激活函数与损失函数](classification-activation-functions.html) |
 | 14 | 音频重采样、插值、低通/高通与多声道混合 | [图解与手算 Demo](audio-resampling-filtering-mixing.html) |
 | 15 | 语音合成、声音复刻与推理加速 | [CosyVoice 加速原理](cosyvoice-inference-speed.html) · [语音博客文字稿与朗读](../audio/index.html#cosyvoice) · [KV 缓存插件补篇](cosyvoice-inference-speed.html#cosykv) · [收听第 04 期](../audio/index.html#cosykv) |
-| 16 | 嵌入式语音设备上电与任务调度 | [ESP32-S3 与 FreeRTOS 启动流程](../speech/freertos-esp32s3-boot.html) · [语音博客文字稿与朗读](../audio/index.html#freertos) · [ESP-IDF 最小知识集](../speech/esp-idf-minimum.html) · [收听第 08 期](../audio/index.html#espidf) · [55 个术语速查](../speech/esp-idf-words.html) · [听读第 09 期](../audio/index.html#idfwords) |
+| 16 | 嵌入式语音设备上电与任务调度 | [ESP32-S3 与 FreeRTOS 启动流程](../speech/freertos-esp32s3-boot.html) · [语音博客文字稿与朗读](../audio/index.html#freertos) · [ESP-IDF 最小知识集](../speech/esp-idf-minimum.html) · [收听第 08 期](../audio/index.html#espidf) · [55 个术语速查](../speech/esp-idf-words.html) · [听读第 09 期](../audio/index.html#idfwords) · [FreeRTOS 最小知识集](../speech/freertos-words.html) · [听读第 10 期](../audio/index.html#rtoswords) |
 | 17 | 视频生成、声画对齐与成片成本 | [阿里、快手、字节视频模型盘点](video-models-20261226.html) · [语音博客文字稿与朗读](../audio/index.html#video20261226) |
 | 18 | Qwen3-TTS 声音克隆与 KV 前缀复用 | [缓存标识实验与插件评估](qwen3-tts-kv-cache.html) · [收听第 05 期](../audio/index.html#qwen3kv) |
 | 19 | vLLM 插件、解码扩展与并行部署 | [插件加载与请求隔离实验](vllm-extension-points.html) · [收听第 06 期](../audio/index.html#vllmext) |

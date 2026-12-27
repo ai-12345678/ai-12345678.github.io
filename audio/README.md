@@ -10,6 +10,7 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 10 | [FreeRTOS 最小知识集｜按下停止键，故事怎么还在播？](https://ai-12345678.github.io/audio/#rtoswords) | [65 组术语与启动交接](../speech/freertos-words.md) |
 | 09 | [ESP-IDF 术语听读｜UART 为什么叫串口？拆开讲懂 55 个词](https://ai-12345678.github.io/audio/#idfwords) | [55 个术语速查](../speech/esp-idf-words.md) |
 | 08 | [ESP-IDF 最小知识集｜麦克风有应答，为什么录不到声音？](https://ai-12345678.github.io/audio/#espidf) | [源码入口与三次实验](../speech/esp-idf-minimum.md) |
 | 07 | [ALSA 批量收音实测｜播了 32 条，录下的片段识别准吗？](https://ai-12345678.github.io/audio/#alsabatch) | [批量收音、切句与逐句评分](../speech/alsa-batch-asr.md) |
