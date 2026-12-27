@@ -10,6 +10,7 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 09 | [ESP-IDF 术语听读｜55 个常用词怎么读，有什么用？](https://ai-12345678.github.io/audio/#idfwords) | [55 个术语速查](../speech/esp-idf-words.md) |
 | 08 | [ESP-IDF 最小知识集｜麦克风有应答，为什么录不到声音？](https://ai-12345678.github.io/audio/#espidf) | [源码入口与三次实验](../speech/esp-idf-minimum.md) |
 | 07 | [ALSA 批量收音实测｜播了 32 条，录下的片段识别准吗？](https://ai-12345678.github.io/audio/#alsabatch) | [批量收音、切句与逐句评分](../speech/alsa-batch-asr.md) |
 | 06 | [vLLM 扩展原理｜两通电话同时识别，热词怎么才不会串？](https://ai-12345678.github.io/audio/#vllmext) | [插件加载、解码热词与多卡扩容](../models/vllm-extension-points.md) |
