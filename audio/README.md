@@ -10,6 +10,7 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 11 | [背光亮了，为什么没有画面？｜I²C 扩展引脚、使能、片选与高阻态](https://ai-12345678.github.io/audio/#displaybus) | [接线、启动与红屏测试](../speech/display-bus.md) |
 | 10 | [FreeRTOS 最小知识集｜按下停止键，故事怎么还在播？](https://ai-12345678.github.io/audio/#rtoswords) | [65 组术语与启动交接](../speech/freertos-words.md) |
 | 09 | [ESP-IDF 术语听读｜UART 为什么叫串口？拆开讲懂 55 个词](https://ai-12345678.github.io/audio/#idfwords) | [55 个术语速查](../speech/esp-idf-words.md) |
 | 08 | [ESP-IDF 最小知识集｜麦克风有应答，为什么录不到声音？](https://ai-12345678.github.io/audio/#espidf) | [源码入口与三次实验](../speech/esp-idf-minimum.md) |
