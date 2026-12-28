@@ -169,6 +169,10 @@ function render() {
   document.title = episode.title + ' · 语音博客';
   $('summary').textContent = episode.summary;
   $('notes').href = '../'+episode.note;
+  const practice = $('practice');
+  practice.hidden = !episode.practice;
+  if (episode.practice) practice.href = './'+episode.practice;
+  else practice.removeAttribute('href');
   $('text').href = './'+episode.slug+'.txt';
   $('episodes').replaceChildren();
   for (const ep of list) {

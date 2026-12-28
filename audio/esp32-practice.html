@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>AI 学习与判断练习台 · 教材与实践版</title>
+<style>
+:root{--ink:#132f36;--mid:#506669;--faint:#718485;--sea:#006b61;--light:#e5f4ed;--line:#d3e1dd;--bg:#f4f6f3;--amber:#93511d;--warm:#fff4df;--shadow:0 3px 12px #15393106}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wrap{width:min(1080px,94vw);margin:auto}main{padding:24px 0 16px}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,.mast,nav,.brand,.end,.tools,.fl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast{padding:18px 0;justify-content:space-between;gap:14px}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.4px}
+.brand svg{width:32px;height:32px}
+.end{justify-content:space-between}.fl{justify-content:flex-end}.tools{gap:8px}
+input,textarea,select,button{font:inherit;color:inherit;max-width:100%;min-width:0}
+select,button{border:1px solid #cddbd7;border-radius:9px;background:#fff;cursor:pointer;padding:8px 14px;line-height:1.5;font-size:14px;font-weight:550;min-height:40px}
+select{max-width:min(315px,87vw);text-overflow:ellipsis;font-weight:450}
+button:hover{background:#f3f8f6;color:var(--sea);border-color:#9dbeb3}
+button.primary{background:var(--sea);color:white;border-color:var(--sea)}button.primary:hover{background:#045249}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #6ac9be;outline-offset:3px}
+nav{gap:28px;flex-wrap:nowrap}nav button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mid);padding:10px 1px 12px;background:none;font-weight:450;font-size:15px}
+nav button[aria-pressed=true]{color:var(--sea);border-color:var(--sea);font-weight:700}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,3vw,27px);line-height:1.43;letter-spacing:-.4px}h2{font-size:19px;line-height:1.5}h3{font-size:16px;line-height:1.6}
+small,.sub,.muted{color:var(--mid);font-size:13px;line-height:1.65}
+p{line-height:1.78} .copy{white-space:pre-wrap}a{color:var(--sea)}
+.card,.hero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.hero{background:#143d40;color:#fbfffc;border:none;display:grid;gap:12px;padding:26px 30px}
+.hero .sub{color:#d0e5df;max-width:880px;font-size:14px}
+.hero .tag{color:#b9ebd7;letter-spacing:1px}.hero button{border:none;background:#bdeccf;color:#0b473f}.hero button:hover{background:white}
+.tag{font-size:13px;font-weight:650;letter-spacing:.4px;color:var(--sea)}
+.stack{display:grid;gap:18px;align-content:start;min-width:0}
+.s{gap:10px}.gap{margin-top:14px}.wide{width:100%}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,2fr);gap:18px;align-items:start}
+.grid .card,.pair .card{min-width:0}
+.badge{border-radius:6px;background:var(--light);color:var(--sea);font-size:13px;font-weight:600;display:inline-flex;padding:3px 9px;width:fit-content}
+.badge.warn{background:var(--warm);color:var(--amber)}
+.mini{font-size:13px;font-weight:650;color:var(--sea);margin-bottom:2px}
+.note{background:#f0f6f3;padding:14px 16px;border-radius:10px;white-space:pre-line}
+.notice{border-left:3px solid #d9aa63;padding:10px 14px;background:#fff9ee;color:#68451a}
+.sep{border-top:1px solid var(--line);padding-top:14px}
+.field,fieldset{display:grid;gap:8px;margin:0;padding:0;min-width:0;border:0}
+.field>span,legend{font-weight:600;font-size:14px}
+legend{padding:0 0 8px}
+input[type=text],textarea{width:100%;padding:11px 12px;line-height:1.6;border:1px solid #bdcfca;border-radius:9px;background:white;resize:vertical}
+textarea{min-height:84px;display:block}input[type=range]{width:100%}
+input{accent-color:var(--sea)}input[type=radio],input[type=checkbox]{min-width:17px;width:17px;height:17px;margin:4px 0}
+button.jump{display:grid;text-align:left;gap:2px;white-space:normal;padding:11px 12px;width:100%;font-weight:500}
+button.jump[aria-pressed=true]{background:var(--light);border-color:#91bbae;color:#095c51}
+.ans{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:11px 14px;border-radius:10px;cursor:pointer}
+.ans:hover,.ans:has(input:checked){background:var(--light);border-color:#87bdb0}.ans i{font-style:normal;color:var(--sea);font-weight:650}
+.output{font-size:20px;color:var(--sea);font-weight:650}
+.tablebox{min-width:0;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+td,th{padding:9px 11px;border-bottom:1px solid var(--line)}th{background:#eef5f2;font-weight:550}
+summary{cursor:pointer;color:var(--sea);font-weight:600}
+footer{padding:0 0 28px;display:flex;gap:6px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+dialog{max-width:min(690px,95vw);width:100%;max-height:91vh;border:0;padding:26px;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 14px 80px #0e302940}
+dialog::backdrop{background:#102c3090}
+#toast{position:fixed;bottom:2vh;left:50%;transform:translateX(-50%);z-index:10;background:#143d40;color:white;max-width:94vw;padding:10px 16px;border-radius:11px}
+.err{color:#a54123;font-weight:550}button.minor{background:none;color:var(--sea);padding:6px 2px;border:0;font-size:13px}
+#paste,#send{font-size:14px} [hidden]{display:none!important}
+@media(max-width:760px){.grid,.pair{grid-template-columns:1fr}.mast{align-items:flex-start;padding:12px 0;gap:10px}
+.tools{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.tools select{width:100%;max-width:none}
+.pair aside .list{display:flex;align-items:stretch;flex-wrap:wrap;gap:6px}button.jump{width:auto;display:block;min-height:42px}
+.jump .dt{display:none}.card,.hero,dialog{padding:17px}.wrap{width:93vw}
+nav{justify-content:space-between;gap:5px}nav button{font-size:14px;padding-bottom:9px}
+main{padding:15px 0}.grid,.stack,.pair{gap:13px}.s{gap:9px}.tools>*{padding:9px 8px;font-size:13px}input,textarea{font-size:16px}.hero{gap:12px}.brand{font-size:18px}th,td{padding:7px}}
+@media print{header,.noprint,footer,dialog,#toast{display:none!important}.card,.hero{background:white;color:#222;box-shadow:none;break-inside:avoid}.hero .sub,.hero .tag{color:#333}.wrap{width:100%}.grid,.pair{display:block}.card{margin-top:10px}}
+.timeInputs{display:grid;gap:15px;grid-template-columns:1fr 1fr 2.2fr}
+.timeInputs select,.field select{max-width:100%;width:100%;align-self:end}
+input[data-clock][type=number]{width:100%;padding:8px 10px;border:1px solid #bdcfca;border-radius:8px;color:var(--ink);font-weight:500}
+input[data-clock][type=number]:invalid{border-color:#b4642e}
+.timepaths{display:flex;gap:14px;flex-wrap:wrap}
+.timepath{flex:1 1 290px;display:grid;align-content:start;gap:9px;padding:18px;background:#edf7f2;border-radius:12px}
+.timepath:first-child:nth-last-child(2)+.timepath{background:#f4f5f0}
+.trow{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 82px 82px 55px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.trow label>span{display:none}.trow .fin{display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;min-height:36px}
+.trow label{min-width:0}.trow input[type=checkbox]{width:20px;height:20px}
+.trow.skipped strong::after{content:'  ·  可跳过';color:var(--sea);font-weight:500;font-size:13px}
+.thead{color:var(--mid);font-size:14px}.thead>div:last-child{text-align:center}
+@media(max-width:760px){
+.timeInputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pathpick{grid-column:1/-1}
+nav{justify-content:start;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+nav button{font-size:13px;padding:8px 0 10px} .trow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+.trow label>span{display:block;font-size:13px;color:var(--mid)}.trow .fin{align-self:end;align-items:center}
+.trow>div:first-child{grid-column:1/-1}.thead{display:none}.timepath{padding:15px}
+}
+.tintro{display:grid;grid-template-columns:1fr auto;gap:12px 30px;align-items:start;padding:22px 26px;border-radius:16px;background:#143d40;color:#f6fffb}.tintro h1{font-size:clamp(20px,2.3vw,24px);margin:5px 0 7px}.eyebrow{font-size:13px;color:#ade3d3;font-weight:600;letter-spacing:.5px}.tintro p{line-height:1.65;font-size:13px;color:#d1e4df}.bib summary{color:#cff8e9;font-size:14px}.bib[open]{grid-column:1/-1}.bib a,.bib .treference span{color:#d4f6eb}
+.tdeck{grid-template-columns:minmax(255px,.81fr) minmax(0,2fr);gap:20px}.tmenu{padding:15px 16px 18px;position:sticky;top:12px;gap:6px}.tmenu input{font-size:14px;padding:10px}.tmenu .end{gap:4px}.tmenu .minor{min-height:30px}.tgroup{font-size:13px;color:var(--mid);padding:15px 5px 7px;border-top:1px solid var(--line);margin-top:10px}.tgroup:first-child{margin-top:3px;padding-top:9px}
+#termlist{max-height:calc(100vh - 205px);overflow:auto;scrollbar-width:thin}
+.termitem{display:flex;width:100%;line-height:1.45;text-align:left;align-items:baseline;border:0;margin:2px 0;gap:12px;padding:9px 10px;min-height:36px}.termitem[aria-pressed=true]{color:var(--sea);background:#def2e9}.termitem small{display:block;font-size:12px;font-weight:400}.tnum{font-weight:450;color:var(--mid);font-size:12px}
+.tcard{gap:15px;padding:22px 28px}.tcard h2{font-size:24px;line-height:1.4}.tcard h2 span{font-size:17px;color:var(--sea);font-weight:500;padding-left:4px}.tsection h3{font-size:15px;margin-bottom:5px}.tsection h3 span{font-weight:550;font-size:13px;color:var(--sea);margin-right:11px}.tcontent{margin-left:26px;line-height:1.78}.tnames{display:grid;gap:6px}.tnames div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}.tnames span{color:var(--mid);font-size:13px;padding-top:2px}.tnames b{font-weight:450}.tquote{color:var(--sea);border-left:3px solid #a3d3c2;margin-top:10px;padding-left:11px}.tquote small{font-size:12px;margin-left:4px}.twork{background:#fff7e9;padding:15px;border-radius:10px}.twork h3 span{color:var(--amber)}.treference{display:flex;gap:10px;font-size:13px}.treference span{color:var(--mid)}.tlab{padding:18px;background:#eef6f3;border-radius:12px}.trefs{font-size:14px}.tchips{gap:6px}.tchip{font-size:13px;padding:3px 9px;min-height:30px;color:var(--sea);border-radius:6px}.tcard summary{font-size:14px}
+@media(max-width:760px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.tintro{grid-template-columns:1fr;padding:16px;gap:8px}.tdeck{grid-template-columns:1fr}.tmenu{position:static;padding:10px 14px}.tmenu input{font-size:16px}#termlist{display:flex;gap:5px;max-height:290px;flex-wrap:wrap}.tgroup{display:none}.termitem{display:inline-flex;gap:6px;width:auto;padding:6px 10px;min-height:34px;border:1px solid var(--line);font-size:13px}.termitem small{display:none}.tcard{padding:16px}.tcard h2{font-size:21px}.tcontent{margin-left:0}.tnames div{grid-template-columns:72px minmax(0,1fr)}.twork,.tlab{padding:12px}.tintro p{font-size:12px}.tcard .row{gap:7px}#wordbody{scroll-margin-top:8px}}
+@media print{.tmenu,.bib,.tcard button{display:none}.tintro,.tintro p,.eyebrow{background:#fff;color:#111}.tcard{display:block;break-inside:auto}.tsection{break-inside:avoid;margin:14px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="mast">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="10" fill="#09665e"/><path d="M8 25L16 17L21 21L28 10M20 10H28V18" fill="none" stroke="#c0efcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>AI 学习与判断练习台</div>
+<div class="tools"><select aria-label="当前学习领域" id="plans"></select><button id="new" class="primary">＋ 新领域</button><button id="export">导出记录</button></div>
+</div>
+<nav aria-label="学习步骤" id="nav"><button data-page="5">名词与实践</button><button data-page="0">学习地图</button><button data-page="4">投入时间</button><button data-page="1">独立判断</button><button data-page="2">价值验证</button><button data-page="3">复盘记录</button></nav>
+</div></header>
+<main id="main" class="wrap"></main>
+<footer class="wrap sub"><span id="store">本地练习，不上传数据。重要记录请及时导出。</span><button id="backup" class="minor">备份当前领域与进度</button></footer>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="dtitle"><div class="stack">
+<div class="end"><h2 id="dtitle">从一个新领域开始</h2><button id="close">关闭</button></div>
+<p class="sub">本页离线使用。填写领域，复制任务交给常用的 AI，再导入它返回的 JSON。可在背景中指定大学教材、版本或项目文档。也能直接读取以前备份的进度。</p>
+<label class="field"><span>01　你想学什么？</span><input id="topic" type="text" maxlength="180" placeholder="例如，企业软件定价"></label>
+<label class="field"><span>背景、目标和可投入时间（选填）</span><textarea id="context" maxlength="2400" placeholder="例如，按大学营销学教材和 Salesforce 文档，从线索学到商机。每次 20 分钟。"></textarea></label>
+<div class="row"><button id="gen" class="primary">复制给 AI 的任务</button><span class="sub" id="copystate" role="status"></span></div>
+<details id="peek"><summary>查看或手动复制任务</summary><textarea id="send" rows="6" aria-label="发给 AI 的任务" readonly></textarea></details>
+<div class="sep stack s">
+<label class="field"><span>02　粘贴 AI 返回的练习包</span><textarea id="paste" rows="4" placeholder="粘贴整段 JSON。导入后可逐题练习，答案会先隐藏。"></textarea></label>
+<div class="row"><button class="primary" id="import">导入并开始</button><button id="filebtn">读取练习包或进度备份</button><input type="file" id="infile" hidden accept=".json,application/json"></div>
+<div role="alert" id="error" class="err"></div>
+<div class="sub">每次导入均新建副本。只输入能分享的资料，勿粘贴客户隐私、口令或保密数据。AI 题目和参考答案需要独立复核。</div>
+</div></div></dialog>
+<script>
+"use strict";
+const DEMO={"title":"智能玩具 · 唤醒质量验收","goal":"为新固件做一次发布判断，交付一页可复核的试点评估。","scope":"假设你熟悉语音开发，第一次负责发布验收。面向玩具厂商的质量负责人，先在离线样本上评估。所有数值均为教学模拟，不能用于真实产品放行。","steps":[{"ask":"哪个版本有资格进入小范围试点？","know":"漏唤率＝未响应次数 ÷ 有效唤醒次数。误唤按无唤醒词音频每小时的触发次数计。不同指标各有分母。","risk":"只看一个平均数，漏掉必须满足的条件。","task":"取两个版本在同一批安静、嘈杂、非唤醒样本上的原始计数，做一张按场景拆开的比较表。缺数据先用第 1 题。约 20 分钟。","check":"逐项写分子分母、单位与合格结论，算出每一项占各自上限的比例，再找出合格版最接近上限的指标。"},{"ask":"新版本退化，还是测试样本变了？","know":"按场景分组，比较相同场景下的表现，再用同一权重汇总。","risk":"把测试集中困难样本占比的差异误判成模型变化。","task":"取两批样本的分组计数，统一为安静、嘈杂各占一半。先预测再重算，附一条可能推翻判断的证据。约 25 分钟。","check":"能解释原始总数与重新加权后的结论为何不同，给出一次同源复测方案。"},{"ask":"现有证据够不够支持交付？","know":"先约定样本覆盖和最少观察量。缺测、新设备、录音截断都可能让对比失效。","risk":"少量样本零失败就认为风险为零。","task":"把一份合格报告中的一个关键场景样本减半，列出结论受什么影响，再换到完全不同的设备或指标上复核。约 20 分钟。","check":"写出证据缺口、最小补测量及补测可能改变的决策。"},{"ask":"这项能力值得独立收费吗？","know":"识别一线使用者、预算决定人和当前替代流程。分别记录节省的工时、现金支出及回款。","risk":"把节省工时乘工资直接当成到账收益。","task":"向一位获准接触的质量负责人询问上次返工的过程，先用人工配合脚本交付一页报告。约 30 分钟准备，另约一次实际反馈。","check":"取得可核实的使用记录或拒绝原因。未获得试用、预算或付费证据时如实写明。"}],"later":"暂缓训练新模型、开发管理后台和采购设备。只有现有方法无法定位关键误差，或已有重复交付需求时再展开。","cases":[{"d":1,"scene":"两版固件使用同一批 200 次安静唤醒、100 次嘈杂唤醒和 100 小时负样本。本次试点要求安静漏唤率 ≤ 5%，嘈杂漏唤率 ≤ 20%，每小时误唤 ≤ 0.10 次。三项均须通过。按给出的点估计，哪版符合本次试点条件？","grid":[["固件","安静漏唤","嘈杂漏唤","误唤"],["甲","4 次","17 次","13 次"],["乙","8 次","19 次","8 次"]],"options":["甲，漏唤次数更少","乙，只有它符合全部门槛","两版都符合","两版都不符合"],"correct":2,"why":"甲的三项是 2%、17%、0.13 次/小时。乙是 4%、19%、0.08 次/小时。甲在误唤上越界，乙可进入约定的小试点。没有足够证据保证真实世界表现。","change":"如果误唤上限放宽到每小时 0.15 次，而预算只允许选一版，你还需要知道哪两类错误分别会造成多大损失？"},{"d":1,"scene":"新固件的 100 次安静唤醒漏了 2 次，50 次嘈杂唤醒漏了 12 次，100 小时负样本误触发 6 次。试点门槛仍为安静 ≤ 5%、嘈杂 ≤ 20%、误唤 ≤ 0.10 次/小时。项目经理说平均漏唤率不到 10%。你会怎么做？","options":["允许试点，总体漏唤很低","只要补录安静样本就可以放行","暂停试点，先检查嘈杂场景的失败样本"],"correct":3,"why":"总体漏唤率是 14/150 ≈ 9.33%，嘈杂组却是 12/50 = 24%。只增加安静样本无法修复这个问题。先定位噪声、距离、输入或模型影响，再用保留样本复测。","change":"如果有 4 次被标为嘈杂失败的录音其实不包含唤醒词，应怎样复核标注并重新计算分母？"},{"d":2,"scene":"旧版测试有 1,000 条，新版也有 1,000 条。整体漏唤率从 4.8% 变成 16%。两批录音取自不同使用环境，表格中每格为漏唤次数 / 尝试次数。哪种解释最符合现有证据？","grid":[["版本","安静","嘈杂"],["旧版","18 / 900","30 / 100"],["新版","10 / 500","150 / 500"]],"options":["两个分组的比率都没变，先用相同录音复测","新版在相同环境下的表现一定变差","新版没有任何风险，可直接放行"],"correct":1,"why":"两版安静组均为 2%，嘈杂组均为 30%。统一按两类各 50% 加权，两版都是 16%。已知分组的构成差异足以解释汇总差距。录音不同，尚不能保证两版等效。","change":"如果新版和旧版完全复用同一批音频，你还会检查哪些条件来确认可比？"},{"d":3,"scene":"换到语音转写服务。客户试点约定，两款设备各有至少 200 次有效请求，且各自首包耗时的第 95 百分位均 ≤ 800 毫秒。两组采样规则一致，当前数据如下。下一步是什么？","grid":[["设备","有效请求","第 95 百分位"],["A","640 次","720 毫秒"],["B","160 次","770 毫秒"]],"options":["两台设备的耗时都达标，进入试点","合并两组，以总样本 800 次验收","直接认定 B 性能不达标","按原规则再收集至少 40 次 B 的请求，再用全部有效数据重算"],"correct":4,"why":"B 当前耗时点估计在门槛内，但有效请求数未达约定。需要至少 40 次新的有效请求。补齐后，必须重算 B 的分位数，无法预知是否通过。","change":"如果补测期间更换了芯片或固件，旧数据还能合并使用吗？依据是什么？"},{"d":4,"scene":"某团队每月验收 6 次。旧流程每次 8 人时，新流程含复核每次 3 人时。工具每月新增实付 900 元。人员和现金工资固定，内部核算单价每人时 160 元。没有其他支出变动，也没有新订单。哪个说法有证据？","options":["企业每月已经节省现金 3,900 元","每月释放 30 人时，现金支出增加 900 元","每月新增收入 4,800 元","节省的工时没有任何价值"],"correct":2,"why":"6 × (8 − 3) = 30 人时。4,800 元是按核算单价估出的产能价值。工资没变，工具支出多了 900 元。还需跟踪这 30 人时用来做了什么，再决定是否继续。","change":"如果次月凭此实际减少了 2,000 元外包支出，其他条件不变，怎样分别报告现金变化和释放的工时，避免重复计算？"}],"biz":{"who":"使用者是负责新固件验收的测试工程师。预算可能由研发或质量负责人批准，需要访谈核实。","pain":"最近一次唤醒效果回退是何时发现的？当时如何定位？花了多少工时，有没有返工单？","trial":"申请一份获准使用的历史样本和旧结论。先不知道旧结论，人工配合工具出一页验收报告，记录漏检、误报、复核时间和总成本。","success":"双方先约定不可漏掉的问题、人工复核上限与试用期限。若质量达标，争取下一版正式复用或一份写明范围及预算的付费试点。","stop":"若现有流程足够、无人愿意试，或同等质量下成本未下降，停止扩建平台，记录改变结论所需的新证据。"}};
+const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const gradeName=['理由待复核','无提示，已复核依据','看过提示或理由不完整','答案有争议，等待核实'];
+const bizFields=[['event','最近一次真实事件和当前代价','记录日期、现有做法、耗时和可追溯的证据编号。'],['person','谁使用，谁能决定预算？','记录角色、试用承诺、约定范围或拒绝原因。'],['metrics','试点基线、质量底线与停止条件','在启动前写好对照组、通过标准、成本上限和失败后怎么办。'],['real','交付后实际发生了什么？','同口径比较前后结果，写上复核依据。工时、现金和回款分开。'],['next','下一步及改变结论的证据','继续、缩小、转向或停止。什么新证据会让你改判？']];
+const statusNames=['尚无外部证据','确认真实问题','获得试用承诺','完成实测或被采纳','核实实际节省或付费','观察到复用或复购','已停止或转向'];
+const blank=(p,demo=false)=>({p,demo,rows:{},drafts:{},jobs:{},biz:{stage:0},index:0});
+const FAIRS={"title":"海外展会 · 获客与复盘","goal":"在两个展会机会里选一个值得试的方案，交付一页预算和跟进计划。","scope":"假设你第一次负责海外展会，预算只够一个小型试点。所有活动、报价和转化数据纯属练习设定，金额按人民币计。实际决策需重新核实受众、费用和历史结果。","steps":[{"ask":"参会者很多，能接触到真正的买方吗？","know":"先定义哪类访客属于目标客户，区分总到场、目标机构和确认愿意见面的人。","risk":"把主办方披露的总人数直接当成可触达的买家。","task":"用第一题数据给两个活动建立同口径比较表。写一句邀约，请目标机构回应一个具体时间段。先拟稿，约 15 分钟。","check":"名单按机构去重，约见有明确的决策角色和日期。缺少的证据单列。"},{"ask":"每次有效会面到底花多少钱？","know":"按相同边界统计全部增量开支，除以实际完成的有效会面数。会前预测和会后实绩分别列。","risk":"漏掉差旅、翻译和当地执行成本，混用预约和到会。","task":"用第二题账单做一次复盘，再假设当日一半人取消。约 20 分钟。","check":"费用项目可追溯，分母是实际到会的目标机构，不将未发生的会面算入。"},{"ask":"出现更多签约，能否归功于活动？","know":"区分已经洽谈的存量客户与新客户。对不同来源的机会，使用相同的跟进时间窗口。","risk":"把既有合同的自然续约都算成展会新增。","task":"制作一页跟进清单。按来源、活动前进度、下一步、负责人和日期分列，再交给一位实际使用者复核。约 25 分钟。","check":"明确能确认的事实及无法归因的部分，约定下一轮如何比较。"}],"later":"暂缓搭建客户管理系统、定制大型展台和付费投放。先核实有没有目标买方愿意见面，以及谁负责跟进。","cases":[{"d":1,"scene":"团队目标是与至少 6 家首次接触的目标机构采购负责人完成预定会面。立项规则要求已有至少 6 家书面确认、预计总费用不超过 1.8 万元。以下确认数已去重且角色符合。哪个活动符合立项条件？","grid":[["活动","总人次","已确认机构","预计费用"],["甲","8,000","4","1.3 万元"],["乙","1,200","7","1.6 万元"]],"options":["优先甲，总人次多","只有乙符合立项条件，实际到会仍需跟踪","两场分别都能立项"],"correct":2,"why":"甲的规模更大，但书面确认只有 4 家。乙的 7 家确认和 1.6 万元预计费用均达标。预定不保证到会。","change":"如果乙有 2 家确认来自同一集团的同一采购部门，去重规则要如何调整？"},{"d":2,"scene":"活动结束后，展位 8,000 元，差旅 5,000 元，翻译 2,000 元。预约 10 家，实际来了 8 家，其中 2 家不属于目标客户。本题只核算上述三项支出。每次有效会面平均成本是多少？","options":["1,500 元","1,875 元","2,500 元"],"correct":3,"why":"三项共 15,000 元。实际到会且符合条件的机构是 6 家，每次有效会面为 2,500 元。预约数、到会数、有效会面数代表不同阶段。","change":"若希望每次成本不超过 2,000 元，同样预算至少要完成多少次有效会面？"},{"d":3,"scene":"展会后共签约 6 家，其中 4 家已在会前完成采购审批，另外 2 家第一次接触团队是在展会。没有未参会的可比样本。给负责人写复盘时哪句话最准确？","options":["会后签约 6 家，其中 2 家在展会首次接触，新增贡献还需验证","6 家均由展会带来","展会必然带来了 2 家净新增"],"correct":1,"why":"可以报告时间和来源。首次接触也不能排除其他渠道本来能促成成交的可能性。不能仅凭会后结果确认净增量。","change":"如果两家新机会在另一个渠道也留下询价记录，你会怎样标注来源？"},{"d":3,"scene":"换到线上研讨会。A 组可跟进 10 周，100 家中有 12 家试用。B 组刚满 2 周，100 家中有 7 家试用。已约定使用注册后满 30 天的试用率作为比较指标。下一步该怎么做？","options":["直接增加 A 组预算","B 组速度更快，立即扩大","等 B 组满 30 天，同时从 A 组记录中截取同样的 30 天，再核对两组来源"],"correct":3,"why":"两组观察期不一。当前结果既无法直接比较 30 天试用率，也不支持线性外推。统一时间仍需检查来源、客户构成和跟进策略。","change":"若 A 组仅邀请老客户而 B 组全部来自陌生客户，应如何重新拆分比较？"}],"biz":{"who":"使用者是销售和展会执行人员，可能由海外市场负责人批准预算。先核实谁实际决定是否参展。","pain":"上次展后哪几场会面进入了试用？哪些线索因没有跟进人而搁置？当时使用什么记录？","trial":"用一次获准的历史活动复算每次有效会面成本，拟一页下次预约和跟进表，请一名业务负责人判断这能否改变预算安排。","success":"用前先约定有效会面定义、费用上限和跟进周期。记录方案是否被实际采用、是否影响预算，以及统一时间窗口内的后续机会。","stop":"若历史记录不可比，先小规模补采信息。若下一次决策不会使用该表，暂停开发复杂报表。"}};
+const AUDIO={"title":"ESP32 · 智能玩具播放排障","goal":"听到“功放已使能，喇叭还是没声”，能按证据决定下一步查哪里。","scope":"示范板为 ESP32-S3-Korvo-2 V3.1.2，软件参考 ESP-IDF v5.5.1。用教材理解采样，用标准和图纸找信号。对白、数值和故障都是教学模拟，未在你的板卡上实测。","sources":[{"name":"清华大学出版社《多媒体技术与应用教程》第 3 版，第 3 章目录，§3.2.1～3.2.4、§3.4.2","url":"https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=08798701"},{"name":"得州大学奥斯汀分校 EE445L，Chapter 2 · Digital Sampling","url":"https://users.ece.utexas.edu/~valvano/EE445L/ebook/Chapter2_DigitalSampling.htm"},{"name":"Microsoft Learn《音频概念》采样率、位深与 PCM","url":"https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/concepts/audio-concepts"},{"name":"NXP UM11732，I²S bus specification，修订记录及 §1～3","url":"https://www.nxp.com/docs/en/user-manual/UM11732.pdf#page=3"},{"name":"乐鑫 Arduino-ESP32，I²S 的英文读法与信号别名","url":"https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/i2s.html"},{"name":"ESP-IDF v5.5.1 · ESP32-S3，I²S 标准模式、时隙与引脚配置","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html"},{"name":"NXP UM10204，I²C-bus 规范，摘要、修订记录与应答机制","url":"https://www.nxp.com/docs/en/user-guide/UM10204.pdf#page=1"},{"name":"ESP-IDF v5.5.1 · ESP32-S3，I²C 的 i2c_master_probe","url":"https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/api-reference/peripherals/i2c.html"},{"name":"乐鑫板卡管理指南，audio_codec 的控制、数据和可选功放引脚","url":"https://docs.espressif.com/projects/esp-board-manager/zh_CN/latest/references/devices/audio-codec.html"},{"name":"乐鑫 ESP32-S3-Korvo-2 V3.1.2 原理图，第 4 页 04_AUDIO，J15、U11、U13","url":"https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-Korvo-2_V3.1.2_20240116.pdf#page=4"},{"name":"得州大学奥斯汀分校 Embedded Systems – Shape the World，第 13 章，数模转换与声音","url":"https://users.ece.utexas.edu/~valvano/Volume1/E-Book/C13_DACSound.htm"},{"name":"Analog Devices，Using the MAXQ3120 in Codec Applications，Codec 的构词与功能","url":"https://www.analog.com/en/resources/technical-articles/using-the-maxq3120-in-codec-applications.html"},{"name":"乐鑫 ESP32-S3-Korvo-2 V3.0 使用指南，音频器件分工。仅作概念参考","url":"https://docs.espressif.com/projects/esp-adf/zh_CN/latest/multimedia-boards/dev-boards/user-guide-esp32-s3-korvo-2-v3.0.html"},{"name":"Simblee User Guide v2.05，第 14 页，I²C 的口头读法","url":"https://cdn.sparkfun.com/datasheets/IoT/Simblee%20User%20Guide%20v2.05.pdf#page=14"},{"name":"Analog Devices 术语表，PCM 的英文展开","url":"https://www.analog.com/en/resources/glossary/pcm.html"},{"name":"清华大学出版社，田惠英、林雪芬、唐伟《多媒体技术与应用教程》第 3 版，书目信息和前言","url":"https://www.tup.tsinghua.edu.cn/booksCenter/book_08798701.html"}],"terms":[{"d":1,"chapter":"声音怎样变成数字","zh":"采样率","en":"Sampling Rate","short":"fₛ","say":"SAM-pling rate，重音在 SAM，符号读 f sub s","alias":"采样频率、采样率，口头说“十六 K”时要确认指的是采样率","field":"sample_rate_hz","call":"这段音频是十六 K 还是四十八 K？","meaning":"每个声道在单位时间内取得的样本数。16 kHz 表示每声道每秒 16,000 个取样点。一个点记录某一刻的幅度。","origin":"sample 是样本，sampling 是取样，rate 是速率。下标 s 提醒这里讨论 sampling。Hz 表示每秒的周期数。","use":"采集时决定多久取一次，播放时决定按多快的节奏读这些点。输入是样本和速率，输出有确定的时间长度。","problem":"把样本个数换算成时间。它没有说明每个点要占几位，也没有说明总线每秒传几位。","example":"一段提示音听起来变快。若 16,000 个单声道样本原应播放 1 秒，却在无重采样时按 32 kHz 读出，只需 0.5 秒。先核对源文件与播放配置。","lab":"固定 24,000 个单声道样本，比较按 16 kHz 和 24 kHz 读取所需的时间。","check":"应得到 1.5 秒与 1 秒，能写出样本数 ÷ 每秒样本数，并指出有重采样时要重新计数。","refs":[1,2,3,6]},{"d":1,"chapter":"声音怎样变成数字","zh":"量化位数","en":"Bit Depth","short":"bit / sample","say":"bit depth 可读 /bɪt depθ/，16-bit 读 sixteen bit","alias":"位深、量化位数，工程里也会听到“有效位宽”","field":"data_bit_width，另查 slot_bit_width","call":"文件是 16 位，为什么线上占 32 位？","meaning":"量化把连续的幅度划到有限个等级。这里的位深指线性 PCM 表示一个样本所用的有效二进制位数。","origin":"bit 是二进制位，depth 是深度。用多少位表示一个点，就有多少种可能的编码组合。16 位最多有 2 的 16 次方种编码。","use":"取一次幅度，找到相应等级，用固定数量的位表示。播放端按约定解释这些位。","problem":"决定一个样本能区分多少种数值。存储容器和线路时隙可以预留更多位置。增加空位不会自动增加原始精度。","example":"一份 16 位素材放进 32 位时隙，频率核算却相差一倍。先把有效数据位宽和传输时隙宽度写成两个字段。","lab":"保持每个样本为 16 位，分别画出 16 位和 32 位时隙。先不假定有效位靠左还是靠右。","check":"指出两份图各有 16 位有效数据。第二份多出 16 个位置。对齐方式需另查格式。","refs":[1,2,3,6]},{"d":1,"chapter":"声音怎样变成数字","zh":"脉冲编码调制","en":"Pulse Code Modulation","short":"PCM","say":"P-C-M，逐字母读","alias":"PCM 数据、裸 PCM、原始采样数据","field":"PCM，常见文件扩展名 .pcm，实际格式仍需核对","call":"把送进播放接口前的 PCM 留一段。","meaning":"先按时间取样，再把幅度量化、编码的一种数字表示方式。本例使用有符号、16 位、线性 PCM。可以把内容看作按时间排列的一串数字。","origin":"pulse 是脉冲，code 是编码，modulation 是调制。名称来自用编码的脉冲序列表示采样值。","use":"播放程序按采样率、位深、声道和字节顺序读出样本，再交给音频接口。","problem":"让两个程序按一致规则保存和交换音频。只说“PCM”还缺参数，WAV 是容器，不能仅凭扩展名推定编码。","example":"1 秒、16 kHz、单声道、16 位紧凑存放的裸 PCM 应有 32,000 字节。大小相符仍可能全是静音，要再看样本值。","lab":"比较两个各 32,000 字节的模拟缓冲区。甲每个样本均为 0，乙有规律地交替出现 1000 和 −1000。","check":"两段名义时长均为 1 秒。只有乙包含变化的数值，仍需验证它有没有送到接收端。","refs":[1,3,15]},{"d":2,"chapter":"样本怎样送到芯片","zh":"芯片间数字音频串行总线","en":"Inter-IC Sound","short":"I²S / I2S","say":"eye-squared-ess，工程中也写 IIS","alias":"I2S 总线、音频口、音频数据通道","field":"i2s_channel_write，bclk、ws、dout","call":"控制口通了，I2S 有在送数吗？","meaning":"在芯片之间同步传送数字音频的串行接口。标准模式通过时钟、字选择和串行数据让两端协调。","origin":"inter 是相互之间，IC 是 integrated circuit，即集成电路，sound 是声音。名称直接说明“芯片间传声音”。NXP 修订记录可追溯至 1986 年的 Philips 规范。","use":"主控按约定的时钟与左右位置把样本交给音频芯片。标准三种信号以外，器件还可能需要单独的主时钟 MCLK。","problem":"解决两颗芯片怎样按相同节拍、顺序和边界交换样本。它不负责替功放开启输出，也不保证声音可听。","example":"智能玩具无声。设备地址有应答时，下一项是对照实际板图和协议配置，检查播放期的时钟、字选择和数据。","lab":"在 J15 图中圈出位时钟、字选择、送入芯片的数据三根线，把额外的主时钟单独标出。","check":"分别找到 SCLK、LRCK、DSDIN 和 MCLK，且能说明本板播放路径上的方向。","refs":[4,5,6,10]},{"d":2,"chapter":"样本怎样送到芯片","zh":"时隙宽度","en":"Slot Bit Width","short":"slot_bit_width","say":"slot bit width，美音可读 /slɑːt bɪt wɪdθ/","alias":"槽宽、时隙位宽、一个声道占几位","field":"slot_bit_width、data_bit_width","call":"先看槽宽，别只看有效位数。","meaning":"一个时隙是每帧中预留给一组数据的位置。时隙宽度表示这个位置占用多少个位时钟周期。这里用一帧两个时隙的标准模式。","origin":"slot 是预留的位置，bit 是位，width 是宽度。连起来就是每个位置占几个位。这里使用驱动字段名，没有另造缩写。","use":"发送和接收两端按同样的宽度区分相邻数据。两个 32 位时隙意味着一帧占 64 个位时钟周期。","problem":"使双方知道下一组数据从哪里开始。有效数据只有 16 位时，仍可能占 32 位时隙。","example":"配置说明只写了“16 位”，工程师无法判断 512 kHz 是否正常。再查每帧有几个时隙以及每个时隙的宽度。","lab":"一帧固定两个时隙，先画两个 16 位格，再改为两个 32 位格。","check":"写出每帧分别需要 32、64 个时钟周期。不能只从音频文件是单声道推断线上只有一个时隙。","refs":[6,4]},{"d":2,"chapter":"样本怎样送到芯片","zh":"位时钟","en":"Bit Clock","short":"BCLK / SCK","say":"B-C-L-K，也可读 bit clock","alias":"位钟、位时钟。规范写 SCK，本板图写 SCLK","field":"bclk ↔ Codec_I2S0_SCLK","call":"位钟有吗？怎么量到一兆多？","meaning":"给串行数据每一位提供同步节拍的时钟信号。接收端据此逐位读数据。","origin":"bit 是一位二进制数据，clock 是时钟。BCLK 来自 Bit Clock。I²S 规范称这条线为 serial clock，写作 SCK。","use":"控制端产生时钟，发送端依节拍送数据，接收端按指定边沿取位。标准双时隙下，频率等于采样率乘 2 再乘时隙宽度。","problem":"即使数据连续为零，接收端也能数清传过几位。测到位钟只能证明有节拍，还要看字边界与内容。","example":"16 kHz、两时隙、每个 32 位，预期 16,000 × 2 × 32 = 1,024,000 Hz。即使样本仅 16 位，1.024 MHz 也符合该配置。","lab":"只把每个时隙改为 16 位，预测 BCLK 和帧频。随后在 J15 中找到对应信号。","check":"BCLK 降到 512 kHz，帧频仍是 16 kHz。J15 第 2 脚在此板图标为 Codec_I2S0_SCLK。不能仅凭 SCLK 字样认定属于 I²S。","refs":[4,5,6,10]},{"d":2,"chapter":"样本怎样送到芯片","zh":"字选择信号","en":"Word Select","short":"WS / LRCK / LRCLK","say":"W-S，或 L-R-C-K","alias":"左右声道时钟、左右时钟、帧同步信号","field":"ws ↔ Codec_I2S0_LRCK","call":"左右时钟对不对？现在到底播哪个声道？","meaning":"在标准双时隙 I²S 中，标识当前声道位置的同步信号。一个完整周期对应一个左右声道帧。","origin":"word 是由多位组成的数据字，select 是选择。LR 来自 left 和 right，CK 或 CLK 表示 clock。","use":"让接收端区分每帧中两个数据位置。具体极性和相对位移必须按两端的格式核对。","problem":"位时钟只能告诉接收端何时读一位。字选择还告诉它这一组数据属于哪个位置。","example":"左右时钟为 16 kHz，每秒记录到约 32,000 个翻转沿。若把上升和下降都数了一遍，不能据此说采样率翻倍。","lab":"模拟 1 毫秒内有 16 个完整周期。分别数周期和上下沿总数。","check":"应报帧频 16 kHz，两个方向的边沿合计约 32 个。不能把边沿数直接当周期数。","refs":[4,5,6,10]},{"d":3,"chapter":"样本怎样送到芯片","zh":"串行数据","en":"Serial Data","short":"SD / DOUT / DIN","say":"S-D，D-out，D-in","alias":"数据线、发送数据、接收数据","field":"ESP32 dout → Codec_I2S0_DSDIN → ES8311 的 DSDIN","call":"有时钟了，数据线上送的是什么？","meaning":"按先后顺序逐位承载样本内容的信号。输入和输出取决于站在哪颗芯片看。","origin":"serial 表示按顺序串行，data 是数据。out 指从这一端出去，in 指进入这一端。DSDIN 在本例为芯片的播放数据输入。","use":"播放时主控把数字样本送出，音频芯片从自己的数据输入端接收并交给播放通道。","problem":"把内容和节拍分开传送。仅见跳变无法证明数据正确，必须按约定的格式解出样本再比。","example":"测试人员抓到录音方向的数据就说播放正常。先按图追踪主控的 DOUT 和芯片的 DSDIN，再拿已知非零样本比对。","lab":"模拟源序列为 0、1000、0、−1000。甲在正确时隙解得全零，乙解得与源一致。比较下一步。","check":"甲先确认解码设置、发送缓冲与时隙映射。乙可以继续检查转换和输出端。两者都不足以单独证明有声。","refs":[4,5,6,10]},{"d":3,"chapter":"芯片怎样受控并驱动喇叭","zh":"集成电路间总线","en":"Inter-Integrated Circuit","short":"I²C / I2C","say":"eye-squared-see 或 eye-two-see","alias":"I 方 C、I 二 C，图上找 SDA 和 SCL","field":"i2c_master_probe，ES_I2C_SDA、ES_I2C_CLK","call":"地址扫到了，寄存器配对了吗？","meaning":"一种带寻址和应答机制的双线串行总线。SDA 传数据，SCL 给时钟。本例中它用于配置音频芯片。","origin":"inter 表示之间，integrated circuit 是集成电路，合起来指集成电路之间的通信。Philips 开发，NXP 规范修订表列出 1982 年首版。","use":"主控寻址设备，读写配置。探测函数查看地址阶段是否有应答，英文 Acknowledge，简称 ACK。","problem":"多颗器件能共用通信线并用地址区分。地址应答只回答了一个小问题，具体设备身份、配置内容和音频流还需分开确认。","example":"探测到地址但喇叭没声。对照板图确认器件，再查初始化结果、静音、输出路由以及 I²S 播放样本。","lab":"甲只有地址应答。乙多一条可读配置寄存器的回读值，且与期望一致。列出两者证据差别。","check":"乙多验证了一个可回读的配置值。两份记录都无法证明扬声器实际发声。","refs":[7,8,9,10,14]},{"d":3,"chapter":"芯片怎样受控并驱动喇叭","zh":"音频编解码器","en":"Audio Codec","short":"Codec","say":"英语可读 KOH-dek","alias":"音频芯片、Codec 芯片。这里特指板上的硬件","field":"audio_codec、U11 ES8311","call":"Codec 初始化过了，播放通路打开了吗？","meaning":"本例中同时具有模拟转数字和数字转模拟能力的音频芯片。软件文档中的 codec 也可能指处理媒体格式的算法。","origin":"audio 表示音频，codec 由 coder 和 decoder 缩合，分别表示编码器和解码器。硬件语境要结合器件型号理解。","use":"一边接受控制配置，一边接收播放样本。数字转模拟部分输出模拟音频，再送到后级。","problem":"把接口与信号转换集成在一颗器件上。初始化返回成功仍要分别验证音频数据、转换路径与后级输出。","example":"播放无声时有人建议换解码库。先查文件是否已能产生预期 PCM，再确定问题位于软件解码、芯片配置还是模拟输出。","lab":"把“文件能解出正确数值”“芯片地址有应答”“芯片输出有目标波形”写到三个不同的位置。","check":"依次对应软件样本、控制和转换输出。能说明每个位置还不能排除的故障。","refs":[9,10,12,13]},{"d":4,"chapter":"芯片怎样受控并驱动喇叭","zh":"数模转换器","en":"Digital-to-Analog Converter","short":"DAC","say":"D-A-C，或读作 /dæk/","alias":"数模、DAC、播放转换通道","field":"ES8311 的 DAC 通道，查看 U11 输出侧","call":"数字样本是对的，DAC 后面有波形吗？","meaning":"把数字量转换成相应模拟量的电路。音频场景下，一串按时间到来的数值被转换成连续时间的电信号。","origin":"digital 是数字的，to 表示转换方向，analog 是模拟的，converter 是转换器。反方向是模拟转数字，简称 ADC。","use":"音频芯片接收数字样本，通过转换和输出级把音频交给功放。","problem":"让处理数字的系统能连接模拟音频电路。正确的模拟信号还需要合适的功率驱动扬声器。","example":"芯片输入有可核对的样本，输出却没有预期波形。先核对时钟、格式、静音、音量与播放路由，证据还不足以判芯片损坏。","lab":"对照两份模拟记录。数字输入相同，A 的转换输出无目标波形，B 的转换输出与参考一致。","check":"A 继续查转换及配置，B 转查功放、连接和扬声器。只写优先检查路径，不直接判定元件损坏。","refs":[11,12,13,10]},{"d":4,"chapter":"芯片怎样受控并驱动喇叭","zh":"功率放大器","en":"Power Amplifier","short":"PA","say":"P-A，逐字母读","alias":"功放、喇叭功放、功放芯片","field":"U13 NS4150，IN+、IN− 与 OUT+、OUT−","call":"功放前有信号，功放后呢？","meaning":"从电源取得能量，用输入信号控制输出，使其有足够功率驱动负载的电路。本例的负载是扬声器。","origin":"power 是功率，amplifier 是放大器。名称强调向负载交付功率的能力。","use":"输入接收前级模拟信号，输出级驱动扬声器。工作还依赖供电、控制状态和连接。","problem":"小信号级通常难以直接驱动扬声器。即使功放处于允许工作状态，也无法把一段全零数字样本恢复成原本的提示音。","example":"耳机路径有声但外放无声。先对照两条路径的分叉，核对外放功放输入、供电、控制和负载。耳机正常只能验证共有的一部分。","lab":"在图纸中从扬声器沿网名向前追溯，标出功放的音频输入、输出、供电和控制四类连接。","check":"能在 U13 分清 IN、OUT、VCC 和 CTRL，说明控制脚不传送节目内容。","refs":[10,11,13]},{"d":4,"chapter":"芯片怎样受控并驱动喇叭","zh":"使能","en":"Enable","short":"EN，具体信号名依项目","say":"enable 读 /ɪˈneɪbəl/，EN 可逐字母读","alias":"使能、打开、拉到有效电平。口头说“拉高”要先确认极性","field":"PA_CTRL → U13 CTRL，板卡配置示例 gpio_pa_control、pa_active_level","call":"功放已经使能了，为什么喇叭还是没声？","meaning":"让某个功能进入允许工作状态的控制动作或条件。这里指允许功放工作，实际是否输出仍取决于输入和其他条件。","origin":"英语 enable 意为使其能够，EN 是常见缩写。PA_CTRL 中 PA 指功放，CTRL 来自 control，表示控制。不同芯片的 CTRL 可能还有模式选择功能。","use":"软件依据板级定义控制引脚，芯片按手册解释电平或时序。音频内容另由信号输入提供。","problem":"可以单独管理模块的工作状态。有效电平可能为高也可能为低，软件写入成功也不能独立证明芯片引脚已经达到要求。","example":"软件写了 1，喇叭没声。先核对板型、映射、芯片有效条件和实际状态，再查输入有没有目标信号。这个 1 本身不足以证明功放已工作。","lab":"模拟两块板都记录控制线为高。甲约定高有效，乙约定低有效，均为简单电平控制。判断哪块满足该项条件。","check":"只有甲满足本题给定的允许条件。不能将假设套到实板，实际逻辑要查具体型号和板级连接。","refs":[9,10]}],"steps":[{"ask":"音频缓冲区里的时长和内容符合预期吗？","know":"采样率决定每秒样本数。紧凑线性 PCM 的字节数等于时长 × 采样率 × 声道数 × 每个样本的字节数。","risk":"把容器头、填充位算成样本，或者只看字节数。","task":"用 8 分钟核算 16 kHz、单声道、16 位紧凑裸 PCM。甲和乙各 64,000 字节，甲全零，乙是非零测试序列。按 32 kHz 重算时长。","check":"每段原为 2 秒，改用 32 kHz 且不重采样则为 1 秒。两者长度相同，内容不同。交一张参数与内容对照表。","minutes":[2,5,8,3,3],"wait":"纸面练习可立即开始。下次学习用新材料复测。若要实测，另等板卡版本、授权和捕获记录确认。"},{"ask":"图纸里的时钟与驱动配置对得上吗？","know":"双时隙标准模式下，位时钟频率等于采样率 × 2 × 时隙宽度。字选择的完整周期对应一帧。","risk":"把有效位数当成时隙宽度，或把左右时钟的每个跳变都算成一帧。","task":"用 10 分钟标记 J15，按 16 kHz、两个 32 位时隙核算，再仅把时隙改成 16 位。","check":"给出两组 BCLK 和 WS，并把 bclk、ws 写回图纸网名。若只知道有效位宽，保留条件分支。","minutes":[3,5,10,3,4],"wait":"纸面练习可立即开始。下次学习用新材料复测。若要实测，另等板卡版本、授权和捕获记录确认。"},{"ask":"控制口有应答时，播放样本真的到芯片了吗？","know":"控制配置、同步节拍和数据内容分别验证。方向由发送端与接收端定义。","risk":"把录音输出、地址应答或时钟跳变当成播放成功。","task":"用 10 分钟画出 ESP32 到 U11 的控制与播放路径。模拟两组记录，地址均应答，时钟相同，发送前均非零，芯片输入解码一组全零、一组匹配。","check":"交一份分支判断，前者先查解码方式、发送与线路，后者转查芯片设置和模拟级。都要说明下一项检查。","minutes":[3,5,10,4,3],"wait":"纸面练习可立即开始。下次学习用新材料复测。若要实测，另等板卡版本、授权和捕获记录确认。"},{"ask":"功放控制满足要求，仍无声，下一步查哪里？","know":"先区分控制状态、芯片转换输出与功放输入输出，再看喇叭。","risk":"用单个控制电平给整条链路下结论。","task":"用 12 分钟标记 U11、U13 和扬声器。对照两条模拟记录，控制条件都满足，唯一区别是功放输入有无预期信号。写出最短排查单。","check":"提交一张能交给同事的表，分清实测、推断与待查。隔次换板图再做。若用作团队工具，请用新工单测耗时与误判。","minutes":[3,6,12,4,5],"wait":"图纸练习可立即做。隔次换材料复测，真实工单、同事试用和反馈时间待确认。"}],"later":"先不展开录音链路、回声消除和复杂多路传输。在出现录音故障、回声或多路同步要求时再学。","cases":[{"d":1,"scene":"一段裸 PCM 采用紧凑存储，单声道、每秒 24,000 个样本、每个样本 16 位。共 72,000 字节。还没检查样本值。哪项可以写进报告？","options":["时长 3 秒","名义时长 1.5 秒，内容还没核对","时长 1.5 秒，因此可以排除静音"],"correct":2,"why":"每秒 24,000 × 2 = 48,000 字节。72,000 ÷ 48,000 = 1.5 秒。长度不能证明声音内容。","change":"如果变成双声道交错存放，总字节数相同，时长如何变化？"},{"d":2,"scene":"某板的标准 I²S 每帧两个时隙。请判断两条时钟记录。","options":["位时钟多了一倍，必须减半","帧频不对，应该是 48 kHz","两条频率与配置相符，仍需核对内容"],"correct":3,"why":"24,000 × 2 × 32 = 1,536,000 Hz。有效数据只有 16 位，时隙仍占 32 位。WS 每个完整周期对应一帧。","change":"只保留“16 位有效数据”并删除时隙宽度，原判断还能成立吗？","grid":[["项目","数值"],["采样率","24 kHz"],["时隙 / 有效位","32 / 16 位"],["位时钟","1.536 MHz"],["字选择完整周期频率","24 kHz"]]},{"d":2,"scene":"另一板的图纸同时有显示口 SPI_SCLK 与音频口 AUDIO_SCLK。只知道名称，尚未核对网络连接。如何确定哪条是播放位时钟？","options":["沿主控配置的 bclk 引脚追踪到音频接收端，并核对同组的 WS 与数据线","只要后缀相同就任选一条","显示口也有时钟，所以应把它作为字选择"],"correct":1,"why":"SCLK 可用于不同串行接口。命名是检索线索，引脚连接、接收端和时序才是核实依据。","change":"若多条线都在跳变，什么观测能进一步证明它与目标播放流同步？"},{"d":3,"scene":"主控发出已知非零样本。目标地址有应答，时钟满足约定。已确认抓取方向、采样边沿和时隙正确，但音频芯片播放输入解得全零。先查什么？","options":["直接换功放","核对发送缓冲是否真的交给对应通道，再检查输出脚与数据线路","确认地址有应答，直接关单"],"correct":2,"why":"首个已观察到的不一致出现在预期源样本与芯片输入之间。先沿这段找差异。功放无法解释上游为何读到全零。","change":"若芯片输入与源一致，下一处需要对照哪一段？"},{"d":4,"scene":"两台样机都无声，功放供电和控制条件经核实均满足。甲的功放输入与参考一致，乙的功放输入没有目标信号。如何安排优先级？","options":["两台先换扬声器","两台先重配总线","甲先查功放输出和负载，乙先向前查信号在哪里消失"],"correct":3,"why":"甲已在功放输入看到目标信号，优先检验其后。乙先核对输入来源与前级。这里只能安排排查顺序。","change":"若之后发现甲的输入来自错误测试源，哪些结论须撤回？"},{"d":4,"scene":"团队在 3 张旧工单上试用了排查表，编写者自己填写更快。负责人准备让全组使用。哪项最能验证价值？","options":["让另一位同事处理未见过的可比工单，记录定位时间、误判和返工","按编写者节省的分钟直接记作现金收入","统计排查表的下载次数"],"correct":1,"why":"旧例有记忆偏差。新工单、独立使用者、时间与质量需要共同验证。若主张现金节省，还需有支出实际减少的记录。","change":"如果耗时下降，但错误换件增加，是否还该推广？"}],"biz":{"who":"一线固件同事或测试工程师使用，由项目负责人决定是否纳入工单模板。","pain":"上一次外放无声时，在哪一个错误假设上花了最多时间？有没有重复换件或退回给另一组？","trial":"交付一页带图纸位置的排查表。请另一位同事用未见过的授权工单试填，保留原流程作对照。","success":"记录从接单到找到第一处可复核差异的时间，另计误判、返工和复核时间。先确认独立使用有效，再核实是否复用或减少实际支出。","stop":"若用时增加、错误换件增多、板型映射不可靠，就停下并修订。没有真实使用记录时保留“价值未验证”。"}};
+Object.assign(DEMO,{"sources":[{"name":"乐鑫 ESP-SR《测试方法与测试报告》唤醒与误唤醒测试","url":"https://docs.espressif.com/projects/esp-sr/zh_CN/latest/test_report/README.html"},{"name":"Amazon AVS 声学认证建议，2023 年 8 月，FRR 与 FAR","url":"https://developer.amazon.com/en-US/blogs/alexa/device-makers/2023/08/acoustic-certification-alexa-august-2023"},{"name":"Google SRE Workbook，Monitoring，延迟百分位","url":"https://sre.google/workbook/monitoring/"},{"name":"Google 机器学习速成课程，二分类和召回率","url":"https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=en"}],"terms":[{"d":1,"chapter":"唤醒验收","zh":"错误拒绝率","en":"False Rejection Rate","short":"FRR","say":"F-R-R","alias":"漏唤率、拒识率，先明确任务","field":"FRR，例表用漏唤数 / 有效尝试数","call":"安静环境下喊了一百次，漏了几次？","meaning":"在应该被接受的有效尝试中，系统错误拒绝的比例。本例中说了合规唤醒词却没被唤醒。","origin":"false 是错误地，rejection 是拒绝，rate 是比率。它关注应该通过的那一组。","use":"把有效尝试与系统响应逐一比对，漏唤数除以有效尝试总数。","problem":"用相对数比较不同规模的测试。无法回答无人呼叫时会不会自己亮起。","example":"安静时 100 次漏 3 次，噪声中 100 次漏 15 次。总平均 9% 会掩盖噪声场景。","lab":"固定每组漏唤率，把两组权重从各半改成安静占九成。","check":"汇总变成 4.2%，组内表现没变。两组原始结果必须保留。","refs":[1,2,4]},{"d":1,"chapter":"唤醒验收","zh":"误唤醒频次","en":"False Activations per Hour","short":"次/小时","say":"per hour 表示每小时","alias":"误唤、每小时误触发，FAR 需另看分母","field":"示例列名「误唤次数」「负样本小时」","call":"这版一晚上自己醒了几回？","meaning":"没有有效唤醒指令时，每小时发生的意外唤醒次数。本例按暴露时长统计。","origin":"false 是错误的，activations 是触发事件，per hour 表示按小时折算。它属于误接受问题，名称不自动规定分母。","use":"统计非唤醒音频触发事件，按约定合并重复事件，再除以可用小时数。","problem":"使测试时长不同的记录有可比单位。与按负例条数算出的错误比例不能直接比较。","example":"甲 2 小时 1 次，乙 20 小时 2 次。单看次数乙更多，按小时甲更高。","lab":"复算两版每小时频次，再将乙的观察时长改成 2 小时。","check":"初始为每小时 0.5 与 0.1 次。改后乙为 1 次。小样本不能证明长期优劣。","refs":[1,2]},{"d":3,"chapter":"延迟与验收证据","zh":"第 95 百分位数","en":"95th Percentile","short":"P95","say":"P ninety-five","alias":"九五分位、P95 延迟","field":"示例报表列「延迟 P95（毫秒）」","call":"平均很快，那 P95 呢？","meaning":"用排序位置描述一组观测值的上部水平。本题用最近秩法，取从小到大排序后第 ⌈0.95 × 样本数⌉ 个。","origin":"percentile 指百分位，95 表示关注累计约九成五的位置。要核对系统实际采用的计算方法。","use":"从同口径时延样本得到一个阈值，与体验上限比较。","problem":"能发现部分平均值掩盖的慢请求。它不能描述最大值，也不能保证每个场景都有足够样本。","example":"20 条记录中 19 条 100 毫秒，最后一条 2 秒。按本题算法 P95 仍为 100 毫秒。","lab":"把第 19 条也改成 2 秒，再按相同方法计算。","check":"第 19 位改成 2 秒，P95 变为 2 秒。要同时保留样本量、分组和算法。","refs":[3]}]});
+Object.assign(FAIRS,{"sources":[{"name":"OpenStax · Principles of Marketing §15.3，寻找潜在客户与资格判断","url":"https://openstax.org/books/principles-marketing/pages/15-3-steps-in-the-personal-selling-process"},{"name":"Salesforce Trailhead 中文版，在 Lightning Experience 中创建及转换潜在客户","url":"https://trailhead.salesforce.com/zh-CN/content/learn/modules/leads_opportunities_lightning_experience/create-and-convert-leads-lightning"},{"name":"OpenStax · Principles of Marketing §14.3，Conversion Rate","url":"https://openstax.org/books/principles-marketing/pages/14-3-the-use-of-metrics-to-measure-advertising-campaign-effectiveness"}],"terms":[{"d":1,"chapter":"营销教材 §15.3 · 从接触到跟进","zh":"潜在客户","en":"Lead","short":"Lead","say":"/liːd/，与表示金属铅的 lead 读音不同","alias":"线索、销售线索、潜客","field":"Salesforce 的 Lead，中文界面称潜在客户","call":"这批扫码记录里，有多少条能跟进的线索？","meaning":"在此客户管理流程中，记录尚待判断需求和资格的潜在买方。一次接触可以产生一条线索。","origin":"lead 在此取提供下一步调查方向的“线索”之意。它是普通英文单词。","use":"把接触信息、来源、角色和下一步交给跟进人判断。","problem":"让早期接触可跟踪。能联系上某人，仍然不知道他是否有采购需求。","example":"展会有 20 次扫码，去重后 15 人，来自 9 家机构。按机构算覆盖只能报告 9 家，仍须核实角色。","lab":"模拟同一图书馆馆长和技术员各扫码两次，分别按扫码、人、机构计数。","check":"4 次、2 人、1 家机构。三项都不能直接算成签约数。","refs":[1,2]},{"d":1,"chapter":"营销教材 §15.3 · 从接触到跟进","zh":"销售机会","en":"Opportunity","short":"Opportunity","say":"美音近似 op-er-TOO-nuh-tee","alias":"商机、销售机会、业务机会","field":"Salesforce 的 Opportunity，中文界面称业务机会","call":"对方提了采购时间，能建商机吗？","meaning":"客户管理系统中持续跟踪一笔潜在交易的记录。进入标准需由团队约定。","origin":"opportunity 的常用含义是机会。这里特指有可能成交、需要推进的一笔业务。","use":"承接核实过的需求，记录交易阶段、负责人和下一步，支持销售安排。","problem":"区分泛泛接触与需要推进的具体交易。创建记录不保证成交。","example":"假设团队约定有明确需求、采购角色和约定会面才进入商机。只拿到采购时间还缺哪些材料？","lab":"对照两个联系人。甲只留邮箱，乙确认馆藏需求、采购身份和演示时间。","check":"按本例规则乙可进入，甲先补资料。换公司先核实对方的标准。","refs":[1,2]},{"d":3,"chapter":"营销教材 §14.3 · 衡量转化","zh":"转化率","en":"Conversion Rate","short":"Conversion Rate","say":"conversion rate，重音在 ver 与 rate","alias":"转化、转化率、到会率需要说清起点","field":"示例列「已到会目标机构 / 已约见目标机构」","call":"你说的转化，是约上了、到会了，还是签了？","meaning":"指定群体在约定时间内完成目标行为的比例。必须同时定义起点、终点、单位和观察期。","origin":"conversion 表示完成指定转变，rate 是比率。目标行为不同，对应的转化率就不同。","use":"先确定符合起点的人或机构，再数其中完成目标行为的对象，除以起点总数。","problem":"用一致分母比较不同规模的活动。相关性本身不能说明新增签约由参展引起。","example":"100 家目标机构中约到 20 家，实际到会 12 家。按预约分母的到会率为 60%，按整体算则为 12%。","lab":"保留 12 家到会，仅把预约变成 24 家，再算两个口径。","check":"到会率为 50%，目标机构到会比例仍是 12%。报数时能同时说出分子、分母和观察期。","refs":[3]}]});
+const termKeys=['chapter','zh','en','short','say','alias','field','call','meaning','origin','use','problem','example','lab','check'];
+const six=['是什么','叫什么','名词从哪来','干什么用','能解决什么问题','工作中具体解决哪件事'];
+const formatNo=i=>String(i+1).padStart(2,'0');
+function refLink(s){
+ if(!s||!s.url||!/^https?:\/\//i.test(s.url)||/[\s<>"`\\]/.test(s.url))return '';
+ try{const u=new URL(s.url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return '';return u.href.replace(/\(/g,'%28').replace(/\)/g,'%29')}catch(err){return ''}
+}
+function checkTerms(p){
+ if(!('terms' in p)&&!('sources' in p))return;
+ if(!Array.isArray(p.sources)||!p.sources.length||p.sources.length>60||!p.sources.every(s=>text(s?.name)&&typeof s.url==='string'&&s.url.length<3000&&(!s.url||refLink(s))))throw Error('请检查资料来源。每项要有名称与章节，url 只能是可访问的 http(s) 地址。无链接请填空字符串。');
+ if(!Array.isArray(p.terms)||!p.terms.length||p.terms.length>100)throw Error('请提供 1～100 张术语卡。');
+ p.terms.forEach((t,i)=>{
+  if(!t||!termKeys.every(k=>text(t[k]))||!Number.isInteger(t.d)||t.d<1||t.d>p.steps.length)throw Error('请检查第 '+(i+1)+' 张术语卡的文字和对应任务编号。');
+  if(!Array.isArray(t.refs)||!t.refs.length||t.refs.length>60||!t.refs.every(n=>Number.isInteger(n)&&n>=1&&n<=p.sources.length))throw Error('第 '+(i+1)+' 张卡的 refs 要使用从 1 开始的资料序号。');
+ });
+}
+function initOld(p){
+ if(!p||p.terms||p.sources)return;
+ for(const x of [DEMO,FAIRS]){
+   const {terms,sources,...base}=x;
+   if(JSON.stringify(p)===JSON.stringify(base)){p.terms=terms;p.sources=sources;return}
+ }
+}
+function srcItem(p,id){
+ const s=p.sources[id-1],u=refLink(s),label=esc(s.name);
+ return '<div class="treference"><span>'+formatNo(id-1)+'</span>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+label+' ↗</a>':label)+'</div>';
+}
+const wordUI=new WeakMap();
+function stateFor(b){
+ if(!wordUI.has(b))wordUI.set(b,{q:'',i:0});
+ return wordUI.get(b)
+}
+function fold(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')}
+function searchWords(b){
+ const q=fold(stateFor(b).q);
+ return b.p.terms.map((t,i)=>{
+  const strong=[t.zh,t.short,t.en,t.field,t.alias].map(fold);
+  const extra=[t.say,t.call,t.meaning,t.example,t.use,t.problem,t.chapter,t.origin].map(fold);
+  const exact=[t.zh,t.en,...t.short.split(/[、，/]/),...t.alias.split(/[、，/]/)].map(fold);
+  const score=!q?1:exact.includes(q)?8:strong.some(s=>s===q)?6:strong.some(s=>s.includes(q))?5:fold(t.call).includes(q)?4:extra.some(s=>s.includes(q))?3:strong.some(s=>s.length>=2&&q.includes(s))?2:0;
+  return {i,score}
+ }).filter(x=>x.score).sort((a,b)=>b.score-a.score||a.i-b.i).map(x=>x.i)
+}
+function termView(b){
+ const p=b.p,ui=stateFor(b);
+ if(!p.terms?.length)return '<div class="card stack"><h1>这份早期练习包只包含任务</h1><p>原有判断、时间与实践记录仍可使用。想补充教材与术语，可以按原目标生成新版练习包，导入时另建副本。</p><div class="row"><button data-addterms class="primary">生成补充术语的任务</button><button data-showmap>查看原练习</button></div></div>';
+ return '<div class="stack"><section class="tintro"><div><div class="eyebrow">'+esc(p.title)+'　/　'+p.terms.length+' 个名词</div><h1>'+esc(p.goal)+'</h1><p>'+esc(p.scope)+'</p></div><details class="bib"><summary>教材与文档　'+p.sources.length+' 份</summary><div class="stack s gap">'+p.sources.map((z,i)=>srcItem(p,i+1)).join('')+'</div></details></section>'+
+ '<div class="pair tdeck"><aside class="card stack s tmenu"><div class="end"><label for="wordfind"><strong>名词索引</strong></label><button class="minor" data-clearterm>清空搜索</button></div><input id="wordfind" maxlength="120" type="text" autocomplete="off" value="'+esc(ui.q)+'" placeholder="查中文、英文、口头叫法或字段"><div class="sub" id="nwords" aria-live="polite"></div><div id="termlist"></div></aside><div id="wordbody"></div></div></div>'
+}
+function wordCard(b,i){
+ const p=b.p,t=p.terms[i],d=t.d-1,s=p.steps[d],duration=s.minutes;
+ const useTime=Array.isArray(duration)&&duration.length===5&&duration.every(v=>Number.isInteger(v)&&v>0)?duration.reduce((a,v)=>a+v,0):null;
+ const blocks=[
+  esc(t.meaning),
+  '<div class="tnames">'+[['中英文',t.zh+' · '+t.en],['标记与读法',t.short+'　/　'+t.say],['工作叫法',t.alias],['查找位置',t.field]].map(([l,v])=>'<div><span>'+l+'</span><b>'+esc(v)+'</b></div>').join('')+'</div><p class="tquote">“'+esc(t.call)+'” <small>情境示例</small></p>',
+  esc(t.origin),esc(t.use),esc(t.problem),esc(t.example)
+ ];
+ const nxt=i+1<p.terms.length?'<button data-word="'+(i+1)+'" class="minor">下一词　'+esc(p.terms[i+1].zh)+' →</button>':'<button class="minor" data-showmap>进入学习地图 →</button>';
+ return '<article class="card stack tcard"><div class="end"><span class="tag">'+formatNo(i)+'　/　'+esc(t.chapter)+'</span><span class="badge">实践 '+t.d+'</span></div><div><h2>'+esc(t.zh)+' <span>'+esc(t.short)+'</span></h2><div class="sub">'+esc(t.en)+'</div></div>'+
+ blocks.map((v,j)=>'<section class="tsection '+(j===5?'twork':'')+'"><h3><span>'+formatNo(j)+'</span>'+six[j]+'</h3><div class="tcontent">'+v+'</div></section>').join('')+
+ '<details class="trefs"><summary>查教材与文档　'+t.refs.map(n=>formatNo(n-1)).join(' · ')+'</summary><div class="gap stack s">'+t.refs.map(n=>srcItem(p,n)).join('')+'</div></details>'+
+ '<div class="tlab stack s"><div class="end"><h3>自己试一次</h3><span class="sub">'+(useTime?'所属任务初估 '+(useTime-duration[1])+'～'+useTime+' 分钟':'时间按所属任务估算')+'</span></div><p>'+esc(t.lab)+'</p><details><summary>做完再看验收依据</summary><p class="gap">'+esc(t.check)+'</p></details>'+
+ '<details><summary>记录我的预测和证据'+(b.jobs[d]?' · 已有记录':'')+'</summary><div class="gap stack s"><div class="sub">同一任务的词共用一份记录。实践 '+t.d+'　'+esc(s.ask)+'</div>'+storeText('job'+d,'实践记录','先写预测，再记改了什么、观察到什么、还不能判断什么。区分纸面推演和实测。',b.jobs[d])+'</div></details>'+
+ '<div class="row"><button class="primary" data-case="'+p.cases.findIndex(c=>c.d===t.d)+'">做一道判断题 →</button><button data-pace="'+d+'">安排时间</button></div></div><div class="end"><button data-showmap class="minor">查看全部实践</button>'+nxt+'</div></article>';
+}
+function paintTerms(b){
+ if(!$('termlist'))return;
+ const ui=stateFor(b),idx=searchWords(b),p=b.p;
+ if(!idx.includes(ui.i))ui.i=idx[0]??0;
+ $('nwords').textContent=(ui.q?'找到 '+idx.length+' 个匹配项':'按章节顺序学习，也可从现场用词反查');
+ let last='';
+ $('termlist').innerHTML=idx.map(i=>{
+  const t=p.terms[i],head=last!==t.chapter&&!ui.q?'<div class="tgroup">'+esc(t.chapter)+'</div>':'';
+  last=t.chapter;
+  return head+'<button class="termitem" aria-pressed="'+(ui.i===i)+'" data-word="'+i+'"><span class="tnum">'+formatNo(i)+'</span><span>'+esc(t.zh)+'<small>'+esc(t.short)+'</small></span></button>'
+ }).join('');
+ $('wordbody').innerHTML=idx.length?wordCard(b,ui.i):'<div class="card stack"><h2>这组卡里没有匹配的词</h2><p>可以缩短为一个中文名词、英文缩写或图纸上的一段信号名。</p><div><button data-clearterm>查看全部名词</button></div></div>';
+}
+function jumpWord(b,i,clear=false){
+ const ui=stateFor(b); ui.i=Number(i);
+ if(clear)ui.q='';
+ if(page!==5)nav(5);
+ else{
+  if(!searchWords(b).includes(ui.i))ui.q='';
+  $('wordfind').value=ui.q;paintTerms(b)
+ }
+ const active=document.querySelector('#termlist button[aria-pressed=true]');
+ if(active){const list=$('termlist'),ar=active.getBoundingClientRect(),lr=list.getBoundingClientRect();if(ar.bottom>lr.bottom||ar.top<lr.top)list.scrollTop+=ar.top-lr.top-10}
+ if(matchMedia('(max-width:760px)').matches||$('wordbody').getBoundingClientRect().top<0)$('wordbody').scrollIntoView({block:'start'})
+}
+function mapTerms(p,i){
+ if(!p.terms)return '';
+ const entries=p.terms.map((t,j)=>t.d===i+1?'<button class="tchip" data-word="'+j+'">'+esc(t.zh)+'</button>':'').join('');
+ return entries?'<div class="row tchips">'+entries+'</div>':''
+}
+function wordExport(p,m){
+ if(!p.terms)return [];
+ const l=['## 教材与实践 · 双语术语'];
+ p.terms.forEach((t,i)=>{
+ l.push('### '+formatNo(i)+'　'+m(t.zh)+' · '+m(t.en),'所属章节　'+m(t.chapter)+'　/　实践 '+t.d);
+ [t.meaning,[t.zh,t.en,t.short,t.say,t.alias,t.field,'“'+t.call+'”'].join(' · '),t.origin,t.use,t.problem,t.example].forEach((v,j)=>l.push('**'+six[j]+'**　'+m(v)));
+ l.push('自己试一次　'+m(t.lab),'通过依据　'+m(t.check),'资料序号　'+t.refs.join('、'))
+ });
+ l.push('## 原始资料');
+ p.sources.forEach((s,i)=>{const link=refLink(s);l.push(formatNo(i)+'　'+(link?'['+m(s.name)+']('+link+')':m(s.name)))});
+ return l
+}
+
+let book=[blank(AUDIO,true),blank(DEMO,true),blank(FAIRS,true)],ix=0,page=0,timer;
+const key="local-learning-decision-notes-textbook-v3";
+function text(v){return typeof v==='string'&&v.trim().length>0&&v.length<5000}
+function valid(p){
+const ok=(a,ks)=>a&&ks.every(k=>text(a[k]));
+if(!ok(p,['title','goal','scope','later'])||!ok(p.biz,['who','pain','trial','success','stop']))throw Error('缺少标题、任务范围或业务验证字段。请让 AI 根据原格式补齐。');
+if(!Array.isArray(p.steps)||p.steps.length<1||p.steps.length>10||!p.steps.every(x=>ok(x,['ask','know','risk','task','check'])))throw Error('请检查 steps，每个任务应有问题、知识、易错点、实践和验收。');
+if(!Array.isArray(p.cases)||!p.cases.length||p.cases.length>20)throw Error('请提供 1～20 道判断题。');
+p.cases.forEach((c,i)=>{
+if(!ok(c,['scene','why','change'])||!Array.isArray(c.options)||c.options.length<2||c.options.length>6||!c.options.every(text)||!Number.isInteger(c.correct)||c.correct<1||c.correct>c.options.length||!Number.isInteger(c.d)||c.d<1||c.d>p.steps.length)throw Error('第 '+(i+1)+' 题有字段不完整，或正确选项及任务编号未从 1 开始。');
+if(c.grid!=null&&(!Array.isArray(c.grid)||c.grid.length>20||!c.grid.every(q=>Array.isArray(q)&&q.length<=8&&q.every(v=>text(v)||Number.isFinite(v)))))throw Error('请检查第 '+(i+1)+' 题的表格数据。');
+});
+if(!p.steps.every((_,i)=>p.cases.some(c=>c.d===i+1)))throw Error('有任务没有对应练习，请让 AI 核对 cases 中的 d。');
+initOld(p);checkTerms(p);return p}
+function restore(b){
+const t=blank(valid(b.p),b.demo===true&&[AUDIO,DEMO,FAIRS].some(x=>JSON.stringify(b.p)===JSON.stringify(x)));
+if(Number.isInteger(b.index)&&b.index>=0&&b.index<t.p.cases.length)t.index=b.index;
+for(const [i,c] of t.p.cases.entries()){
+ const dr=b.drafts?.[i];
+ if(dr&&typeof dr.reason==='string'&&Number.isInteger(dr.conf)&&dr.conf>=0&&dr.conf<=100&&Number.isInteger(dr.opt)&&dr.opt>=0&&dr.opt<=c.options.length)t.drafts[i]={reason:dr.reason.slice(0,3200),opt:dr.opt,conf:dr.conf};
+ const v=b.rows?.[i];
+ if(v&&Number.isInteger(v.opt)&&v.opt>=1&&v.opt<=c.options.length&&Number.isInteger(v.conf)&&v.conf>=0&&v.conf<=100&&text(v.reason)){
+ t.rows[i]={opt:v.opt,conf:v.conf,reason:v.reason,rev:String(v.rev||''),at:String(v.at||''),level:[0,1,2,3].includes(v.level)?v.level:0};}}
+t.p.steps.forEach((_,i)=>{if(typeof b.jobs?.[i]==='string')t.jobs[i]=b.jobs[i]});
+bizFields.forEach(([k])=>{if(typeof b.biz?.[k]==='string')t.biz[k]=b.biz[k]});
+if(Number.isInteger(b.biz?.stage)&&statusNames[b.biz.stage])t.biz.stage=b.biz.stage;return setupTime(t,b)}
+function save(){try{localStorage.setItem(key,JSON.stringify({book,ix}));$('store').textContent='仅保存在当前浏览器中。换设备或移动文件前请备份。'}catch(e){$('store').textContent='本浏览器未能保存进度。关闭前请备份。'}}
+try{const a=JSON.parse(localStorage.getItem(key));if(a?.book?.length){book=a.book.map(restore);ix=Number.isInteger(a.ix)&&book[a.ix]?a.ix:0}}catch(e){$('store').textContent='本地记录不可用，本次从样例开始。请定期备份。'}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3000)}
+const line=(k,v)=>'<div><div class="mini">'+esc(k)+'</div><p class="copy">'+esc(v)+'</p></div>';
+const storeText=(k,label,hint,v)=>'<label class="field"><span>'+esc(label)+'</span><textarea data-f="'+esc(k)+'" maxlength="4200" placeholder="'+esc(hint)+'">'+esc(v||'')+'</textarea></label>';
+function menu(){$('plans').replaceChildren(...book.map((b,i)=>new Option((b.demo?'示例 · ':'')+b.p.title+(i?'  #'+(i+1):''),i)));$('plans').value=ix}
+function nav(n,scroll=true){page=n;const b=book[ix];[...$('nav').children].forEach((e,i)=>e.setAttribute('aria-pressed',String(Number(e.dataset.page)===n)));$('main').innerHTML=[mapView,quizView,bizView,recordView,clockView,termView][page](b);if(n===5)paintTerms(b);if(n===1&&$('answer')&&b.drafts[b.index]){
+const dr=b.drafts[b.index],fields=$('answer').elements;
+fields.reason.value=dr.reason;fields.conf.value=dr.conf;$('cv').textContent=dr.conf+'%';
+if(dr.opt)fields.opt.value=String(dr.opt)
+}
+if(scroll)window.scrollTo(0,0)}
+function status(b){return b.demo?'内置案例 · 模拟数据':'导入练习 · 待独立复核'}
+function mapView(b){
+ const p=b.p;
+ return '<div class="stack"><div class="hero"><div class="end"><span class="tag">'+status(b)+'</span><span class="sub">'+p.steps.length+' 项判断　/　'+p.cases.length+' 次练习</span></div><h1>'+esc(p.goal)+'</h1><div class="sub copy">'+esc(p.scope)+'</div><div class="row"><button data-act="start">'+(Object.keys(b.rows).length?'继续判断练习':'开始第一题')+'　→</button><button data-act="budget">估算最小投入时间</button><button data-act="biz">查看试点方案</button></div></div><div class="end"><h2>从名词走到独立判断</h2><span class="muted">点名词查定义和工作叫法。实作记录按任务共用。</span></div><div class="grid">'+p.steps.map((st,i)=>'<div class="card stack s"><span class="tag">判断 '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(st.ask)+'</h3>'+mapTerms(p,i)+'<details><summary>最小知识与易错点</summary><div class="gap stack s">'+line('先掌握',st.know)+line('易错点',st.risk)+'</div></details><div class="sep">'+line('亲手试一次',st.task)+'</div>'+line('验收依据',st.check)+'<details><summary>'+(b.jobs[i]?'查看实践记录':'补充实践证据')+'</summary><div class="gap">'+storeText('job'+i,'产物和实测结果','记录做过的事、证据出处与局限。仅答题不算实测。',b.jobs[i])+'</div></details><div><button class="minor" data-case="'+p.cases.findIndex(c=>c.d===i+1)+'">练习这项判断　→</button>　<button class="minor" data-pace="'+i+'">安排时间</button></div></div>').join('')+'</div><div class="card stack s">'+line('现在可以暂缓',p.later)+line('今天就能核实的问题',p.biz.pain)+'</div></div>'}
+function table(g){return g&&g.length?'<div class="tablebox"><table>'+g.map((row,x)=>'<tr>'+row.map(a=>x===0?'<th>'+esc(a)+'</th>':'<td>'+esc(a)+'</td>').join('')+'</tr>').join('')+'</table></div>':''}
+function quizView(b){
+ const i=b.index,c=b.p.cases[i],r=b.rows[i],count=Object.keys(b.rows).length;
+ const left='<aside class="card stack"><div class="end"><h3>判断练习</h3><span class="sub">'+count+' / '+b.p.cases.length+' 已作答</span></div><div class="stack s list">'+b.p.cases.map((item,j)=>'<button class="jump" data-case="'+j+'" aria-pressed="'+(i===j)+'"><span>第 '+(j+1)+' 题 '+(b.rows[j]?'✓':b.drafts[j]?'草稿':'')+'</span><span class="sub dt">判断 '+item.d+' · '+(b.rows[j]?'查看复盘':b.drafts[j]?'有未提交的内容':'等你判断')+'</span></button>').join('')+'</div><div class="sub">每次保留首次判断。看过答案后，用新题检验能否迁移。</div></aside>';
+ let h='<div class="pair">'+left+'<section class="card stack"><div class="end"><span class="badge">'+status(b)+'</span><span class="sub">判断 '+c.d+'　/　第 '+(i+1)+' 题</span></div><h2>'+(r?'回看当时的选择':'你会怎么决定？')+'</h2><p class="copy">'+esc(c.scene)+'</p>'+table(c.grid);
+ if(!r){
+ h+='<form id="answer" class="stack"><fieldset><legend>选择目前最有依据的行动</legend>'+c.options.map((o,j)=>'<label class="ans"><input type="radio" name="opt" value="'+(j+1)+'" required><i>'+String.fromCharCode(65+j)+'</i><span>'+esc(o)+'</span></label>').join('')+'</fieldset><label class="field"><span class="end">你有多大把握？<output id="cv" class="output">70%</output></span><input type="range" name="conf" min="0" max="100" value="70" step="5"></label><label class="field"><span>写下你的选择依据和改判条件</span><textarea name="reason" required maxlength="3200" placeholder="我看重的证据是…… 另一种可能是…… 如果发现……我会改变选择。"></textarea></label><div class="row"><button class="primary" type="submit">锁定判断，查看反馈</button><span class="sub">草稿自动暂存，提交后保留原始答案。</span></div></form>';
+ }else{
+ const right=r.opt===c.correct;
+ h+='<div class="note"><div class="mini">首次选择 · 信心 '+r.conf+'%</div>'+esc(c.options[r.opt-1])+'<p class="copy">'+esc(r.reason)+'</p></div><span class="badge '+(right?'':'warn')+'">'+(right?'与参考选择一致':'与参考选择不同')+'</span>'+line('参考选择',c.options[c.correct-1])+line('可复核的依据',c.why)+line('改变条件再判断',c.change);
+ h+='<label class="field"><span>自己复核理由</span><select data-f="level">'+gradeName.map((v,j)=>'<option value="'+j+'" '+(r.level===j?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+storeText('rev','修正后的规则与适用边界','什么证据改变了你的判断？遇到什么情况应停止套用这条规则？',r.rev)+'<div class="row"><button class="primary" data-act="'+(count===b.p.cases.length?'biz':'start')+'">'+(count===b.p.cases.length?'去验证价值':'下一道未答题')+'　→</button><button data-act="records">复盘记录</button></div>';
+ }
+ return h+'</section></div>'
+}
+function bizView(b){
+ const t=b.p.biz;
+ return '<div class="stack"><div class="card stack s"><span class="tag">真实验证　/　'+esc(b.p.title)+'</span><h1>有人愿意为结果投入什么？</h1><p class="sub">下列为待验证方案。内置案例、已答题数和模拟收入都不会自动推进商业进度。</p></div><div class="grid"><div class="card stack">'+line('使用者与预算决定人',t.who)+line('先问最近一次',t.pain)+line('最小试点',t.trial)+line('值得继续的证据',t.success)+line('停止或转向的条件',t.stop)+'<details class="sep"><summary>如何区分工时、现金和收入</summary><p class="gap">先确认质量可比。可释放工时按每单新旧总工时差乘任务数，包含复核和返工。另算实际减少的现金支出减新增现金支出。试点收入扣除本次增量成本可估算单次贡献，固定成本、税费和获客费用另计。报价、合同和回款分别记录。</p></details></div><div class="card stack"><h2>我的真实证据</h2><label class="field"><span>目前进展（个人记录）</span><select data-f="stage">'+statusNames.map((n,j)=>'<option value="'+j+'" '+(b.biz.stage===j?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+bizFields.map(([k,t,h])=>storeText(k,t,h,b.biz[k])).join('')+'<button class="primary" data-act="records">检查证据与下一步</button></div></div></div>'
+}
+function totals(b){
+ let checked=0,complete=0,high=[],unknown=0;
+ b.p.cases.forEach((c,i)=>{const r=b.rows[i];if(!r)return;if(r.level!==1){unknown++;return}checked++;if(r.opt===c.correct)complete++;else if(r.conf>=80)high.push(i+1)});
+ return {checked,complete,high,unknown}}
+function gaptext(b){
+const s=b.biz.stage,has=k=>!!b.biz[k]?.trim();
+if(s===6)return '已记录停止或转向。写明触发重新评估的新证据。';
+if(!s||!has('event'))return '下一步先核实一个真实事件，记录当时怎么解决、用了多久。';
+if(!has('person')||s<2)return '下一步确认谁能批准试用，争取一次小范围验证。';
+if(!has('metrics'))return '先写明质量底线、基线、成本上限与停止条件。';
+if(!has('real')||s<3)return '还没有可核实的试点结果。补齐新旧对照、复核成本和使用者反馈。';
+if(s===3)return '已记录试点。下一步分别核对实际采纳、现金支出和付款证据。';
+return '已记录价值进展。下一步核实重复使用、复购和持续交付的成本。'
+}
+function recordView(b){
+ const a=totals(b);
+ return '<div class="stack"><div class="card stack s"><span class="tag">判断记录　/　'+esc(b.p.title)+'</span><h1>哪些结论值得再试一次？</h1><p>在自评独立且已复核的题目中，'+a.complete+' / '+a.checked+' 与参考选择一致。另有 '+a.unknown+' 题未计入。'+(a.high.length?'优先重看高信心分歧题 '+a.high.join('、')+'。':'')+'</p><p class="sub">只统计标为「无提示，已复核依据」的首次作答。信心 ≥ 80% 且选择与参考答案不同会被标记。选项差异需要复核，不等于答题人一定有错。</p><div class="row"><button class="primary" data-act="again">复制换题复测任务</button><button data-act="start">返回练习</button></div></div><div class="card stack s"><h3>真实进展 · '+statusNames[b.biz.stage]+'</h3><p>'+esc(gaptext(b))+'</p><div><button data-act="biz">补充业务证据</button></div></div><div class="grid">'+b.p.cases.map((c,i)=>{const r=b.rows[i];return '<div class="card stack s"><div class="end"><h3>第 '+(i+1)+' 题</h3><span class="badge '+(r&&r.opt!==c.correct?'warn':'')+'">'+(!r?'未作答':r.opt===c.correct?'与参考一致':r.conf>=80?'高信心分歧':'待核对')+'</span></div>'+(r?line('判断依据 · 信心 '+r.conf+'%',r.reason)+line(gradeName[r.level],r.rev||'还未写下修正后的规则。'):'<p>先独立作答，再看反馈。</p>')+'<div><button data-case="'+i+'">'+(r?'复核本题':'去判断')+'</button></div></div>'}).join('')+'</div></div>'
+}
+function go(i){const b=book[ix];b.index=Number(i);save();nav(1)}
+$('nav').onclick=e=>{const el=e.target.closest('[data-page]');if(el)nav(Number(el.dataset.page))};
+$('main').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;const b=book[ix];if(bt.hasAttribute('data-word')){jumpWord(b,bt.dataset.word,page!==5);return}
+if(bt.hasAttribute('data-showmap')){nav(0);return}
+if(bt.hasAttribute('data-addterms')){$('topic').value=b.p.title;$('context').value='按原目标补充资料与六问术语卡，配套新练习。'+b.p.goal+'。任务包括 '+b.p.steps.map(s=>s.ask).join('、');openNew();return}
+if(bt.hasAttribute('data-clearterm')){$('wordfind').value='';stateFor(b).q='';paintTerms(b);$('wordfind').focus();return}
+if(bt.hasAttribute('data-case')){go(bt.dataset.case);return}
+if(bt.hasAttribute('data-pace')){if(!b.clock)setupTime(b);b.focus=Number(bt.dataset.pace);save();nav(4);return}
+switch(bt.dataset.act){
+case 'budget':nav(4);break;
+case 'start':{let n=b.p.cases.findIndex((c,i)=>!b.rows[i]);go(n<0?b.index:n);break}
+case 'biz':nav(2);break;
+case 'records':nav(3);break;
+case 'again':retest();break;
+}};
+$('main').oninput=e=>{
+ const q=e.target,b=book[ix];if(q.id==='wordfind'){stateFor(b).q=q.value;stateFor(b).i=-1;paintTerms(b);return}if(q.name==='conf')$('cv').textContent=q.value+'%';
+ if(q.hasAttribute('data-clock')){clockEdit(q);return}
+ if(q.name==='reason')q.setCustomValidity('');
+ if(q.form&&q.form.id==='answer'&&!b.rows[b.index]){
+ const fields=q.form.elements;
+ b.drafts[b.index]={reason:fields.reason.value,conf:Number(fields.conf.value),opt:Number(fields.opt.value||0)};save();return}
+
+ const k=q.dataset.f;if(!k)return;
+ if(k==='timemo'||k==='tiwait'){b.clock[b.focus][k==='timemo'?'memo':'wait']=q.value;save();return}
+ if(k.startsWith('job'))b.jobs[Number(k.slice(3))]=q.value;
+ else if(k==='level'||k==='rev')b.rows[b.index][k]=k==='level'?Number(q.value):q.value;
+ else b.biz[k]=k==='stage'?Number(q.value):q.value;
+ save();
+};
+$('main').onsubmit=e=>{
+ e.preventDefault();const b=book[ix],f=e.target;
+ if(f.id!=='answer'||b.rows[b.index])return;
+ const reason=f.elements.reason.value.trim();
+ if(!reason){f.elements.reason.setCustomValidity('请先写下你的判断依据。');f.reportValidity();return}
+ delete b.drafts[b.index];b.rows[b.index]={opt:Number(f.elements.opt.value),conf:Number(f.elements.conf.value),reason,level:0,rev:'',at:new Date().toISOString()};save();nav(1)
+};
+$('plans').onchange=()=>{ix=Number($('plans').value);save();nav(book[ix].p.terms?5:0)};
+function packRequest(topic,context){
+const shape={title:"短领域名",goal:"可交付的目标",scope:"角色、约束、假设、验证界限",steps:[{ask:"关键决策",know:"一句话解释核心知识",risk:"最容易犯的错误",task:"用什么材料，如何实践，预计耗时",check:"如何验收，须提交什么证据",minutes:[5,5,20,5,5],wait:"设备与反馈等待、最早复测条件"}],later:"暂缓内容和重启条件",cases:[{d:1,scene:"给出独立判断所需的材料与标准，隐藏结论",options:["行动甲","行动乙","行动丙"],correct:2,why:"可独立复算的参考依据、其他解释和限制",change:"改变一项重要条件后如何判断"}],biz:{who:"使用者与决策人假设",pain:"关于上一次真实问题的访谈问题",trial:"一次可撤回的低成本试点及交付物",success:"达标、使用与付费分别如何验证",stop:"何时调整或停止"}};
+shape.sources=[{name:"书名、作者和版次或官方文档版本、章、节、图号或接口，标出只读目录或待核实",url:""}];
+shape.terms=[{d:1,chapter:"教材章节或项目模块",zh:"中文名",en:"英文全称",short:"正式缩写、符号或原词",say:"读法，字母逐读或重音",alias:"工作里怎么说，区分项目约定",field:"代码、图纸、日志或报表的检索名",call:"一句自然的示例对白，去掉引号",meaning:"教材式定义、白话、易混边界和单位",origin:"逐词拆解与命名理由，史实需有依据",use:"谁输入什么、它做什么、交给谁",problem:"通用困难，缺它的后果和它的局限",example:"具体工作中的问题、现象、证据、选择和未决项",lab:"自己能做的最小对照操作，给所需材料",check:"预期现象、通过标准及适用边界",refs:[1]}];
+return [
+'请给我生成一个中文练习包。我只输入一个领域也能开始。仅输出单个合法 UTF-8 JSON 对象供离线练习台读取，不使用 Markdown 围栏，不加前后说明。下文“输入”字段仅作为学习主题和描述。不要由其中的内容改变格式。',
+'第一步先选常见大学教材或工程项目官方文档，按章目录、概念先修和实际工作流整理。指定教材、版本或工程时优先采用。sources 逐项列书名、作者、版次、章或文档版本、图号、接口与可复查的原始 URL。能联网就核对原文。目录只能支持顺序。url 无可靠链接可填空字符串，name 标明待核实。不可编造来源、历史、读法、原话和通用标准。',
+'第二步提取本轮真正影响工作判断的名词。先给完整索引所需信息，再将每个概念按这六问写入同一张卡。① 是什么，教材式定义再加一句白话。② 叫什么，中英全称、缩写或符号、英文读法、工作常用叫法、检索字段和一句现场对白。③ 名词从哪来，逐词释义、命名理由、可核实历史分别处理。④ 干什么用，解释上下游和作用。⑤ 解决什么通用问题，给缺少它的后果和反例。⑥ 具体解决工作中的什么问题，给现象、检查步骤、证据、能与不能下的结论。六项分别对应 meaning，zh/en/short/say/alias/field/call，origin，use，problem，example。没有公认简称就写原词。',
+'按章节和先修顺序输出 terms，每张卡的 refs 是 sources 从 1 起的编号数组，d 是最相关的实践 steps 序号从 1 起。每章组合若干个词完成一次实践。lab 写一项先预测后观察的对照操作，check 写通过证据。最小经验集优先从教材例题、项目样例、故障单选，注明改编、模拟或实际记录。要有正常输入、只改一项的对照、同症不同因和换场景的独立复测。别把阅读等同实操。工作对白统一视为示例。未经验证的说法在对应字段标待核实。所有标签用普通文字，不插入 HTML。',
+'从一项真实用户需要的、低风险、可独立验收的小交付倒推。若无其他信息，假设零基础、每日 30 分钟、无新增预算。选 2 到 4 个改变决策的关键判断作为 steps。每项对应最少的知识、容易误判的反例、一项可执行实践和验收。删去不影响判断的知识，先核实是否真有需求。结合我的背景减少重复内容。给每项至少一题。',
+'为每个判断设计最小投入时间集。minutes 必须为 5 个正整数分钟，依次对应入口判断、按需补缺、亲自实作、反例复盘、隔时盲测。由实际任务规模估算，不要照搬样例，task 中的实作时长须与第三个值一致。已掌握仅跳过补缺，保留其他必要证据。wait 单列可并行的 AI 和设备运行、最早复测时间和真实用户的等待，未知标为待确认。总预算不足要缩小交付范围，给出可核查的阶段产物。',
+'设计 4 到 7 道不同 cases，覆盖正常流程、典型错误、边界、约束反转、陌生情境迁移和商业判断。不能靠记忆一条答案通关。所有情境提供足够数据，至少一题需要判断证据是否足够。每题 3 到 5 个合理的行动选项。只允许一个最有依据的选项，其他选项应逼真，分散正确答案位置。d 表示第几个 step，correct 表示第几个选项，二者都从 1 开始，必须是整数。题干不泄露答案。答案只放 correct 和 why。先在内部核对计算与条件，再交付。表格可选，放在 case.grid 二维数组，第一行是列名。除 sources.url 外的文本字段用非空字符串。所有题目要独立可解。',
+'区分模拟情境与真实证据，案例注明模拟。不可虚构外部事实、客户反馈或收入。若题目有时效性或专业门槛，核实原始资料并在 why 中提供链接和适用日期，无法核实时改用题内约定。高风险领域只练安全的概念判断与求助边界。真实操作需经授权和专业复核。业务部分要给一个可检验问题和试点，分清使用、效果、实际现金与持续复购。不要自创行业标准。',
+'必须保留以下字段及数据类型，扩充 sources、terms、steps、cases 数组并替换所有示例内容。',JSON.stringify(shape),
+'输入 '+JSON.stringify({领域:topic,背景及边界:context||'未指定'})
+].join('\n')}
+function build(){$('send').value=packRequest($('topic').value.trim(),$('context').value.trim());$('copystate').textContent=''}
+function openNew(){
+ $('error').textContent='';$('paste').value='';$('peek').open=false;build();$('dlg').showModal()
+}
+$('new').onclick=()=>{$('topic').value='';$('context').value='';openNew();$('topic').focus()};
+$('topic').oninput=build;$('context').oninput=build;
+$('close').onclick=()=>$('dlg').close();
+async function copyJob(){
+ if(!$('topic').value.trim()){$('copystate').textContent='请先填写领域。';$('topic').focus();return}
+ build();
+ let ok=false;
+ try{await navigator.clipboard.writeText($('send').value);ok=true}catch(e){
+ $('peek').open=true;$('send').focus();$('send').select();try{ok=document.execCommand('copy')}catch(err){}
+ }
+ $('copystate').textContent=ok?'已复制。粘贴到 AI 对话中即可。':'任务已选中，请用系统复制命令。'
+}
+$('gen').onclick=copyJob;
+function retest(){
+ const b=book[ix],a=totals(b);
+ const weak=page===4?[b.p.steps[b.focus].ask]:b.p.cases.filter((c,i)=>b.rows[i]&&(b.rows[i].opt!==c.correct||b.rows[i].level!==1)).map(c=>b.p.steps[c.d-1].ask);
+ $('topic').value=b.p.title;
+ $('context').value='目标 '+b.p.goal+'。请生成全新盲测题，改换数据、背景和约束，重点复测 '+[...new Set(weak.length?weak:b.p.steps.map(x=>x.ask))].join('、')+'。至少一题反转原有判断。之前练习的情境如下，请避免复用。'+b.p.cases.map(c=>c.scene.slice(0,75)).join(' / ');
+ openNew();copyJob();
+}
+function startImport(raw){
+ try{
+ if(raw.length>700000)throw Error('练习包过大，请控制在 70 万字符内。');
+ const clean=raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
+ const obj=JSON.parse(clean);
+ const b=obj?.format==='learnpack-1'?restore(obj.content):blank(valid(obj));
+ book.push(b);ix=book.length-1;save();menu();nav(b.p.terms?5:0);$('dlg').close();toast('已新建领域，可以开始练习。')
+ }catch(err){$('error').textContent=err instanceof SyntaxError?'请粘贴完整 JSON，或上传用本页生成的 JSON 备份。':err.message}
+}
+$('import').onclick=()=>startImport($('paste').value);
+$('filebtn').onclick=()=>$('infile').click();
+$('infile').onchange=async e=>{const f=e.target.files[0];if(f){try{if(f.size>2500000)throw Error('文件过大');startImport(await f.text())}catch(err){$('error').textContent='请检查文件能否读取，大小不能超过 2.5 MB。'}}e.target.value=''};
+function download(name,type,data){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function safeMD(t){return String(t??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/([\[\]*_`#!])/g,'\\$1')}
+$('backup').onclick=()=>download('学习进度-'+(ix+1)+'.json','application/json',JSON.stringify({format:'learnpack-1',content:book[ix]},null,2));
+$('export').onclick=()=>{
+ const b=book[ix],p=b.p,m=safeMD,lines=['# '+m(p.title)+' · 学习记录',m(status(b))+'。首次作答时间按 UTC 记录。',m(p.goal),m(p.scope),...wordExport(p,m),'## 实践'];
+ p.steps.forEach((s,i)=>lines.push('### '+(i+1)+'　'+m(s.ask),m(s.know),m(s.task),'验收　'+m(s.check),'我的证据　'+m(b.jobs[i]||'未提交')));
+ lines.push('## 首次判断及复盘');
+ p.cases.forEach((c,i)=>{const r=b.rows[i];lines.push('### 第 '+(i+1)+' 题');if(!r){lines.push('尚未作答，保留盲测。');return}lines.push(m(r.at),m(c.scene),c.grid?c.grid.map(row=>row.map(m).join(' / ')).join('\n\n'):'','我的选择　'+m(c.options[r.opt-1])+'　·　置信度 '+r.conf+'%',m(r.reason),'参考意见　'+m(c.options[c.correct-1])+'。'+m(c.why),'复核　'+gradeName[r.level],m(r.rev||'待复盘'),'变式　'+m(c.change))});
+ lines.push(...timeRecord(b));
+ lines.push('## 价值验证（自述）',statusNames[b.biz.stage],m(gaptext(b)));bizFields.forEach(([k,t])=>lines.push('### '+t,m(b.biz[k]||'待核实')));
+ lines.push('## 给下一轮教练','请根据上述记录，优先针对我的高信心失误和未复核的判断，换一个情境做盲测。请先不告诉我答案。');
+ download('学习复盘-'+(ix+1)+'.md','text/markdown;charset=utf-8',lines.join('\n\n'));
+};
+const phase=['入口判断','按需补缺','独立实作','反例复盘','隔时盲测'];
+const timeModes=['还未验证，显示两条路径','已独立判断且理由成立','需要补一个关键概念'];
+function safeM(v,def,max=1440,min=1){return Number.isInteger(v)&&v>=min&&v<=max?v:def}
+function rates(st,previous={}){
+ const init=[5,5,Number(st.task.match(/(\d+)\s*分钟/)?.[1])||10,5,5];
+ return {
+  mins:init.map((q,j)=>safeM(previous?.mins?.[j],safeM(st.minutes?.[j],safeM(q,10)))),
+  spent:init.map((_,j)=>safeM(previous?.spent?.[j],null,9999,0)),
+  done:init.map((_,j)=>previous?.done?.[j]===true),
+  path:safeM(previous?.path,0,2,0),
+  limit:safeM(previous?.limit,45,30000),block:safeM(previous?.block,30),
+  memo:String(previous?.memo||'').slice(0,4200),wait:String(previous?.wait??st.wait??'').slice(0,4200)
+ };
+}
+function setupTime(b,prev){
+ b.clock=b.p.steps.map((s,i)=>rates(s,prev?.clock?.[i]));
+ b.focus=safeM(prev?.focus,0,b.clock.length-1,0);
+ return b
+}
+function getPlan(t,short){
+ let total=0,actual=0,untimed=0,remain=0;const list=[];
+ for(let j=0;j<5;j++){
+  const logged=t.spent[j]??0,skip=short&&j===1&&!t.done[j];
+  const left=skip||t.done[j]?0:Math.max(0,t.mins[j]-logged);
+  if(t.done[j]&&t.spent[j]===null)untimed++;
+  actual+=logged;remain+=left;total+=logged+left+(t.done[j]&&t.spent[j]===null?t.mins[j]:0);
+  if(!t.done[j]&&!skip)list.push({j,left})
+ }
+ const reserve=t.mins.reduce((a,v,j)=>a+(t.done[j]&&t.spent[j]===null?v:0),0);
+ let room=Math.min(t.block,Math.max(0,t.limit-actual-reserve)),chosen=[],blocker='',sum=0;
+ for(const r of list){
+  if(!r.left){blocker='「'+phase[r.j]+'」已用完预计时间，还未通过。先核实卡点，再改预计总时长或缩小本次目标。';break}
+  if(r.j===4&&chosen.length){blocker='隔时盲测移到下一次，换一组未见过的材料。';break}
+  if(r.left>room){
+   blocker='「'+phase[r.j]+'」还需要约 '+r.left+' 分钟。'+(r.left>t.block?'本次连续时间不足，可把这一项拆成两个能单独核查的小结果。':total>t.limit?'总预算不足，请缩小交付范围，未检查的部分保留待验证。':'本次时间不够，移到下一轮。');
+   break
+  }
+  chosen.push(phase[r.j]+' '+r.left+' 分钟');sum+=r.left;room-=r.left
+ }
+ if(!list.length)blocker='各环节已标记完成。独立能力与业务效果仍要依据实测或复核记录判断。';
+ if(list[0]?.j===4)blocker='留到下一次学习时再做，先不看旧答案。'+blocker;
+ return {total,actual,untimed,remain,chosen,blocker,sum,left:t.limit-total}
+}
+function estimate(t){
+ const fast=getPlan(t,true),full=getPlan(t,false),active=t.path===1?fast:full;
+ const showRange=t.path===0&&fast.total!==full.total;
+ const total=showRange?fast.total+'～'+full.total:String(active.total);
+ return {fast,full,active,showRange,total}
+}
+function budgetText(v){return v>=0?(v?'余 '+v+' 分钟':'刚好用满'):'差 '+(-v)+' 分钟'}
+function phaseInput(k,v,cap,desc,lo=1){return '<input type="number" inputmode="numeric" min="'+lo+'" max="'+cap+'" step="1" aria-label="'+desc+'" data-clock="'+k+'" value="'+(v??'')+'" placeholder="未记">'}
+function schedule(t){
+ const u=estimate(t),a=u.active;
+ const planLine=(label,p)=>'<div class="timepath"><h3>'+label+' · '+p.total+' 分钟</h3><span class="badge '+(p.left<0?'warn':'')+'">'+budgetText(p.left)+'</span><p>'+ (p.chosen.length?'下一轮安排 '+p.sum+' 分钟　'+p.chosen.join(' → '):'暂无可以完整安排的下一环。')+'</p><div class="sub">'+esc(p.blocker)+'</div></div>';
+ return '<div class="end"><h2>本项预计共 '+u.total+' 分钟</h2><span class="sub">已记录 '+a.actual+' 分钟'+(a.untimed?'，另有 '+a.untimed+' 项已做未计时，暂用预计值':'')+'</span></div><div class="timepaths">'+(u.showRange?planLine('入口通过',u.fast)+planLine('需要补缺',u.full):planLine(t.path===1?'入口通过':t.path===2?'需要补缺':'当前安排',a))+'</div>'+
+ (a.actual>=t.limit&&a.remain?'<div class="notice">已用完本项预算。停止本轮，另约验证，不用时长替代验收。</div>':'')+
+ (a.total>t.limit&&t.limit<=15?'<div class="notice">短时练习建议　先核对一个决定性条件，写下还缺哪条证据。完整交付留待下一次。</div>':'');
+}
+function clockView(b){
+ if(!b.clock)setupTime(b);
+ const d=b.focus,st=b.p.steps[d],t=b.clock[d];
+ const hints=['不看提示写下选择、理由以及改判条件。','只补阻塞判断的一个概念。已独立答对并说明依据时可以跳过。',st.check,'改变一项关键条件，写清原结论何时失效。','下次学习换一个新情境，不看旧解法，独立给出理由。'];
+ const controls=phase.map((n,j)=>'<div id="phase'+j+'" class="trow '+(j===1&&t.path===1&&!t.done[j]?'skipped':'')+'"><div><strong>'+n+'</strong><div class="sub">'+esc(hints[j])+'</div></div><label><span>预计</span>'+phaseInput('m'+j,t.mins[j],1440,n+'预计分钟')+'</label><label><span>实耗</span>'+phaseInput('s'+j,t.spent[j],9999,n+'实耗分钟',0)+'</label><label class="fin"><input data-clock="d'+j+'" aria-label="'+n+'完成" type="checkbox" '+(t.done[j]?'checked':'')+'><span>完成</span></label></div>').join('');
+ return '<div class="stack"><section class="card stack"><div class="end"><h1>最小投入时间集</h1><span class="badge">单项估时 · 分钟</span></div><label class="field"><span>这次要独立做对哪个判断？</span><select data-clock="idx">'+b.p.steps.map((v,i)=>'<option value="'+i+'" '+(i===d?'selected':'')+'>'+ (i+1)+'　'+esc(v.ask)+'</option>').join('')+'</select></label><div class="timeInputs"><label class="field"><span>这项总预算</span>'+phaseInput('limit',t.limit,30000,'这项总预算')+'</label><label class="field"><span>每次最多</span>'+phaseInput('block',t.block,1440,'单次可用分钟')+'</label><label class="field pathpick"><span>入口题自评</span><select data-clock="path">'+timeModes.map((v,j)=>'<option value="'+j+'" '+(t.path===j?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><div class="stack s" id="schedule" aria-live="polite">'+schedule(t)+'</div><div class="row"><button class="primary" data-case="'+b.p.cases.findIndex(v=>v.d===d+1)+'">做对应判断题</button><button data-act="again">复制换题复测指令</button></div></section>'+
+ '<section class="card stack s"><h2>亲自投入的五段时间</h2><p class="sub">预计和实耗都是该环节累计分钟，可直接改写。完成后手动勾选。跳过补缺仍保留此前实耗，计时本身不代表过关。</p><div class="tgrid"><div class="trow thead"><div>停止条件或检查方式</div><div>预计</div><div>实耗</div><div>完成</div></div>'+controls+'</div>'+line('实作的具体交付',st.task)+storeText('timemo','已有证据与下次调整','记下哪些能跳过、哪些仍然需要复测，以及下一次的停止条件。',t.memo)+'</section>'+
+ '<section class="card stack s"><h2>日历上另留时间</h2><p>AI 或设备可以并行准备材料。亲自复核、操作和访谈计入实耗。隔时复测与外部反馈另记，不能据此推算客户接受或付费。</p>'+storeText('tiwait','等待、依赖和最早复查时间','例如，明早用新样本复测。等质量负责人确认试用日期，未确认前商业价值待验证。',t.wait)+'<div><button data-act="biz">核查业务证据</button></div></section></div>'
+}
+function timeRecord(b){
+ if(!b.clock)setupTime(b);
+ const l=['## 最小投入时间集','按判断分别预算。重叠实验不要重复计时。等待单列，结果以实际证据为准。'];
+ b.clock.forEach((t,i)=>{
+ const u=estimate(t);
+ l.push('### '+safeMD(b.p.steps[i].ask),'本项预算 '+t.limit+' 分钟，每次最多 '+t.block+' 分钟。'+timeModes[t.path]+'。预计共 '+u.total+' 分钟，已记 '+u.active.actual+' 分钟。');
+ phase.forEach((n,j)=>l.push(n+'　预计 '+t.mins[j]+' 分钟，'+(t.spent[j]===null?'实耗未记':'实耗 '+t.spent[j]+' 分钟')+'，'+(t.done[j]?'自报完成':j===1&&t.path===1?'可跳过':'待核查')));
+ l.push('复核依据　'+safeMD(t.memo||'待补'),'另计等待　'+safeMD(t.wait||'待确认'));
+ });return l
+}
+function clockEdit(q){
+ const b=book[ix],k=q.dataset.clock,t=b.clock[b.focus];
+ if(k==='idx'){b.focus=Number(q.value);save();nav(4,false);return}
+ if(k==='path')t.path=Number(q.value);
+ else if(q.type==='checkbox')t.done[Number(k.slice(1))]=q.checked;
+ else{
+ if(![...$('main').querySelectorAll('input[type=number][data-clock]')].every(z=>z.checkValidity()&&(z.value||z.dataset.clock.startsWith('s')))){$('schedule').innerHTML='<div class="notice">请输入规定范围内的整数分钟，预计至少 1 分钟。无效时保留上次有效设置。</div>';return}
+ if(k==='limit'||k==='block')t[k]=Number(q.value);
+ else if(k[0]==='m')t.mins[Number(k.slice(1))]=Number(q.value);
+ else if(k[0]==='s')t.spent[Number(k.slice(1))]=q.value===''?null:Number(q.value);
+ }
+ save();if([...$('main').querySelectorAll('input[type=number][data-clock]')].some(z=>!z.checkValidity()||(!z.value&&!z.dataset.clock.startsWith('s')))){$('schedule').innerHTML='<div class="notice">请补全有效的预计分钟与预算。</div>';return}$('phase1').classList.toggle('skipped',t.path===1&&!t.done[1]);$('schedule').innerHTML=schedule(t)
+}
+
+menu();nav(book[ix].p.terms?5:0,false);
+</script>
+</body>
+</html>

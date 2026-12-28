@@ -64,6 +64,9 @@ def epub_style(page: Path) -> str:
 
 def render_page(title: str, body: str, md_href: str, page: Path) -> str:
     safe_title = html.escape(title)
+    # Keep the full bilingual index readable on small screens and in print.
+    if page.name in {"esp32-audio-playback.html", "ai-learning-coach.html"}:
+        body = body.replace("<table>", '<div class="study-table" tabindex="0"><table>').replace("</table>", "</table></div>")
     safe_md_href = html.escape(md_href, quote=True)
     math_script = ""
     if 'class="arithmatex"' in body:
@@ -167,6 +170,12 @@ for (const [index, code] of Array.from(document.querySelectorAll('pre > code.lan
   .mermaid-diagram svg {{ display: block; max-width: none !important; margin: 0 auto; }}
   img {{ display: block; max-width: 100%; height: auto; margin: 20px auto; }}
   table {{ width: 100%; border-collapse: collapse; }}
+  .study-table {{ overflow-x: auto; }}
+  .study-table td {{ overflow-wrap: anywhere; }}
+  .study-table th {{ white-space: nowrap; }}
+  @media screen and (max-width: 800px) {{ .study-table table {{ min-width: 660px; }} }}
+  @media print {{ .study-table {{ overflow: visible; font-size: 10pt; }} }}
+  article:has(.study-table) {{ overflow-wrap: anywhere; }}
   th, td {{ padding: 8px 10px; border: 1px solid var(--border); text-align: left; }}
   blockquote {{ margin-left: 0; padding-left: 16px; border-left: 4px solid var(--border); color: var(--muted); }}
   @media (max-width: 640px) {{ article {{ padding: 24px 20px; }} h1 {{ font-size: 26px; }} }}
@@ -205,6 +214,10 @@ def publish_transcripts(source: Path, target: Path) -> None:
         if not re.fullmatch("[a-z][a-z0-9]{0,23}", slug) or slug in seen:
             raise ValueError(f"Invalid or duplicate episode slug: {slug}")
         seen.add(slug)
+        if practice := ep.get("practice"):
+            if not re.fullmatch(r"[a-z][a-z0-9-]*-practice\.html", practice):
+                raise ValueError(f"Invalid exercise page: {slug}")
+            shutil.copy2(source / practice, target / practice)
         links.append(f'<p><a href="./{slug}.txt">{html.escape(ep["title"])}</a></p>')
         if not re.fullmatch(r"[a-z0-9_-]+/[a-z0-9-]+\.html", ep["note"]) or not (ROOT / Path(ep["note"]).with_suffix(".md")).is_file():
             raise ValueError(f"Missing episode notes: {slug}")

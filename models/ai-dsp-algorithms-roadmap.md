@@ -25,6 +25,8 @@
 | 17 | 视频生成、声画对齐与成片成本 | [阿里、快手、字节视频模型盘点](video-models-20261226.html) · [语音博客文字稿与朗读](../audio/index.html#video20261226) |
 | 18 | Qwen3-TTS 声音克隆与 KV 前缀复用 | [缓存标识实验与插件评估](qwen3-tts-kv-cache.html) · [收听第 05 期](../audio/index.html#qwen3kv) |
 | 19 | vLLM 插件、解码扩展与并行部署 | [插件加载与请求隔离实验](vllm-extension-points.html) · [收听第 06 期](../audio/index.html#vllmext) |
+| 20 | ESP32 音频播放与无声排查 | [13 个名词与排查表](../speech/esp32-audio-playback.html) · [收听第 12 期](../audio/index.html#esp32audio) · [互动练习台](../audio/esp32-practice.html) |
+| 21 | 通用 AI 学习教练 | [教材与实践版](../agents/ai-learning-coach.html) · [用 ESP32 练习独立判断](../speech/esp32-audio-playback.html#quiz) |
 
 前三篇是概念入口，后续从数学与信号处理基础展开。每次完成一篇后更新此表；「待写」表示尚未完成，没有预先创建空文章。
 
