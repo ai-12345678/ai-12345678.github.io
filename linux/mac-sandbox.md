@@ -99,6 +99,8 @@ cat "$HOME/sandbox-out/check.txt"
 
 ## 连接 ESP32 或 Android 设备
 
+开发板接在 Mac 上，沙盒里找不到 `/dev/ttyUSB0` 时，可以按 [Sandbox 串口代理与 ESP32-S3 烧录](sandbox-serial-bridge.html) 的步骤读取芯片地址，核对自动复位和串口控制权。
+
 在 Mac 执行 `sandbox ./demo --device`，可以先进入项目再插入设备。需要项目允许访问宿主网络。Mac 无需另装 adb 或串口转发程序。Android 设备需开启 USB 调试并确认授权，沙盒内需要安装 adb。ESP32 开发需要在沙盒内配置 ESP-IDF。
 
 在沙盒中用 `adb devices -l` 查看 Android 设备，用 `echo "$ESPPORT"` 查看串口。多个进程可同时接收串口数据，烧录前应先退出占用控制权的串口监视器。Mac 上有多个串口时，可用 `--device=/dev/cu.usbserial-123` 指定实际路径。
