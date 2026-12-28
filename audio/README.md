@@ -10,6 +10,7 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 13 | [Qwen3-1.7B｜“我在北”之后，模型怎么学会预测“京”？](https://ai-12345678.github.io/audio/#qwen3math) | [37 组术语、逐层公式与反传实验](../models/qwen3-math.md) |
 | 12 | [ESP32 音频播放｜功放已经使能了，喇叭为什么没声？](https://ai-12345678.github.io/audio/#esp32audio) | [13 个术语与排障表](../speech/esp32-audio-playback.md) · [互动练习台](https://ai-12345678.github.io/audio/esp32-practice.html) · [通用 AI 学习教练](../agents/ai-learning-coach.md) |
 | 11 | [背光亮了，为什么没有画面？｜I²C 扩展引脚、使能、片选与高阻态](https://ai-12345678.github.io/audio/#displaybus) | [接线、启动与红屏测试](../speech/display-bus.md) |
 | 10 | [FreeRTOS 最小知识集｜按下停止键，故事怎么还在播？](https://ai-12345678.github.io/audio/#rtoswords) | [65 组术语与启动交接](../speech/freertos-words.md) |

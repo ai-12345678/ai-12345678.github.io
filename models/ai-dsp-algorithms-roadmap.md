@@ -14,8 +14,8 @@
 | 06 | DFT、FFT、频谱与窗函数 | 待写 |
 | 07 | STFT、Mel 频谱与音频特征 | [完整 Fbank 逐步计算教程](../speech/fbank-feature-extraction-complete.html) · [Fbank 原理](../speech/fbank-principles.html) |
 | 08 | 线性回归、损失函数与梯度下降 | 待写 |
-| 09 | 神经网络、反向传播与优化 | 待写 |
-| 10 | CNN、注意力与 Transformer | 待写 |
+| 09 | 神经网络、反向传播与优化 | [从“京”的分数反传到第一层](qwen3-math.html) · [听第 13 期](../audio/index.html#qwen3math) |
+| 10 | CNN、注意力与 Transformer | [Qwen3-1.7B 的注意力与门控](qwen3-math.html) · CNN 待写 |
 | 11 | VAD、关键词检测与语音识别 | [关键词检测](zipformer-kws-guide.html) · [ALSA 批量收音与识别评测](../speech/alsa-batch-asr.html) · [收听第 07 期](../audio/index.html#alsabatch) |
 | 12 | ONNX、量化与端侧部署 | 待写 |
 | 13 | 分类任务、Sigmoid / Softmax 与损失函数 | [分类任务的激活函数与损失函数](classification-activation-functions.html) |
