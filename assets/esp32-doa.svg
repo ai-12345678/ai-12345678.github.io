@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="350" viewBox="0 0 760 350" role="img" aria-labelledby="t d">
+  <title id="t">一对麦克风的前后镜像</title>
+  <desc id="d">30 度和 150 度的声源对称。两条左麦路径一样长，两条右麦路径也一样长。右麦在两种情况下都早到约 87.5 微秒。</desc>
+  <rect width="760" height="350" rx="16" fill="#f6f9fc"/>
+  <g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="18" fill="#1f343f">
+    <g fill="none" stroke="#c6d4df" stroke-width="1.5">
+      <path d="M185 45V305M39 175H335"/>
+      <circle cx="185" cy="175" r="133"/>
+    </g>
+    <g stroke-width="3" fill="none">
+      <path d="M134 175L251.5 59.8M134 175L251.5 290.2" stroke="#0969ba" stroke-dasharray="6 5"/>
+      <path d="M251.5 59.8L236 175 251.5 290.2" stroke="#087766"/>
+    </g>
+    <g fill="#182e3a">
+      <circle cx="134" cy="175" r="7"/><circle cx="236" cy="175" r="7"/>
+      <text x="117" y="181" text-anchor="end">左麦</text><text x="252" y="181">右麦</text>
+      <text x="185" y="181" text-anchor="middle">6 cm</text>
+    </g>
+    <circle cx="251.5" cy="59.8" r="8" fill="#0969ba"/>
+    <circle cx="251.5" cy="290.2" r="7" fill="#fff" stroke="#0969ba" stroke-width="3"/>
+    <text x="267" y="62">30°</text><text x="267" y="300">150°</text>
+    <text x="185" y="26" text-anchor="middle">前</text>
+    <text x="185" y="338" text-anchor="middle">后</text>
+    <path d="M373 52V298" stroke="#c6d4df"/>
+    <g transform="translate(407 86)">
+      <text font-size="22" font-weight="bold">两个方位，同一组时差</text>
+      <path d="M0 52H42" stroke-width="3" stroke="#0969ba" stroke-dasharray="6 5"/>
+      <path d="M0 94H42" stroke-width="3" stroke="#087766"/>
+      <text x="56" y="58">到左麦的两段路一样长</text>
+      <text x="56" y="100">到右麦的两段路也一样长</text>
+      <text y="155" font-size="20" fill="#075aa9">右麦都早到约 87.5 微秒</text>
+      <text y="191" fill="#526577" font-size="16">按远场估算，示意图未按比例绘制</text>
+    </g>
+  </g>
+</svg>
