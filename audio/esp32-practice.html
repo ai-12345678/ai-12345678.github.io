@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>AI 学习与判断练习台 · 教材与实践版</title>
+<title>ESP32 最小练习册 · ESP-IDF 与音频播放排障</title>
 <style>
 :root{--ink:#132f36;--mid:#506669;--faint:#718485;--sea:#006b61;--light:#e5f4ed;--line:#d3e1dd;--bg:#f4f6f3;--amber:#93511d;--warm:#fff4df;--shadow:0 3px 12px #15393106}
 *{box-sizing:border-box}
@@ -97,6 +97,82 @@ nav button{font-size:13px;padding:8px 0 10px} .trow{grid-template-columns:minmax
 .tcard{gap:15px;padding:22px 28px}.tcard h2{font-size:24px;line-height:1.4}.tcard h2 span{font-size:17px;color:var(--sea);font-weight:500;padding-left:4px}.tsection h3{font-size:15px;margin-bottom:5px}.tsection h3 span{font-weight:550;font-size:13px;color:var(--sea);margin-right:11px}.tcontent{margin-left:26px;line-height:1.78}.tnames{display:grid;gap:6px}.tnames div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}.tnames span{color:var(--mid);font-size:13px;padding-top:2px}.tnames b{font-weight:450}.tquote{color:var(--sea);border-left:3px solid #a3d3c2;margin-top:10px;padding-left:11px}.tquote small{font-size:12px;margin-left:4px}.twork{background:#fff7e9;padding:15px;border-radius:10px}.twork h3 span{color:var(--amber)}.treference{display:flex;gap:10px;font-size:13px}.treference span{color:var(--mid)}.tlab{padding:18px;background:#eef6f3;border-radius:12px}.trefs{font-size:14px}.tchips{gap:6px}.tchip{font-size:13px;padding:3px 9px;min-height:30px;color:var(--sea);border-radius:6px}.tcard summary{font-size:14px}
 @media(max-width:760px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.tintro{grid-template-columns:1fr;padding:16px;gap:8px}.tdeck{grid-template-columns:1fr}.tmenu{position:static;padding:10px 14px}.tmenu input{font-size:16px}#termlist{display:flex;gap:5px;max-height:290px;flex-wrap:wrap}.tgroup{display:none}.termitem{display:inline-flex;gap:6px;width:auto;padding:6px 10px;min-height:34px;border:1px solid var(--line);font-size:13px}.termitem small{display:none}.tcard{padding:16px}.tcard h2{font-size:21px}.tcontent{margin-left:0}.tnames div{grid-template-columns:72px minmax(0,1fr)}.twork,.tlab{padding:12px}.tintro p{font-size:12px}.tcard .row{gap:7px}#wordbody{scroll-margin-top:8px}}
 @media print{.tmenu,.bib,.tcard button{display:none}.tintro,.tintro p,.eyebrow{background:#fff;color:#111}.tcard{display:block;break-inside:auto}.tsection{break-inside:avoid;margin:14px 0}}
+.labbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.labbar button{display:flex;text-align:left;align-items:center;gap:12px;min-width:0;border-color:var(--line);border-radius:12px;padding:15px;background:white;line-height:1.5;color:#2b4b52}
+.labbar .no{font-size:16px;font-weight:600;color:#407b73;flex-shrink:0}
+.labbar button[aria-pressed=true]{border-color:#00695f;background:#e1f4ea;color:#005a54;box-shadow:inset 0 -3px #087268}
+.labbar button:hover{border-color:#198d7e}
+.labhead{display:grid;gap:6px}
+.labhead .tag{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:1px}
+.labhead p{font-size:15px;color:#40595d;max-width:860px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 "SFMono-Regular",Consolas,"Liberation Mono",monospace}
+pre.cbox{background:#f3f6f5;border:1px solid var(--line);padding:14px 16px;border-radius:9px;tab-size:3}
+.labconsole{background:#10363a;border-radius:12px;color:#e2f7ee;padding:18px 20px;margin:0;min-width:0}
+.labconsole pre{font:14px/1.85 "SFMono-Regular",Consolas,"Liberation Mono",monospace;color:#e8fff6}
+.labconsole .ch{font-size:13px;font-weight:570;letter-spacing:.5px;color:#afeecf;padding-bottom:12px;border-bottom:1px solid #34605b;margin-bottom:12px}
+.labconsole .ch span{opacity:.92;font-size:12px;letter-spacing:0}
+.labbottom{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.labbottom a{font-size:14px}
+.labstep{display:flex;align-items:center;gap:12px;font-size:14px}
+.labstep strong{display:inline-block;background:#e7f3ef;border-radius:6px;padding:4px 8px;margin-left:auto}
+.labopt{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.labopt select,.labopt label{min-width:0;width:100%;font-size:14px}
+
+.labresult{border-left:3px solid #298a74;padding:3px 0 3px 14px;font-size:14px;line-height:1.75}
+.labresult b{display:block;font-size:15px;color:#086156;margin-bottom:3px}
+.labsim .field select{font-size:15px;padding:10px}
+.labroute {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.labroute details{border:1px solid var(--line);padding:10px;background:#f6faf8;border-radius:10px}
+.labroute summary{font-size:14px}
+.labroute p{font-size:13px;margin-top:8px;line-height:1.65}
+.labdot{display:inline-block;background:#a9e6c7;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.packets{display:flex;gap:6px;flex-wrap:wrap}.pack{border-radius:6px;padding:5px 9px;font-size:13px;font-variant-numeric:tabular-nums;color:#046757;background:#e0f2e9}
+.pack.lost{background:#fff0d3;color:#904512}
+.labunder{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.labunder .card {padding:18px 21px}
+
+@media(max-width:760px){
+ .labbar,.labroute{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .labbar button{padding:10px;gap:7px;font-size:13px}.labbar .no{font-size:13px}
+ .labgrid,.labunder{grid-template-columns:minmax(0,1fr);gap:16px}
+ .labhead p{font-size:14px}.labconsole{padding:14px}
+ .labconsole pre,pre.cbox{font-size:12px}
+ nav[data-idf]{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ nav[data-idf] button{font-size:13px;padding:7px 0}
+
+ .labunder .card{padding:16px}#main{padding-top:12px}
+ .labbar{position:static}.card.labsim{padding:16px}.labopt{gap:8px}.labopt .field span{font-size:13px}
+}
+
+.espbooks{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:9px 12px;background:#eef5f2;border-radius:12px}
+.espbooks strong{font-size:14px;color:#26494b;margin-right:6px}
+.espbooks a{border:1px solid #cdded7;border-radius:8px;background:#fff;text-decoration:none;padding:6px 12px;font-size:14px;font-weight:550;text-align:center}
+.espbooks a[aria-current=true]{color:white;background:var(--sea);border-color:var(--sea)}
+.espbooks a:hover,.espbooks a:focus-visible{box-shadow:0 0 0 2px #a3d4c3}
+.reader {padding:clamp(18px,3.5vw,36px);line-height:1.85;min-width:0}
+.reader p,.reader ol,.reader ul,.reader blockquote,.reader .tablebox,.reader pre{margin:14px 0}
+.reader p,.reader li{line-height:1.95}
+.reader a{overflow-wrap:anywhere;text-underline-offset:3px}
+.reader h1{font-size:clamp(20px,3.3vw,26px)}
+.reader h2{margin-top:22px;font-size:21px}.reader h3{margin-top:24px;font-size:18px}
+.reader blockquote{background:var(--light);border-left:3px solid var(--sea);padding:1px 16px;border-radius:0 10px 10px 0}
+.reader :not(pre)>code{padding:1px 4px;color:#0c594f;background:#ecf5f2;border-radius:4px;font-size:.95em}
+.reader pre{padding:18px;background:#12393b;color:#ecfff7;border-radius:12px;overflow-x:auto;white-space:pre;line-height:1.75}
+.reader details{padding:8px 0;margin-bottom:12px;border-bottom:1px solid #dce9e5}
+.reader table{min-width:550px}.reader th{white-space:nowrap}
+.reader .tablebox{max-width:100%}
+.reader .row button{margin:0}
+.reader .bookrow{margin:16px 0 0}
+.reader .readfooter{border-top:1px solid var(--line);margin-top:22px;padding-top:15px}
+@media (max-width:760px) {
+ .espbooks{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:5px;padding:6px}
+ .espbooks strong{grid-column:1/-1;font-size:13px}
+ .espbooks a{font-size:13px;padding:8px 1px}.reader h2{font-size:18px}
+ .reader .tablebox{border:1px solid var(--line);border-radius:9px}
+ .reader pre{font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -105,10 +181,15 @@ nav button{font-size:13px;padding:8px 0 10px} .trow{grid-template-columns:minmax
 <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="0" y="0" width="36" height="36" rx="10" fill="#09665e"/><path d="M8 25L16 17L21 21L28 10M20 10H28V18" fill="none" stroke="#c0efcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>AI 学习与判断练习台</div>
 <div class="tools"><select aria-label="当前学习领域" id="plans"></select><button id="new" class="primary">＋ 新领域</button><button id="export">导出记录</button></div>
 </div>
-<nav aria-label="学习步骤" id="nav"><button data-page="5">名词与实践</button><button data-page="0">学习地图</button><button data-page="4">投入时间</button><button data-page="1">独立判断</button><button data-page="2">价值验证</button><button data-page="3">复盘记录</button></nav>
+<div class="espbooks" aria-label="ESP32 专题">
+<strong>ESP32 最小练习册</strong>
+<a id="esp-idf-link" href="#esp-idf">ESP-IDF · 从上电到录音</a>
+<a id="esp-audio-link" href="#esp32audio">音频播放 · 无声排障</a>
+</div>
+<nav aria-label="学习步骤" id="nav"><button data-page="6" hidden>动手实验</button><button data-page="7" hidden>随堂教材</button><button data-page="5">名词与实践</button><button data-page="0">学习地图</button><button data-page="4">投入时间</button><button data-page="1">独立判断</button><button data-page="2">价值验证</button><button data-page="3">复盘记录</button></nav>
 </div></header>
 <main id="main" class="wrap"></main>
-<footer class="wrap sub"><span id="store">本地练习，不上传数据。重要记录请及时导出。</span><button id="backup" class="minor">备份当前领域与进度</button></footer>
+<footer class="wrap sub"><span id="store">本地练习，不上传数据。重要记录请及时导出。</span><button id="idf-download" hidden class="minor">导出 ESP-IDF 练习包</button><button id="backup" class="minor">备份当前领域与进度</button></footer>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dtitle"><div class="stack">
 <div class="end"><h2 id="dtitle">从一个新领域开始</h2><button id="close">关闭</button></div>
@@ -123,6 +204,633 @@ nav button{font-size:13px;padding:8px 0 10px} .trow{grid-template-columns:minmax
 <div role="alert" id="error" class="err"></div>
 <div class="sub">每次导入均新建副本。只输入能分享的资料，勿粘贴客户隐私、口令或保密数据。AI 题目和参考答案需要独立复核。</div>
 </div></div></dialog>
+<!-- Offline ESP-IDF lessons. Only the selected chapter is shown. -->
+<template id="idf-note-0">
+<h2>ESP-IDF 最小知识集　从上电到一块录音</h2>
+<p><strong>ESP32-S3 · ESP-IDF v5.5.1 · 4 节短课</strong>　先跟着一个问题翻手册。板子插上电，为什么你写的 C 函数会自己运行？再沿着这段代码，追到一块 20 毫秒的录音。</p>
+<blockquote>
+<p>你能独立说清上一条日志证明了什么、还缺哪条证据、下一步该调哪个接口，就可以跳过已经掌握的部分。</p>
+</blockquote>
+<p><strong>ESP-IDF</strong> 念 E-S-P、I-D-F。全称 Espressif IoT Development Framework。Espressif 是乐鑫，IoT 是 Internet of Things（物联网），Development 是开发，Framework 是框架。它提供构建工具、启动代码、实时操作系统、驱动和软件库。工作里说“用 IDF 五点五点一”，通常是在指定开发框架版本。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/index.html">官方中文编程指南</a>有三个主要入口。动手跑第一个例子时看<strong>快速入门</strong>。想知道先后关系时看 <strong>API 指南</strong>。要找函数、参数、单位和失败条件时看 <strong>API 参考</strong>。API 读 A-P-I，全称 Application Programming Interface，即应用程序编程接口。读文档时先选对芯片和框架版本。</p>
+<h2>学习路线</h2>
+<p>每节先做表里的判断。时间是主动练习的估算，包括下一次学习时的短复测。首轮可以完全离线推演，安装、编译、烧录与硬件调试时间另计。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>节次与官方入口</th>
+<th>先修</th>
+<th>这节只抓三个词</th>
+<th>动手交付</th>
+<th>独立判断</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01　<a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">启动流程</a></td>
+<td>会读 C 函数</td>
+<td>Bootloader、app_main、Task</td>
+<td>标出三行日志的来源</td>
+<td>入口返回后谁还在跑</td>
+</tr>
+<tr class="even">
+<td>02　<a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/linux-macos-start-project.html">从命令行创建工程</a></td>
+<td>认识应用入口</td>
+<td>固件、Component、sdkconfig</td>
+<td>一张 A/B 版本对照表</td>
+<td>新代码到板子了吗</td>
+</tr>
+<tr class="odd">
+<td>03　<a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2c.html">I²C</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html">I²S</a></td>
+<td>知道程序已运行</td>
+<td>句柄、I²C、I²S</td>
+<td>一条控制记录和一条采集记录</td>
+<td>先查芯片配置还是数据通道</td>
+</tr>
+<tr class="even">
+<td>04　<a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html">I²S 传输</a> 与 <a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/system/freertos_idf.html">FreeRTOS</a></td>
+<td>会核对返回值</td>
+<td>DMA、PCM、Queue</td>
+<td>一块数据的时长与去向</td>
+<td>少了半块录音，能把整块往下传吗</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>使用范围</strong>　假定你熟悉后端开发，会读简单 C 代码。录音以 ES7210、播放以 ES8311 为例。<a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-adf/zh-cn/latest/design-guide/dev-boards/user-guide-esp32-s3-korvo-2.html">Korvo-2 V3.0 的板卡资料</a>用于说明职责，实际引脚、地址、时隙和使能电平由你手中板卡的原理图与驱动决定。对话、日志节选与算例均为教学示例，未做真机实测。术语按构词和工程用法解释，读法用于交流。</p>
+</template>
+<template id="idf-first-check">
+<section class="card stack s">
+ <div class="end"><h2>换成智能玩具，再想三步</h2><span class="badge">启动 · 调度 · 录音</span></div>
+ <p>假设 app_main() 依次创建了录音、播放、联网三个任务，随后返回。三个任务都创建成功，各自持有有效的资源。先写下判断，再展开对照。</p>
+ <details><summary>1　app_main() 返回，录音还会继续吗？</summary>
+  <p class="gap">录音任务仍可独立运行。主任务返回后会删除自己。要确认真正录到了声音，还要看接收状态、实读长度和样本对已知输入的反应。</p></details>
+ <details><summary>2　哪个任务会先用到 CPU？</summary>
+  <p class="gap">FreeRTOS 调度器按任务的就绪状态、优先级和能在哪个核心上运行等条件进行选择。只知道创建顺序还不够。双核配置下，两个任务还可能同时运行。</p></details>
+ <details><summary>3　录音和播放同时进行，CPU 要逐个搬运样本吗？</summary>
+  <p class="gap">在这里的 I²S 驱动中，DMA 负责外设与内存之间的成批传输。CPU 仍需处理应用缓冲的复制、音频处理与任务间交接。到第 4 节暂停消费，观察缓冲能支撑多久。</p></details>
+</section>
+</template>
+<template id="idf-note-1">
+<h1>01　谁调用了 app_main？</h1>
+<p>先看三行。假设它们来自同一次启动，MARK 只出现在你写的函数内部。</p>
+<pre class="text"><code>main_task: Calling app_main()
+MARK=S3-A
+main_task: Returned from app_main()</code></pre>
+<p><strong>前后两行由框架打印，中间一行由你的代码打印。</strong> 示例省略了时间戳和日志级别，实际可见输出受日志配置影响。即使你没有写常见的 C 语言 main()，ESP-IDF 的启动代码也知道要调用哪个约定函数。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>正常从 Flash 启动时，谁在做什么</th>
+<th>去哪里查</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>上电复位</td>
+<td>芯片 ROM 中的一级引导程序启动，装入二级引导程序</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">一级引导加载程序</a></td>
+</tr>
+<tr class="even">
+<td>选择应用</td>
+<td>二级引导程序读分区表，选择、装载或映射应用，跳到镜像入口</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">二级引导加载程序</a></td>
+</tr>
+<tr class="odd">
+<td>应用初始化</td>
+<td>进入 call_start_cpu0 等框架启动代码，完成系统初始化，创建主任务，再启动调度器</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">应用程序启动阶段</a></td>
+</tr>
+<tr class="even">
+<td>运行用户代码</td>
+<td>调度器安排主任务执行。主任务调用你定义的 app_main()</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/app_startup.c">app_startup.c</a></td>
+</tr>
+<tr class="odd">
+<td>函数返回</td>
+<td>主任务打印返回日志并删除自己。已创建的其他任务仍可被调度</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">运行主任务</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>两次交接方式不同。</strong> 引导程序根据镜像格式找到入口地址并跳转。主任务通过普通 C 函数调用执行 app_main()。链接器在构建时已经把这个调用和你写的函数对应起来。没有通过 UART、SPI 等外部接口交接。把启动和任务调度放在一起看，就知道为什么在 app_main 里可以直接创建任务，无需再启动一次调度器。</p>
+<p><strong>对照官方例子</strong>　打开 <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/hello_world_main.c">hello_world_main.c</a> 的末尾。正常路径中，它从 10 数到 0，主动调用 esp_restart()。再打开 <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/app_startup.c">app_startup.c</a>，找 app_main(); 后的日志与 vTaskDelete(NULL)。这两段代码可以解释“每隔一阵又打印开机信息”和“入口返回后串口安静”两种现象。排查真实重启还需核实运行镜像、复位原因以及崩溃前日志。</p>
+<h3>最小实验　让入口只打印一次，让另一个任务打印三次</h3>
+<p>先预测 MARK 和 pulse 各出现几次。无板时可以直接使用本页的动手实验。有板时按第 02 节建立示例副本，用下列完整代码替换副本里的 <code>main/hello_world_main.c</code>。<strong>本例只验证任务调度，没有启用麦克风。</strong></p>
+<pre class="c"><code>#include &lt;stdio.h&gt;
+#include &quot;freertos/FreeRTOS.h&quot;
+#include &quot;freertos/task.h&quot;
+
+#define BUILD_MARK &quot;S3-A&quot;
+
+static void pulse_task(void *arg)
+{
+    (void)arg;
+    for (int n = 1; n &lt;= 3; ++n) {
+        vTaskDelay(pdMS_TO_TICKS(500));
+        printf(&quot;pulse=%d\n&quot;, n);
+    }
+    vTaskDelete(NULL);
+}
+
+void app_main(void)
+{
+    printf(&quot;MARK=%s\n&quot;, BUILD_MARK);
+    BaseType_t rc = xTaskCreate(pulse_task, &quot;pulse&quot;, 3072,
+                                NULL, 3, NULL);
+    if (rc != pdPASS) {
+        puts(&quot;pulse create failed&quot;);
+    }
+}</code></pre>
+<ul>
+<li><code>xTaskCreate</code> 依次接收任务函数、任务名、栈大小、参数、优先级和接收任务句柄的位置。这里给 3,072 字节栈，优先级 3，最后一个 NULL 表示不取回句柄。这是教学参数。</li>
+<li><code>pdMS_TO_TICKS(500)</code> 把毫秒转成系统节拍。任务等待约半秒后打印一次。实际唤醒时刻还受系统节拍和调度影响。</li>
+<li>在创建成功且没有再次复位的条件下，预期看到一次 MARK、三次 pulse。工作任务可能在创建它的任务继续之前就得到运行机会，避免用某次日志的精确交错顺序当通用规律。</li>
+<li>普通任务函数结束时显式调用 <code>vTaskDelete(NULL)</code>。主任务由框架处理。若工作任务要长期使用某个对象，不能把会随 app_main 返回而失效的局部变量地址留给它。</li>
+</ul>
+<p><strong>本节到这里可以停。</strong> 用自己的话解释“入口被调用、任务被创建、麦克风采到了样本”分别需要什么证据。下次学习再做“独立判断”里的第 2 题。第一节今天约 12～17 分钟，下一次另用 3 分钟复测。</p>
+</template>
+<template id="idf-note-2">
+<h1>02　电脑上的新程序怎样到板子上？</h1>
+<p>先找清这四个位置。看见文件就能知道自己该改哪里。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>在官方示例中找什么</th>
+<th>改错的表现</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/CMakeLists.txt">工程根目录的 CMakeLists.txt</a></td>
+<td>project(hello_world) 与工程级设置</td>
+<td>构建了另一个工程</td>
+</tr>
+<tr class="even">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/CMakeLists.txt">main/CMakeLists.txt</a></td>
+<td>idf_component_register 里的 SRCS</td>
+<td>新建的源文件没有参与构建</td>
+</tr>
+<tr class="odd">
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/hello_world_main.c">main/hello_world_main.c</a></td>
+<td>你准备改的 app_main</td>
+<td>改了另一份副本</td>
+</tr>
+<tr class="even">
+<td>sdkconfig 和 build/</td>
+<td>编译目标与生成物</td>
+<td>产物或目标芯片与预期不同</td>
+</tr>
+</tbody>
+</table></div>
+<h3>可选上板步骤　macOS / Linux</h3>
+<p>先在已启用 ESP-IDF v5.5.1 的终端里执行。还没安装时看<a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/index.html">官方环境准备</a>。用新目录保护现有业务工程。路径不要包含空格。</p>
+<pre class="bash"><code>idf.py --version &amp;&amp;
+  test -n &quot;$IDF_PATH&quot; &amp;&amp;
+  lab_dir=&quot;$(mktemp -d /tmp/esp32learn.XXXXXX)&quot; &amp;&amp;
+  cp -R &quot;$IDF_PATH/examples/get-started/hello_world&quot; &quot;$lab_dir/s3lab&quot; &amp;&amp;
+  cd &quot;$lab_dir/s3lab&quot; &amp;&amp;
+  pwd &amp;&amp;
+  idf.py set-target esp32s3</code></pre>
+<p>如果上面某一步失败，先停下来确认环境。看到新副本的路径和设置成功提示后再继续。只在新副本中执行一次 set-target。它会清理当前工程的构建目录并重新生成配置。现在将第 01 节的代码放入这个副本，再执行以下命令。</p>
+<pre class="bash"><code>idf.py build
+grep &#39;^CONFIG_IDF_TARGET=&#39; sdkconfig
+ls -lh build/hello_world.bin</code></pre>
+<p><strong>下一条命令会覆盖开发板上的固件。</strong> 仅在确认可以覆盖的实验板上执行。先用插拔对比确认串口。macOS 常见 /dev/cu.<em>，Linux 常见 /dev/ttyUSB</em> 或 /dev/ttyACM*。如在 Sandbox 里构建，先确认执行烧录的环境能看到同一设备。没有设备时停在构建步骤即可。</p>
+<pre class="bash"><code>printf &#39;请输入已确认的实验板串口路径 &#39;
+read -r PORT
+if [ -n &quot;$PORT&quot; ] &amp;&amp; [ -c &quot;$PORT&quot; ]; then
+    idf.py -p &quot;$PORT&quot; flash monitor
+fi</code></pre>
+<p>监视器中用 Ctrl+] 退出。下一轮只把 BUILD_MARK 从 S3-A 改成 S3-B，不要重复 set-target。先构建一次，再对同一块板烧录并监视。监视器连接时可能触发复位，记录本次完整启动。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>只改变一个条件</th>
+<th>电脑构建产物</th>
+<th>板子下一次正常启动的预计标记</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>初次构建并烧录 A</td>
+<td>A</td>
+<td>S3-A</td>
+</tr>
+<tr class="even">
+<td>源码改成 B，只执行 build</td>
+<td>B</td>
+<td>S3-A</td>
+</tr>
+<tr class="odd">
+<td>把 B 写到同一实验板并启动</td>
+<td>B</td>
+<td>S3-B</td>
+</tr>
+</tbody>
+</table></div>
+<p>假定为单应用分区、使用同一个项目、同一个端口，且每个标记在该工程中唯一。这个简化实验只用于判断代码执行位置。多版本发布还要记录构建标识和活动分区。</p>
+</template>
+<template id="idf-note-3">
+<h1>03　从运行代码到录音，怎么读驱动文档？</h1>
+<p>遇到陌生外设，先在 API 参考里查五项。<strong>操作对象、前置状态、主要参数及单位、成功结果、失败后的下一项检查。</strong> 下面把这个方法套到麦克风。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>路径</th>
+<th>具体工作</th>
+<th>第一个可复核结果</th>
+<th>还不知道什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>板级控制</td>
+<td>GPIO（通用输入输出）或扩展芯片控制供电、复位、使能</td>
+<td>控制脚的实际状态与原理图一致</td>
+<td>数据内容是否正确</td>
+</tr>
+<tr class="even">
+<td>芯片配置</td>
+<td>I²C 配置 ES7210 等设备</td>
+<td>地址有应答，配置写入成功，必要时核对可读寄存器</td>
+<td>麦克风是否送出了正确样本</td>
+</tr>
+<tr class="odd">
+<td>录音数据</td>
+<td>模拟麦克风 → ES7210 模数转换 → I²S 接收 → 内存</td>
+<td>返回状态、实读字节和目标通道样本</td>
+<td>上传端是否收到它</td>
+</tr>
+<tr class="even">
+<td>播放数据</td>
+<td>内存 → I²S 发送 → ES8311 数模转换 → 功放 → 扬声器</td>
+<td>实写字节、数据线和实际输出逐段核实</td>
+<td>仅凭一次写成功无法验收听感</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>读标准模式的一条接收通道</strong>　<code>i2s_new_channel</code> 分配通道 → <code>i2s_channel_init_std_mode</code> 配置 → <code>i2s_channel_enable</code> 启动 → <code>i2s_channel_read</code> 读取 → <code>i2s_channel_disable</code> 停用 → <code>i2s_del_channel</code> 释放。每一步都看返回值。多麦板可能采用多时隙的 TDM 模式，此时应按板级配置查 TDM 初始化，不能直接照搬标准模式。</p>
+<h3>用一个函数学会查手册</h3>
+<p>下面是已创建、正确配置且已使能接收通道后的<strong>局部示意</strong>。假定 rx 是有效接收句柄。只展示一次读操作，不能单独运行。</p>
+<pre class="c"><code>uint8_t buf[640];
+size_t got = 0;
+esp_err_t rc = i2s_channel_read(rx, buf, sizeof(buf), &amp;got, 100);
+printf(&quot;rx rc=%s requested=%zu got=%zu\n&quot;,
+       esp_err_to_name(rc), sizeof(buf), got);</code></pre>
+<p>在接入工程中对应的头文件为 <code>driver/i2s_std.h</code>、<code>esp_err.h</code>、<code>stdint.h</code> 和 <code>stdio.h</code>。查 <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/include/driver/i2s_common.h">I²S 头文件</a> 中的函数声明，再看 <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/i2s_common.c">驱动实现</a> 的循环。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>怎么读</th>
+<th>常见误判</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>rx</td>
+<td>这次操作的接收通道</td>
+<td>把发送句柄用于接收</td>
+</tr>
+<tr class="even">
+<td>buf / sizeof(buf)</td>
+<td>放数据的位置 / 本次请求的字节数</td>
+<td>把请求量当实读量</td>
+</tr>
+<tr class="odd">
+<td>&amp;got</td>
+<td>驱动把实读字节写回变量的地址</td>
+<td>把剩余旧数据也交给后续处理</td>
+</tr>
+<tr class="even">
+<td>100</td>
+<td>timeout_ms，等待参数使用毫秒</td>
+<td>把它当成音频时长或整次调用的严格墙钟上限</td>
+</tr>
+<tr class="odd">
+<td>rc</td>
+<td>esp_err_t 返回值。ESP_OK 表示该调用成功</td>
+<td>以为每种 API 的成功都写成 0。FreeRTOS 创建任务要按 pdPASS 检查</td>
+</tr>
+</tbody>
+</table></div>
+<p>同样是“没有可用录音”，如果出现状态错误，先查 RX 是否启用和并发使用。如果实读量正常但全零，先看选路、静音和可控输入下的样本变化。如果真实数据断续，先加块序号和各环节计数。遇到可恢复的超时，先想清重试或丢弃策略。默认启用断言时，ESP_ERROR_CHECK 遇到非 ESP_OK 会中止程序。</p>
+</template>
+<template id="idf-note-4">
+<h1>04　20 毫秒录音到底有多大？</h1>
+<p>把取样位置写在数字前面。下面三行描述同一个时间段，数值不同完全正常。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>观察位置</th>
+<th>教学条件</th>
+<th>得到的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>应用交给 ASR 的单声道 PCM</td>
+<td>16,000 样本/秒 × 0.020 秒 × 1 声道 × 2 字节</td>
+<td>320 个样本，640 字节</td>
+</tr>
+<tr class="even">
+<td>选路前，假设保留两路紧凑 16 位数据</td>
+<td>16,000 × 0.020 × 2 × 2</td>
+<td>1,280 字节</td>
+</tr>
+<tr class="odd">
+<td>标准 I²S 物理线路</td>
+<td>每秒 16,000 帧 × 每帧 2 个时隙 × 每槽 32 位</td>
+<td>BCLK 为 1.024 MHz，20 ms 有 20,480 个位周期</td>
+</tr>
+</tbody>
+</table></div>
+<p>应用只保留一路时，线路仍可有两个时隙。DMA 描述符中的一帧、应用里的 20 ms 音频块、语音服务的一条消息也可以是三种不同长度。向服务发送 WAV 时另按接口约定组织容器头，以上字节数只计裸 PCM。</p>
+<p><strong>演示一次短读</strong>　仅当读取处已是紧凑单声道格式时，640 字节才等于这里的 20 ms。如果 rc 为 ESP_ERR_TIMEOUT，got 为 320，本次拿到了 10 ms 的新数据。记录短读和序号，确认样本连续才拼下一块。若约定只传完整块且连续性未知，标记缺口并按策略丢弃或重置。不得把后半段未覆盖的旧数据当成新录音。</p>
+<p><strong>演示一次积压</strong>　初始队列为空，深度 4，每 20 ms 来一个完整块。消费者暂停到第 100 ms 的入队动作完成后再恢复。发送端不等待，队列满时本例丢弃新块并计数。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>到达时刻</th>
+<th>20 ms</th>
+<th>40 ms</th>
+<th>60 ms</th>
+<th>80 ms</th>
+<th>100 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>入队结果</td>
+<td>成功</td>
+<td>成功</td>
+<td>成功</td>
+<td>成功</td>
+<td>失败</td>
+</tr>
+<tr class="even">
+<td>队列占用</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>只把深度改成 5，第五块能放下。若长期每秒生产 50 块，只能消费 40 块，每秒平均多出 10 块，扩大队列仅能延后积满的时刻。检查序号、入队失败、出队及服务端回执。排查时可先记录统计量，避免记录原始语音。</p>
+</template>
+<template id="idf-note-5">
+<h2>术语速查　从现场叫法找回官方接口</h2>
+<p>完整六问、读法、动手题与按词检索在本页的“名词与实践”中。下表也可直接用浏览器或编辑器搜索。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>名称</th>
+<th>英文与读法</th>
+<th>现场叫法</th>
+<th>代码或检索词</th>
+<th>资料</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01 引导加载程序</td>
+<td>Bootloader · BOOT-loa-der，重音在 boot</td>
+<td>引导程序、一级启动、二级启动</td>
+<td>ROM、bootloader.bin、partition table</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">03</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/app_startup.c">04</a></td>
+</tr>
+<tr class="even">
+<td>02 应用入口函数</td>
+<td>Application main function · app main，读代码时也可念 app underscore main</td>
+<td>应用入口、主入口</td>
+<td>void app_main(void)、main_task</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">03</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/app_startup.c">04</a></td>
+</tr>
+<tr class="odd">
+<td>03 实时系统任务</td>
+<td>FreeRTOS task · free R-T-O-S，task /tæsk/</td>
+<td>任务、录音任务、工作任务</td>
+<td>xTaskCreate、vTaskDelay、vTaskDelete</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">03</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/app_startup.c">04</a></td>
+</tr>
+<tr class="even">
+<td>04 固件与应用镜像</td>
+<td>Firmware / application image · FIRM-ware，image /ˈɪmɪdʒ/</td>
+<td>固件、应用 bin、刷机包</td>
+<td>build/hello_world.bin、idf.py build、flash、monitor</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/linux-macos-start-project.html">02</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">03</a></td>
+</tr>
+<tr class="odd">
+<td>05 工程组件</td>
+<td>Component · com-PO-nent，重音在 PO</td>
+<td>组件、模块、main 组件</td>
+<td>CMakeLists.txt、idf_component_register、SRCS、PRIV_REQUIRES</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/build-system.html">06</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/CMakeLists.txt">08</a></td>
+</tr>
+<tr class="even">
+<td>06 工程配置</td>
+<td>Project configuration · S-D-K config，config 常读 CON-fig</td>
+<td>项目配置、菜单配置</td>
+<td>sdkconfig、sdkconfig.h、CONFIG_IDF_TARGET、menuconfig</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/index.html">01</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/linux-macos-start-project.html">02</a></td>
+</tr>
+<tr class="odd">
+<td>07 驱动句柄</td>
+<td>Driver handle · HAN-dle，重音在前</td>
+<td>通道句柄、设备句柄</td>
+<td>i2s_chan_handle_t、rx_handle、tx_handle</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html">13</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/i2s_common.c">14</a></td>
+</tr>
+<tr class="even">
+<td>08 集成电路间总线</td>
+<td>Inter-Integrated Circuit · I squared C，也常读 I 二 C</td>
+<td>控制口、两线总线</td>
+<td>SDA、SCL、device_address、i2c_master_probe</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2c.html">11</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2c/include/driver/i2c_master.h">12</a></td>
+</tr>
+<tr class="odd">
+<td>09 芯片间音频总线</td>
+<td>Inter-IC Sound · I squared S，也常读 I 二 S</td>
+<td>音频口、收音通道、播放通道</td>
+<td>BCLK、WS、DIN、DOUT、i2s_channel_read</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html">13</a> · <a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/gpio.html">16</a></td>
+</tr>
+<tr class="even">
+<td>10 直接存储器访问</td>
+<td>Direct Memory Access · D-M-A，逐字母读</td>
+<td>DMA 搬运、DMA 缓冲</td>
+<td>dma_frame_num、dma_desc_num、bytes_read</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html">13</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/i2s_common.c">14</a></td>
+</tr>
+<tr class="odd">
+<td>11 脉冲编码调制</td>
+<td>Pulse Code Modulation · P-C-M，逐字母读</td>
+<td>裸 PCM、采样数据、音频块</td>
+<td>sample_rate_hz、int16_t、bytes_read</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html">13</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/include/driver/i2s_common.h">19</a></td>
+</tr>
+<tr class="even">
+<td>12 消息队列</td>
+<td>Message queue · queue /kjuː/，与字母 Q 同音</td>
+<td>入队、出队、队列满</td>
+<td>xQueueCreate、xQueueSend、xQueueReceive</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/system/freertos_idf.html">09</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/FreeRTOS-Kernel/include/freertos/queue.h">10</a></td>
+</tr>
+</tbody>
+</table></div>
+</template>
+<template id="idf-note-6">
+<h2>自测与记录</h2>
+<p>时间按入口判断、选读补缺、动手、反例复盘、下次盲测五段试算。先做第 1 节。有 15 分钟时先完成预测和对照，剩余内容留待下一轮。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>节次</th>
+<th style="text-align: right;">入口判断</th>
+<th style="text-align: right;">补缺（可跳）</th>
+<th style="text-align: right;">动手</th>
+<th style="text-align: right;">复盘</th>
+<th style="text-align: right;">下次复测</th>
+<th style="text-align: right;">合计（分钟）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">15～20</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">16～20</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">17～22</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">19～23</td>
+</tr>
+</tbody>
+</table></div>
+<h3>第一次独立判断</h3>
+<p>以下是一份模拟工单。某台设备开机只出现一次 MARK。控制口探测成功。操作员在麦克风前播放已知测试片段。记录点在已经选好一路的 16 kHz、16 位紧凑单声道处。采集任务代码只有读成功、实读量符合要求时才增加 full，发送任务每成功从同一队列取出一块才增加 out。观测开始时队列为空，无其他生产者或消费者，发送端非阻塞，满时记一次 fail 后丢弃新块。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>一秒窗口</th>
+<th style="text-align: right;">full</th>
+<th style="text-align: right;">入队成功</th>
+<th style="text-align: right;">fail</th>
+<th style="text-align: right;">out</th>
+<th style="text-align: right;">窗口结束时队列占用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>正常基线</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>某次异常</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果每块 20 ms，先写出这个窗口内未能入队的音频时长。若只能加一条观测，你会加在哪里，来判断为何没有正常转写？哪些结论还需要核实？这道题允许不同检查次序，但要说明新证据怎样影响下一步。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>记录项</th>
+<th>你的答案</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>第一次判断、信心与依据</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>还有哪种解释</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>只改哪一个条件，预期什么会变、什么保持不变</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>实际观察与促使我改判的证据</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>证据级别、耗时和下一次复测</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>验收</strong>　记录运行版本、最后确认正常的位置、第一处可复核的差异和下一步检查。让另一位工程师只看这张记录，试着复述该查哪里。能复述并定位到对应原文，本轮就有可复用的成果。纸面推演、上板验证与真实使用效果分别记录。</p>
+<p><strong>暂缓内容</strong>　需联网发送时再学 Wi-Fi 事件和重连。出现容量或分配问题时再学堆、PSRAM 和内存能力。需要远程更新或定位多分区启动时再学 OTA 与回滚。</p>
+</template>
+<template id="idf-note-7">
+<h2>资料索引</h2>
+<p>编号 01～16 和 19～21 对应 ESP-IDF v5.5.1 文档或同标签的源码。17、18 用于核对板卡及音频组件的职责。22 用于复核 PCM 字节换算。</p>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/index.html">01 · ESP-IDF v5.5.1 · ESP32-S3 中文编程指南</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/linux-macos-start-project.html">02 · 快速入门 · 在 Linux 与 macOS 上创建工程</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html">03 · API 指南 · 应用程序的启动流程，重点读“运行主任务”</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/app_startup.c">04 · 源码 · app_startup.c，查创建主任务、开启调度和调用入口</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/hello_world_main.c">05 · 源码 · hello_world_main.c，查倒计时与主动重启</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/build-system.html">06 · API 指南 · 构建系统，查工程、组件与配置</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/tools/idf-py.html">07 · 工具 · idf.py 的 set-target、build、flash 与 monitor</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/CMakeLists.txt">08 · 示例 · main 组件的 CMakeLists.txt，查 SRCS</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/system/freertos_idf.html">09 · 系统 API · FreeRTOS (IDF)，查任务创建、栈大小和队列</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/FreeRTOS-Kernel/include/freertos/queue.h">10 · 源码 · queue.h，查 xQueueSend 的复制与等待规则</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2c.html">11 · 外设 API · I²C，查设备原始地址与主机探测</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2c/include/driver/i2c_master.h">12 · 头文件 · i2c_master.h，查 i2c_master_probe 的返回值</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html">13 · 外设 API · I²S，查通道状态、时钟、DMA 与传输</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/i2s_common.c">14 · 驱动源码 · i2s_common.c，查 i2s_channel_read 内的计数与超时</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/error-handling.html">15 · API 指南 · 错误处理，查 esp_err_t 和 ESP_ERROR_CHECK</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/gpio.html">16 · 外设 API · GPIO 与 RTC GPIO</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-adf/zh-cn/latest/design-guide/dev-boards/user-guide-esp32-s3-korvo-2.html">17 · 板级参考 · ESP32-S3-Korvo-2 V3.0 的 ES7210、ES8311 和功放</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://components.espressif.com/components/espressif/esp_codec_dev">18 · 乐鑫组件 · esp_codec_dev 的控制和数据接口</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/include/driver/i2s_common.h">19 · 外设 API · I²S 头文件，查 size、bytes_read 和 timeout_ms</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/index.html">20 · 快速入门 · 安装与工具链</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/CMakeLists.txt">21 · 示例 · 顶层 CMakeLists.txt，查 project 与最小构建</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex">22 · 格式补充 · WAVEFORMATEX 的 PCM 声道数、位深及块对齐公式</a></li>
+</ul>
+</template>
 <script>
 "use strict";
 const DEMO={"title":"智能玩具 · 唤醒质量验收","goal":"为新固件做一次发布判断，交付一页可复核的试点评估。","scope":"假设你熟悉语音开发，第一次负责发布验收。面向玩具厂商的质量负责人，先在离线样本上评估。所有数值均为教学模拟，不能用于真实产品放行。","steps":[{"ask":"哪个版本有资格进入小范围试点？","know":"漏唤率＝未响应次数 ÷ 有效唤醒次数。误唤按无唤醒词音频每小时的触发次数计。不同指标各有分母。","risk":"只看一个平均数，漏掉必须满足的条件。","task":"取两个版本在同一批安静、嘈杂、非唤醒样本上的原始计数，做一张按场景拆开的比较表。缺数据先用第 1 题。约 20 分钟。","check":"逐项写分子分母、单位与合格结论，算出每一项占各自上限的比例，再找出合格版最接近上限的指标。"},{"ask":"新版本退化，还是测试样本变了？","know":"按场景分组，比较相同场景下的表现，再用同一权重汇总。","risk":"把测试集中困难样本占比的差异误判成模型变化。","task":"取两批样本的分组计数，统一为安静、嘈杂各占一半。先预测再重算，附一条可能推翻判断的证据。约 25 分钟。","check":"能解释原始总数与重新加权后的结论为何不同，给出一次同源复测方案。"},{"ask":"现有证据够不够支持交付？","know":"先约定样本覆盖和最少观察量。缺测、新设备、录音截断都可能让对比失效。","risk":"少量样本零失败就认为风险为零。","task":"把一份合格报告中的一个关键场景样本减半，列出结论受什么影响，再换到完全不同的设备或指标上复核。约 20 分钟。","check":"写出证据缺口、最小补测量及补测可能改变的决策。"},{"ask":"这项能力值得独立收费吗？","know":"识别一线使用者、预算决定人和当前替代流程。分别记录节省的工时、现金支出及回款。","risk":"把节省工时乘工资直接当成到账收益。","task":"向一位获准接触的质量负责人询问上次返工的过程，先用人工配合脚本交付一页报告。约 30 分钟准备，另约一次实际反馈。","check":"取得可核实的使用记录或拒绝原因。未获得试用、预算或付费证据时如实写明。"}],"later":"暂缓训练新模型、开发管理后台和采购设备。只有现有方法无法定位关键误差，或已有重复交付需求时再展开。","cases":[{"d":1,"scene":"两版固件使用同一批 200 次安静唤醒、100 次嘈杂唤醒和 100 小时负样本。本次试点要求安静漏唤率 ≤ 5%，嘈杂漏唤率 ≤ 20%，每小时误唤 ≤ 0.10 次。三项均须通过。按给出的点估计，哪版符合本次试点条件？","grid":[["固件","安静漏唤","嘈杂漏唤","误唤"],["甲","4 次","17 次","13 次"],["乙","8 次","19 次","8 次"]],"options":["甲，漏唤次数更少","乙，只有它符合全部门槛","两版都符合","两版都不符合"],"correct":2,"why":"甲的三项是 2%、17%、0.13 次/小时。乙是 4%、19%、0.08 次/小时。甲在误唤上越界，乙可进入约定的小试点。没有足够证据保证真实世界表现。","change":"如果误唤上限放宽到每小时 0.15 次，而预算只允许选一版，你还需要知道哪两类错误分别会造成多大损失？"},{"d":1,"scene":"新固件的 100 次安静唤醒漏了 2 次，50 次嘈杂唤醒漏了 12 次，100 小时负样本误触发 6 次。试点门槛仍为安静 ≤ 5%、嘈杂 ≤ 20%、误唤 ≤ 0.10 次/小时。项目经理说平均漏唤率不到 10%。你会怎么做？","options":["允许试点，总体漏唤很低","只要补录安静样本就可以放行","暂停试点，先检查嘈杂场景的失败样本"],"correct":3,"why":"总体漏唤率是 14/150 ≈ 9.33%，嘈杂组却是 12/50 = 24%。只增加安静样本无法修复这个问题。先定位噪声、距离、输入或模型影响，再用保留样本复测。","change":"如果有 4 次被标为嘈杂失败的录音其实不包含唤醒词，应怎样复核标注并重新计算分母？"},{"d":2,"scene":"旧版测试有 1,000 条，新版也有 1,000 条。整体漏唤率从 4.8% 变成 16%。两批录音取自不同使用环境，表格中每格为漏唤次数 / 尝试次数。哪种解释最符合现有证据？","grid":[["版本","安静","嘈杂"],["旧版","18 / 900","30 / 100"],["新版","10 / 500","150 / 500"]],"options":["两个分组的比率都没变，先用相同录音复测","新版在相同环境下的表现一定变差","新版没有任何风险，可直接放行"],"correct":1,"why":"两版安静组均为 2%，嘈杂组均为 30%。统一按两类各 50% 加权，两版都是 16%。已知分组的构成差异足以解释汇总差距。录音不同，尚不能保证两版等效。","change":"如果新版和旧版完全复用同一批音频，你还会检查哪些条件来确认可比？"},{"d":3,"scene":"换到语音转写服务。客户试点约定，两款设备各有至少 200 次有效请求，且各自首包耗时的第 95 百分位均 ≤ 800 毫秒。两组采样规则一致，当前数据如下。下一步是什么？","grid":[["设备","有效请求","第 95 百分位"],["A","640 次","720 毫秒"],["B","160 次","770 毫秒"]],"options":["两台设备的耗时都达标，进入试点","合并两组，以总样本 800 次验收","直接认定 B 性能不达标","按原规则再收集至少 40 次 B 的请求，再用全部有效数据重算"],"correct":4,"why":"B 当前耗时点估计在门槛内，但有效请求数未达约定。需要至少 40 次新的有效请求。补齐后，必须重算 B 的分位数，无法预知是否通过。","change":"如果补测期间更换了芯片或固件，旧数据还能合并使用吗？依据是什么？"},{"d":4,"scene":"某团队每月验收 6 次。旧流程每次 8 人时，新流程含复核每次 3 人时。工具每月新增实付 900 元。人员和现金工资固定，内部核算单价每人时 160 元。没有其他支出变动，也没有新订单。哪个说法有证据？","options":["企业每月已经节省现金 3,900 元","每月释放 30 人时，现金支出增加 900 元","每月新增收入 4,800 元","节省的工时没有任何价值"],"correct":2,"why":"6 × (8 − 3) = 30 人时。4,800 元是按核算单价估出的产能价值。工资没变，工具支出多了 900 元。还需跟踪这 30 人时用来做了什么，再决定是否继续。","change":"如果次月凭此实际减少了 2,000 元外包支出，其他条件不变，怎样分别报告现金变化和释放的工时，避免重复计算？"}],"biz":{"who":"使用者是负责新固件验收的测试工程师。预算可能由研发或质量负责人批准，需要访谈核实。","pain":"最近一次唤醒效果回退是何时发现的？当时如何定位？花了多少工时，有没有返工单？","trial":"申请一份获准使用的历史样本和旧结论。先不知道旧结论，人工配合工具出一页验收报告，记录漏检、误报、复核时间和总成本。","success":"双方先约定不可漏掉的问题、人工复核上限与试用期限。若质量达标，争取下一版正式复用或一份写明范围及预算的付费试点。","stop":"若现有流程足够、无人愿意试，或同等质量下成本未下降，停止扩建平台，记录改变结论所需的新证据。"}};
@@ -135,6 +843,66 @@ const FAIRS={"title":"海外展会 · 获客与复盘","goal":"在两个展会�
 const AUDIO={"title":"ESP32 · 智能玩具播放排障","goal":"听到“功放已使能，喇叭还是没声”，能按证据决定下一步查哪里。","scope":"示范板为 ESP32-S3-Korvo-2 V3.1.2，软件参考 ESP-IDF v5.5.1。用教材理解采样，用标准和图纸找信号。对白、数值和故障都是教学模拟，未在你的板卡上实测。","sources":[{"name":"清华大学出版社《多媒体技术与应用教程》第 3 版，第 3 章目录，§3.2.1～3.2.4、§3.4.2","url":"https://www.tup.tsinghua.edu.cn/booksCenter/bookcatalog?id=08798701"},{"name":"得州大学奥斯汀分校 EE445L，Chapter 2 · Digital Sampling","url":"https://users.ece.utexas.edu/~valvano/EE445L/ebook/Chapter2_DigitalSampling.htm"},{"name":"Microsoft Learn《音频概念》采样率、位深与 PCM","url":"https://learn.microsoft.com/zh-cn/azure/ai-services/speech-service/concepts/audio-concepts"},{"name":"NXP UM11732，I²S bus specification，修订记录及 §1～3","url":"https://www.nxp.com/docs/en/user-manual/UM11732.pdf#page=3"},{"name":"乐鑫 Arduino-ESP32，I²S 的英文读法与信号别名","url":"https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/i2s.html"},{"name":"ESP-IDF v5.5.1 · ESP32-S3，I²S 标准模式、时隙与引脚配置","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html"},{"name":"NXP UM10204，I²C-bus 规范，摘要、修订记录与应答机制","url":"https://www.nxp.com/docs/en/user-guide/UM10204.pdf#page=1"},{"name":"ESP-IDF v5.5.1 · ESP32-S3，I²C 的 i2c_master_probe","url":"https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/api-reference/peripherals/i2c.html"},{"name":"乐鑫板卡管理指南，audio_codec 的控制、数据和可选功放引脚","url":"https://docs.espressif.com/projects/esp-board-manager/zh_CN/latest/references/devices/audio-codec.html"},{"name":"乐鑫 ESP32-S3-Korvo-2 V3.1.2 原理图，第 4 页 04_AUDIO，J15、U11、U13","url":"https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-Korvo-2_V3.1.2_20240116.pdf#page=4"},{"name":"得州大学奥斯汀分校 Embedded Systems – Shape the World，第 13 章，数模转换与声音","url":"https://users.ece.utexas.edu/~valvano/Volume1/E-Book/C13_DACSound.htm"},{"name":"Analog Devices，Using the MAXQ3120 in Codec Applications，Codec 的构词与功能","url":"https://www.analog.com/en/resources/technical-articles/using-the-maxq3120-in-codec-applications.html"},{"name":"乐鑫 ESP32-S3-Korvo-2 V3.0 使用指南，音频器件分工。仅作概念参考","url":"https://docs.espressif.com/projects/esp-adf/zh_CN/latest/multimedia-boards/dev-boards/user-guide-esp32-s3-korvo-2-v3.0.html"},{"name":"Simblee User Guide v2.05，第 14 页，I²C 的口头读法","url":"https://cdn.sparkfun.com/datasheets/IoT/Simblee%20User%20Guide%20v2.05.pdf#page=14"},{"name":"Analog Devices 术语表，PCM 的英文展开","url":"https://www.analog.com/en/resources/glossary/pcm.html"},{"name":"清华大学出版社，田惠英、林雪芬、唐伟《多媒体技术与应用教程》第 3 版，书目信息和前言","url":"https://www.tup.tsinghua.edu.cn/booksCenter/book_08798701.html"}],"terms":[{"d":1,"chapter":"声音怎样变成数字","zh":"采样率","en":"Sampling Rate","short":"fₛ","say":"SAM-pling rate，重音在 SAM，符号读 f sub s","alias":"采样频率、采样率，口头说“十六 K”时要确认指的是采样率","field":"sample_rate_hz","call":"这段音频是十六 K 还是四十八 K？","meaning":"每个声道在单位时间内取得的样本数。16 kHz 表示每声道每秒 16,000 个取样点。一个点记录某一刻的幅度。","origin":"sample 是样本，sampling 是取样，rate 是速率。下标 s 提醒这里讨论 sampling。Hz 表示每秒的周期数。","use":"采集时决定多久取一次，播放时决定按多快的节奏读这些点。输入是样本和速率，输出有确定的时间长度。","problem":"把样本个数换算成时间。它没有说明每个点要占几位，也没有说明总线每秒传几位。","example":"一段提示音听起来变快。若 16,000 个单声道样本原应播放 1 秒，却在无重采样时按 32 kHz 读出，只需 0.5 秒。先核对源文件与播放配置。","lab":"固定 24,000 个单声道样本，比较按 16 kHz 和 24 kHz 读取所需的时间。","check":"应得到 1.5 秒与 1 秒，能写出样本数 ÷ 每秒样本数，并指出有重采样时要重新计数。","refs":[1,2,3,6]},{"d":1,"chapter":"声音怎样变成数字","zh":"量化位数","en":"Bit Depth","short":"bit / sample","say":"bit depth 可读 /bɪt depθ/，16-bit 读 sixteen bit","alias":"位深、量化位数，工程里也会听到“有效位宽”","field":"data_bit_width，另查 slot_bit_width","call":"文件是 16 位，为什么线上占 32 位？","meaning":"量化把连续的幅度划到有限个等级。这里的位深指线性 PCM 表示一个样本所用的有效二进制位数。","origin":"bit 是二进制位，depth 是深度。用多少位表示一个点，就有多少种可能的编码组合。16 位最多有 2 的 16 次方种编码。","use":"取一次幅度，找到相应等级，用固定数量的位表示。播放端按约定解释这些位。","problem":"决定一个样本能区分多少种数值。存储容器和线路时隙可以预留更多位置。增加空位不会自动增加原始精度。","example":"一份 16 位素材放进 32 位时隙，频率核算却相差一倍。先把有效数据位宽和传输时隙宽度写成两个字段。","lab":"保持每个样本为 16 位，分别画出 16 位和 32 位时隙。先不假定有效位靠左还是靠右。","check":"指出两份图各有 16 位有效数据。第二份多出 16 个位置。对齐方式需另查格式。","refs":[1,2,3,6]},{"d":1,"chapter":"声音怎样变成数字","zh":"脉冲编码调制","en":"Pulse Code Modulation","short":"PCM","say":"P-C-M，逐字母读","alias":"PCM 数据、裸 PCM、原始采样数据","field":"PCM，常见文件扩展名 .pcm，实际格式仍需核对","call":"把送进播放接口前的 PCM 留一段。","meaning":"先按时间取样，再把幅度量化、编码的一种数字表示方式。本例使用有符号、16 位、线性 PCM。可以把内容看作按时间排列的一串数字。","origin":"pulse 是脉冲，code 是编码，modulation 是调制。名称来自用编码的脉冲序列表示采样值。","use":"播放程序按采样率、位深、声道和字节顺序读出样本，再交给音频接口。","problem":"让两个程序按一致规则保存和交换音频。只说“PCM”还缺参数，WAV 是容器，不能仅凭扩展名推定编码。","example":"1 秒、16 kHz、单声道、16 位紧凑存放的裸 PCM 应有 32,000 字节。大小相符仍可能全是静音，要再看样本值。","lab":"比较两个各 32,000 字节的模拟缓冲区。甲每个样本均为 0，乙有规律地交替出现 1000 和 −1000。","check":"两段名义时长均为 1 秒。只有乙包含变化的数值，仍需验证它有没有送到接收端。","refs":[1,3,15]},{"d":2,"chapter":"样本怎样送到芯片","zh":"芯片间数字音频串行总线","en":"Inter-IC Sound","short":"I²S / I2S","say":"eye-squared-ess，工程中也写 IIS","alias":"I2S 总线、音频口、音频数据通道","field":"i2s_channel_write，bclk、ws、dout","call":"控制口通了，I2S 有在送数吗？","meaning":"在芯片之间同步传送数字音频的串行接口。标准模式通过时钟、字选择和串行数据让两端协调。","origin":"inter 是相互之间，IC 是 integrated circuit，即集成电路，sound 是声音。名称直接说明“芯片间传声音”。NXP 修订记录可追溯至 1986 年的 Philips 规范。","use":"主控按约定的时钟与左右位置把样本交给音频芯片。标准三种信号以外，器件还可能需要单独的主时钟 MCLK。","problem":"解决两颗芯片怎样按相同节拍、顺序和边界交换样本。它不负责替功放开启输出，也不保证声音可听。","example":"智能玩具无声。设备地址有应答时，下一项是对照实际板图和协议配置，检查播放期的时钟、字选择和数据。","lab":"在 J15 图中圈出位时钟、字选择、送入芯片的数据三根线，把额外的主时钟单独标出。","check":"分别找到 SCLK、LRCK、DSDIN 和 MCLK，且能说明本板播放路径上的方向。","refs":[4,5,6,10]},{"d":2,"chapter":"样本怎样送到芯片","zh":"时隙宽度","en":"Slot Bit Width","short":"slot_bit_width","say":"slot bit width，美音可读 /slɑːt bɪt wɪdθ/","alias":"槽宽、时隙位宽、一个声道占几位","field":"slot_bit_width、data_bit_width","call":"先看槽宽，别只看有效位数。","meaning":"一个时隙是每帧中预留给一组数据的位置。时隙宽度表示这个位置占用多少个位时钟周期。这里用一帧两个时隙的标准模式。","origin":"slot 是预留的位置，bit 是位，width 是宽度。连起来就是每个位置占几个位。这里使用驱动字段名，没有另造缩写。","use":"发送和接收两端按同样的宽度区分相邻数据。两个 32 位时隙意味着一帧占 64 个位时钟周期。","problem":"使双方知道下一组数据从哪里开始。有效数据只有 16 位时，仍可能占 32 位时隙。","example":"配置说明只写了“16 位”，工程师无法判断 512 kHz 是否正常。再查每帧有几个时隙以及每个时隙的宽度。","lab":"一帧固定两个时隙，先画两个 16 位格，再改为两个 32 位格。","check":"写出每帧分别需要 32、64 个时钟周期。不能只从音频文件是单声道推断线上只有一个时隙。","refs":[6,4]},{"d":2,"chapter":"样本怎样送到芯片","zh":"位时钟","en":"Bit Clock","short":"BCLK / SCK","say":"B-C-L-K，也可读 bit clock","alias":"位钟、位时钟。规范写 SCK，本板图写 SCLK","field":"bclk ↔ Codec_I2S0_SCLK","call":"位钟有吗？怎么量到一兆多？","meaning":"给串行数据每一位提供同步节拍的时钟信号。接收端据此逐位读数据。","origin":"bit 是一位二进制数据，clock 是时钟。BCLK 来自 Bit Clock。I²S 规范称这条线为 serial clock，写作 SCK。","use":"控制端产生时钟，发送端依节拍送数据，接收端按指定边沿取位。标准双时隙下，频率等于采样率乘 2 再乘时隙宽度。","problem":"即使数据连续为零，接收端也能数清传过几位。测到位钟只能证明有节拍，还要看字边界与内容。","example":"16 kHz、两时隙、每个 32 位，预期 16,000 × 2 × 32 = 1,024,000 Hz。即使样本仅 16 位，1.024 MHz 也符合该配置。","lab":"只把每个时隙改为 16 位，预测 BCLK 和帧频。随后在 J15 中找到对应信号。","check":"BCLK 降到 512 kHz，帧频仍是 16 kHz。J15 第 2 脚在此板图标为 Codec_I2S0_SCLK。不能仅凭 SCLK 字样认定属于 I²S。","refs":[4,5,6,10]},{"d":2,"chapter":"样本怎样送到芯片","zh":"字选择信号","en":"Word Select","short":"WS / LRCK / LRCLK","say":"W-S，或 L-R-C-K","alias":"左右声道时钟、左右时钟、帧同步信号","field":"ws ↔ Codec_I2S0_LRCK","call":"左右时钟对不对？现在到底播哪个声道？","meaning":"在标准双时隙 I²S 中，标识当前声道位置的同步信号。一个完整周期对应一个左右声道帧。","origin":"word 是由多位组成的数据字，select 是选择。LR 来自 left 和 right，CK 或 CLK 表示 clock。","use":"让接收端区分每帧中两个数据位置。具体极性和相对位移必须按两端的格式核对。","problem":"位时钟只能告诉接收端何时读一位。字选择还告诉它这一组数据属于哪个位置。","example":"左右时钟为 16 kHz，每秒记录到约 32,000 个翻转沿。若把上升和下降都数了一遍，不能据此说采样率翻倍。","lab":"模拟 1 毫秒内有 16 个完整周期。分别数周期和上下沿总数。","check":"应报帧频 16 kHz，两个方向的边沿合计约 32 个。不能把边沿数直接当周期数。","refs":[4,5,6,10]},{"d":3,"chapter":"样本怎样送到芯片","zh":"串行数据","en":"Serial Data","short":"SD / DOUT / DIN","say":"S-D，D-out，D-in","alias":"数据线、发送数据、接收数据","field":"ESP32 dout → Codec_I2S0_DSDIN → ES8311 的 DSDIN","call":"有时钟了，数据线上送的是什么？","meaning":"按先后顺序逐位承载样本内容的信号。输入和输出取决于站在哪颗芯片看。","origin":"serial 表示按顺序串行，data 是数据。out 指从这一端出去，in 指进入这一端。DSDIN 在本例为芯片的播放数据输入。","use":"播放时主控把数字样本送出，音频芯片从自己的数据输入端接收并交给播放通道。","problem":"把内容和节拍分开传送。仅见跳变无法证明数据正确，必须按约定的格式解出样本再比。","example":"测试人员抓到录音方向的数据就说播放正常。先按图追踪主控的 DOUT 和芯片的 DSDIN，再拿已知非零样本比对。","lab":"模拟源序列为 0、1000、0、−1000。甲在正确时隙解得全零，乙解得与源一致。比较下一步。","check":"甲先确认解码设置、发送缓冲与时隙映射。乙可以继续检查转换和输出端。两者都不足以单独证明有声。","refs":[4,5,6,10]},{"d":3,"chapter":"芯片怎样受控并驱动喇叭","zh":"集成电路间总线","en":"Inter-Integrated Circuit","short":"I²C / I2C","say":"eye-squared-see 或 eye-two-see","alias":"I 方 C、I 二 C，图上找 SDA 和 SCL","field":"i2c_master_probe，ES_I2C_SDA、ES_I2C_CLK","call":"地址扫到了，寄存器配对了吗？","meaning":"一种带寻址和应答机制的双线串行总线。SDA 传数据，SCL 给时钟。本例中它用于配置音频芯片。","origin":"inter 表示之间，integrated circuit 是集成电路，合起来指集成电路之间的通信。Philips 开发，NXP 规范修订表列出 1982 年首版。","use":"主控寻址设备，读写配置。探测函数查看地址阶段是否有应答，英文 Acknowledge，简称 ACK。","problem":"多颗器件能共用通信线并用地址区分。地址应答只回答了一个小问题，具体设备身份、配置内容和音频流还需分开确认。","example":"探测到地址但喇叭没声。对照板图确认器件，再查初始化结果、静音、输出路由以及 I²S 播放样本。","lab":"甲只有地址应答。乙多一条可读配置寄存器的回读值，且与期望一致。列出两者证据差别。","check":"乙多验证了一个可回读的配置值。两份记录都无法证明扬声器实际发声。","refs":[7,8,9,10,14]},{"d":3,"chapter":"芯片怎样受控并驱动喇叭","zh":"音频编解码器","en":"Audio Codec","short":"Codec","say":"英语可读 KOH-dek","alias":"音频芯片、Codec 芯片。这里特指板上的硬件","field":"audio_codec、U11 ES8311","call":"Codec 初始化过了，播放通路打开了吗？","meaning":"本例中同时具有模拟转数字和数字转模拟能力的音频芯片。软件文档中的 codec 也可能指处理媒体格式的算法。","origin":"audio 表示音频，codec 由 coder 和 decoder 缩合，分别表示编码器和解码器。硬件语境要结合器件型号理解。","use":"一边接受控制配置，一边接收播放样本。数字转模拟部分输出模拟音频，再送到后级。","problem":"把接口与信号转换集成在一颗器件上。初始化返回成功仍要分别验证音频数据、转换路径与后级输出。","example":"播放无声时有人建议换解码库。先查文件是否已能产生预期 PCM，再确定问题位于软件解码、芯片配置还是模拟输出。","lab":"把“文件能解出正确数值”“芯片地址有应答”“芯片输出有目标波形”写到三个不同的位置。","check":"依次对应软件样本、控制和转换输出。能说明每个位置还不能排除的故障。","refs":[9,10,12,13]},{"d":4,"chapter":"芯片怎样受控并驱动喇叭","zh":"数模转换器","en":"Digital-to-Analog Converter","short":"DAC","say":"D-A-C，或读作 /dæk/","alias":"数模、DAC、播放转换通道","field":"ES8311 的 DAC 通道，查看 U11 输出侧","call":"数字样本是对的，DAC 后面有波形吗？","meaning":"把数字量转换成相应模拟量的电路。音频场景下，一串按时间到来的数值被转换成连续时间的电信号。","origin":"digital 是数字的，to 表示转换方向，analog 是模拟的，converter 是转换器。反方向是模拟转数字，简称 ADC。","use":"音频芯片接收数字样本，通过转换和输出级把音频交给功放。","problem":"让处理数字的系统能连接模拟音频电路。正确的模拟信号还需要合适的功率驱动扬声器。","example":"芯片输入有可核对的样本，输出却没有预期波形。先核对时钟、格式、静音、音量与播放路由，证据还不足以判芯片损坏。","lab":"对照两份模拟记录。数字输入相同，A 的转换输出无目标波形，B 的转换输出与参考一致。","check":"A 继续查转换及配置，B 转查功放、连接和扬声器。只写优先检查路径，不直接判定元件损坏。","refs":[11,12,13,10]},{"d":4,"chapter":"芯片怎样受控并驱动喇叭","zh":"功率放大器","en":"Power Amplifier","short":"PA","say":"P-A，逐字母读","alias":"功放、喇叭功放、功放芯片","field":"U13 NS4150，IN+、IN− 与 OUT+、OUT−","call":"功放前有信号，功放后呢？","meaning":"从电源取得能量，用输入信号控制输出，使其有足够功率驱动负载的电路。本例的负载是扬声器。","origin":"power 是功率，amplifier 是放大器。名称强调向负载交付功率的能力。","use":"输入接收前级模拟信号，输出级驱动扬声器。工作还依赖供电、控制状态和连接。","problem":"小信号级通常难以直接驱动扬声器。即使功放处于允许工作状态，也无法把一段全零数字样本恢复成原本的提示音。","example":"耳机路径有声但外放无声。先对照两条路径的分叉，核对外放功放输入、供电、控制和负载。耳机正常只能验证共有的一部分。","lab":"在图纸中从扬声器沿网名向前追溯，标出功放的音频输入、输出、供电和控制四类连接。","check":"能在 U13 分清 IN、OUT、VCC 和 CTRL，说明控制脚不传送节目内容。","refs":[10,11,13]},{"d":4,"chapter":"芯片怎样受控并驱动喇叭","zh":"使能","en":"Enable","short":"EN，具体信号名依项目","say":"enable 读 /ɪˈneɪbəl/，EN 可逐字母读","alias":"使能、打开、拉到有效电平。口头说“拉高”要先确认极性","field":"PA_CTRL → U13 CTRL，板卡配置示例 gpio_pa_control、pa_active_level","call":"功放已经使能了，为什么喇叭还是没声？","meaning":"让某个功能进入允许工作状态的控制动作或条件。这里指允许功放工作，实际是否输出仍取决于输入和其他条件。","origin":"英语 enable 意为使其能够，EN 是常见缩写。PA_CTRL 中 PA 指功放，CTRL 来自 control，表示控制。不同芯片的 CTRL 可能还有模式选择功能。","use":"软件依据板级定义控制引脚，芯片按手册解释电平或时序。音频内容另由信号输入提供。","problem":"可以单独管理模块的工作状态。有效电平可能为高也可能为低，软件写入成功也不能独立证明芯片引脚已经达到要求。","example":"软件写了 1，喇叭没声。先核对板型、映射、芯片有效条件和实际状态，再查输入有没有目标信号。这个 1 本身不足以证明功放已工作。","lab":"模拟两块板都记录控制线为高。甲约定高有效，乙约定低有效，均为简单电平控制。判断哪块满足该项条件。","check":"只有甲满足本题给定的允许条件。不能将假设套到实板，实际逻辑要查具体型号和板级连接。","refs":[9,10]}],"steps":[{"ask":"音频缓冲区里的时长和内容符合预期吗？","know":"采样率决定每秒样本数。紧凑线性 PCM 的字节数等于时长 × 采样率 × 声道数 × 每个样本的字节数。","risk":"把容器头、填充位算成样本，或者只看字节数。","task":"用 8 分钟核算 16 kHz、单声道、16 位紧凑裸 PCM。甲和乙各 64,000 字节，甲全零，乙是非零测试序列。按 32 kHz 重算时长。","check":"每段原为 2 秒，改用 32 kHz 且不重采样则为 1 秒。两者长度相同，内容不同。交一张参数与内容对照表。","minutes":[2,5,8,3,3],"wait":"纸面练习可立即开始。下次学习用新材料复测。若要实测，另等板卡版本、授权和捕获记录确认。"},{"ask":"图纸里的时钟与驱动配置对得上吗？","know":"双时隙标准模式下，位时钟频率等于采样率 × 2 × 时隙宽度。字选择的完整周期对应一帧。","risk":"把有效位数当成时隙宽度，或把左右时钟的每个跳变都算成一帧。","task":"用 10 分钟标记 J15，按 16 kHz、两个 32 位时隙核算，再仅把时隙改成 16 位。","check":"给出两组 BCLK 和 WS，并把 bclk、ws 写回图纸网名。若只知道有效位宽，保留条件分支。","minutes":[3,5,10,3,4],"wait":"纸面练习可立即开始。下次学习用新材料复测。若要实测，另等板卡版本、授权和捕获记录确认。"},{"ask":"控制口有应答时，播放样本真的到芯片了吗？","know":"控制配置、同步节拍和数据内容分别验证。方向由发送端与接收端定义。","risk":"把录音输出、地址应答或时钟跳变当成播放成功。","task":"用 10 分钟画出 ESP32 到 U11 的控制与播放路径。模拟两组记录，地址均应答，时钟相同，发送前均非零，芯片输入解码一组全零、一组匹配。","check":"交一份分支判断，前者先查解码方式、发送与线路，后者转查芯片设置和模拟级。都要说明下一项检查。","minutes":[3,5,10,4,3],"wait":"纸面练习可立即开始。下次学习用新材料复测。若要实测，另等板卡版本、授权和捕获记录确认。"},{"ask":"功放控制满足要求，仍无声，下一步查哪里？","know":"先区分控制状态、芯片转换输出与功放输入输出，再看喇叭。","risk":"用单个控制电平给整条链路下结论。","task":"用 12 分钟标记 U11、U13 和扬声器。对照两条模拟记录，控制条件都满足，唯一区别是功放输入有无预期信号。写出最短排查单。","check":"提交一张能交给同事的表，分清实测、推断与待查。隔次换板图再做。若用作团队工具，请用新工单测耗时与误判。","minutes":[3,6,12,4,5],"wait":"图纸练习可立即做。隔次换材料复测，真实工单、同事试用和反馈时间待确认。"}],"later":"先不展开录音链路、回声消除和复杂多路传输。在出现录音故障、回声或多路同步要求时再学。","cases":[{"d":1,"scene":"一段裸 PCM 采用紧凑存储，单声道、每秒 24,000 个样本、每个样本 16 位。共 72,000 字节。还没检查样本值。哪项可以写进报告？","options":["时长 3 秒","名义时长 1.5 秒，内容还没核对","时长 1.5 秒，因此可以排除静音"],"correct":2,"why":"每秒 24,000 × 2 = 48,000 字节。72,000 ÷ 48,000 = 1.5 秒。长度不能证明声音内容。","change":"如果变成双声道交错存放，总字节数相同，时长如何变化？"},{"d":2,"scene":"某板的标准 I²S 每帧两个时隙。请判断两条时钟记录。","options":["位时钟多了一倍，必须减半","帧频不对，应该是 48 kHz","两条频率与配置相符，仍需核对内容"],"correct":3,"why":"24,000 × 2 × 32 = 1,536,000 Hz。有效数据只有 16 位，时隙仍占 32 位。WS 每个完整周期对应一帧。","change":"只保留“16 位有效数据”并删除时隙宽度，原判断还能成立吗？","grid":[["项目","数值"],["采样率","24 kHz"],["时隙 / 有效位","32 / 16 位"],["位时钟","1.536 MHz"],["字选择完整周期频率","24 kHz"]]},{"d":2,"scene":"另一板的图纸同时有显示口 SPI_SCLK 与音频口 AUDIO_SCLK。只知道名称，尚未核对网络连接。如何确定哪条是播放位时钟？","options":["沿主控配置的 bclk 引脚追踪到音频接收端，并核对同组的 WS 与数据线","只要后缀相同就任选一条","显示口也有时钟，所以应把它作为字选择"],"correct":1,"why":"SCLK 可用于不同串行接口。命名是检索线索，引脚连接、接收端和时序才是核实依据。","change":"若多条线都在跳变，什么观测能进一步证明它与目标播放流同步？"},{"d":3,"scene":"主控发出已知非零样本。目标地址有应答，时钟满足约定。已确认抓取方向、采样边沿和时隙正确，但音频芯片播放输入解得全零。先查什么？","options":["直接换功放","核对发送缓冲是否真的交给对应通道，再检查输出脚与数据线路","确认地址有应答，直接关单"],"correct":2,"why":"首个已观察到的不一致出现在预期源样本与芯片输入之间。先沿这段找差异。功放无法解释上游为何读到全零。","change":"若芯片输入与源一致，下一处需要对照哪一段？"},{"d":4,"scene":"两台样机都无声，功放供电和控制条件经核实均满足。甲的功放输入与参考一致，乙的功放输入没有目标信号。如何安排优先级？","options":["两台先换扬声器","两台先重配总线","甲先查功放输出和负载，乙先向前查信号在哪里消失"],"correct":3,"why":"甲已在功放输入看到目标信号，优先检验其后。乙先核对输入来源与前级。这里只能安排排查顺序。","change":"若之后发现甲的输入来自错误测试源，哪些结论须撤回？"},{"d":4,"scene":"团队在 3 张旧工单上试用了排查表，编写者自己填写更快。负责人准备让全组使用。哪项最能验证价值？","options":["让另一位同事处理未见过的可比工单，记录定位时间、误判和返工","按编写者节省的分钟直接记作现金收入","统计排查表的下载次数"],"correct":1,"why":"旧例有记忆偏差。新工单、独立使用者、时间与质量需要共同验证。若主张现金节省，还需有支出实际减少的记录。","change":"如果耗时下降，但错误换件增加，是否还该推广？"}],"biz":{"who":"一线固件同事或测试工程师使用，由项目负责人决定是否纳入工单模板。","pain":"上一次外放无声时，在哪一个错误假设上花了最多时间？有没有重复换件或退回给另一组？","trial":"交付一页带图纸位置的排查表。请另一位同事用未见过的授权工单试填，保留原流程作对照。","success":"记录从接单到找到第一处可复核差异的时间，另计误判、返工和复核时间。先确认独立使用有效，再核实是否复用或减少实际支出。","stop":"若用时增加、错误换件增多、板型映射不可靠，就停下并修订。没有真实使用记录时保留“价值未验证”。"}};
 Object.assign(DEMO,{"sources":[{"name":"乐鑫 ESP-SR《测试方法与测试报告》唤醒与误唤醒测试","url":"https://docs.espressif.com/projects/esp-sr/zh_CN/latest/test_report/README.html"},{"name":"Amazon AVS 声学认证建议，2023 年 8 月，FRR 与 FAR","url":"https://developer.amazon.com/en-US/blogs/alexa/device-makers/2023/08/acoustic-certification-alexa-august-2023"},{"name":"Google SRE Workbook，Monitoring，延迟百分位","url":"https://sre.google/workbook/monitoring/"},{"name":"Google 机器学习速成课程，二分类和召回率","url":"https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=en"}],"terms":[{"d":1,"chapter":"唤醒验收","zh":"错误拒绝率","en":"False Rejection Rate","short":"FRR","say":"F-R-R","alias":"漏唤率、拒识率，先明确任务","field":"FRR，例表用漏唤数 / 有效尝试数","call":"安静环境下喊了一百次，漏了几次？","meaning":"在应该被接受的有效尝试中，系统错误拒绝的比例。本例中说了合规唤醒词却没被唤醒。","origin":"false 是错误地，rejection 是拒绝，rate 是比率。它关注应该通过的那一组。","use":"把有效尝试与系统响应逐一比对，漏唤数除以有效尝试总数。","problem":"用相对数比较不同规模的测试。无法回答无人呼叫时会不会自己亮起。","example":"安静时 100 次漏 3 次，噪声中 100 次漏 15 次。总平均 9% 会掩盖噪声场景。","lab":"固定每组漏唤率，把两组权重从各半改成安静占九成。","check":"汇总变成 4.2%，组内表现没变。两组原始结果必须保留。","refs":[1,2,4]},{"d":1,"chapter":"唤醒验收","zh":"误唤醒频次","en":"False Activations per Hour","short":"次/小时","say":"per hour 表示每小时","alias":"误唤、每小时误触发，FAR 需另看分母","field":"示例列名「误唤次数」「负样本小时」","call":"这版一晚上自己醒了几回？","meaning":"没有有效唤醒指令时，每小时发生的意外唤醒次数。本例按暴露时长统计。","origin":"false 是错误的，activations 是触发事件，per hour 表示按小时折算。它属于误接受问题，名称不自动规定分母。","use":"统计非唤醒音频触发事件，按约定合并重复事件，再除以可用小时数。","problem":"使测试时长不同的记录有可比单位。与按负例条数算出的错误比例不能直接比较。","example":"甲 2 小时 1 次，乙 20 小时 2 次。单看次数乙更多，按小时甲更高。","lab":"复算两版每小时频次，再将乙的观察时长改成 2 小时。","check":"初始为每小时 0.5 与 0.1 次。改后乙为 1 次。小样本不能证明长期优劣。","refs":[1,2]},{"d":3,"chapter":"延迟与验收证据","zh":"第 95 百分位数","en":"95th Percentile","short":"P95","say":"P ninety-five","alias":"九五分位、P95 延迟","field":"示例报表列「延迟 P95（毫秒）」","call":"平均很快，那 P95 呢？","meaning":"用排序位置描述一组观测值的上部水平。本题用最近秩法，取从小到大排序后第 ⌈0.95 × 样本数⌉ 个。","origin":"percentile 指百分位，95 表示关注累计约九成五的位置。要核对系统实际采用的计算方法。","use":"从同口径时延样本得到一个阈值，与体验上限比较。","problem":"能发现部分平均值掩盖的慢请求。它不能描述最大值，也不能保证每个场景都有足够样本。","example":"20 条记录中 19 条 100 毫秒，最后一条 2 秒。按本题算法 P95 仍为 100 毫秒。","lab":"把第 19 条也改成 2 秒，再按相同方法计算。","check":"第 19 位改成 2 秒，P95 变为 2 秒。要同时保留样本量、分组和算法。","refs":[3]}]});
 Object.assign(FAIRS,{"sources":[{"name":"OpenStax · Principles of Marketing §15.3，寻找潜在客户与资格判断","url":"https://openstax.org/books/principles-marketing/pages/15-3-steps-in-the-personal-selling-process"},{"name":"Salesforce Trailhead 中文版，在 Lightning Experience 中创建及转换潜在客户","url":"https://trailhead.salesforce.com/zh-CN/content/learn/modules/leads_opportunities_lightning_experience/create-and-convert-leads-lightning"},{"name":"OpenStax · Principles of Marketing §14.3，Conversion Rate","url":"https://openstax.org/books/principles-marketing/pages/14-3-the-use-of-metrics-to-measure-advertising-campaign-effectiveness"}],"terms":[{"d":1,"chapter":"营销教材 §15.3 · 从接触到跟进","zh":"潜在客户","en":"Lead","short":"Lead","say":"/liːd/，与表示金属铅的 lead 读音不同","alias":"线索、销售线索、潜客","field":"Salesforce 的 Lead，中文界面称潜在客户","call":"这批扫码记录里，有多少条能跟进的线索？","meaning":"在此客户管理流程中，记录尚待判断需求和资格的潜在买方。一次接触可以产生一条线索。","origin":"lead 在此取提供下一步调查方向的“线索”之意。它是普通英文单词。","use":"把接触信息、来源、角色和下一步交给跟进人判断。","problem":"让早期接触可跟踪。能联系上某人，仍然不知道他是否有采购需求。","example":"展会有 20 次扫码，去重后 15 人，来自 9 家机构。按机构算覆盖只能报告 9 家，仍须核实角色。","lab":"模拟同一图书馆馆长和技术员各扫码两次，分别按扫码、人、机构计数。","check":"4 次、2 人、1 家机构。三项都不能直接算成签约数。","refs":[1,2]},{"d":1,"chapter":"营销教材 §15.3 · 从接触到跟进","zh":"销售机会","en":"Opportunity","short":"Opportunity","say":"美音近似 op-er-TOO-nuh-tee","alias":"商机、销售机会、业务机会","field":"Salesforce 的 Opportunity，中文界面称业务机会","call":"对方提了采购时间，能建商机吗？","meaning":"客户管理系统中持续跟踪一笔潜在交易的记录。进入标准需由团队约定。","origin":"opportunity 的常用含义是机会。这里特指有可能成交、需要推进的一笔业务。","use":"承接核实过的需求，记录交易阶段、负责人和下一步，支持销售安排。","problem":"区分泛泛接触与需要推进的具体交易。创建记录不保证成交。","example":"假设团队约定有明确需求、采购角色和约定会面才进入商机。只拿到采购时间还缺哪些材料？","lab":"对照两个联系人。甲只留邮箱，乙确认馆藏需求、采购身份和演示时间。","check":"按本例规则乙可进入，甲先补资料。换公司先核实对方的标准。","refs":[1,2]},{"d":3,"chapter":"营销教材 §14.3 · 衡量转化","zh":"转化率","en":"Conversion Rate","short":"Conversion Rate","say":"conversion rate，重音在 ver 与 rate","alias":"转化、转化率、到会率需要说清起点","field":"示例列「已到会目标机构 / 已约见目标机构」","call":"你说的转化，是约上了、到会了，还是签了？","meaning":"指定群体在约定时间内完成目标行为的比例。必须同时定义起点、终点、单位和观察期。","origin":"conversion 表示完成指定转变，rate 是比率。目标行为不同，对应的转化率就不同。","use":"先确定符合起点的人或机构，再数其中完成目标行为的对象，除以起点总数。","problem":"用一致分母比较不同规模的活动。相关性本身不能说明新增签约由参展引起。","example":"100 家目标机构中约到 20 家，实际到会 12 家。按预约分母的到会率为 60%，按整体算则为 12%。","lab":"保留 12 家到会，仅把预约变成 24 家，再算两个口径。","check":"到会率为 50%，目标机构到会比例仍是 12%。报数时能同时说出分子、分母和观察期。","refs":[3]}]});
+const IDF = {
+  title: "ESP-IDF · 从启动到录音",
+  goal: "从第一条启动日志，追到一块 20 ms 的录音。",
+  scope: "ESP32-S3 · ESP-IDF v5.5.1。4 个判断，12 个术语。日志与故障为教学模拟，音频连线以实际板卡为准。",
+  terms: [
+    {"d":1,"zh":"引导加载程序","en":"Bootloader","short":"Bootloader","say":"BOOT-loa-der，重音在 boot","alias":"引导程序、一级启动、二级启动","field":"ROM、bootloader.bin、partition table","call":"现在只看到引导日志，应用跑到了吗？","meaning":"芯片复位后，负责找到下一段程序并把执行权交给它的代码。ROM 是芯片内固化启动代码的只读存储区，Flash 是断电后仍能保留内容的闪存。","origin":"boot 指启动，loader 指负责装载的程序。一级、二级说的是交接次序。","use":"在正常从 Flash 启动的路径中，ROM 代码先装入二级引导程序。后者按分区表选择应用，装载或映射所需内容，再跳到镜像指定的入口。","problem":"芯片需要知道下一段代码在哪里、从哪里开始执行。分区表告诉它各块内容的位置。看到分区表，只能说明已经走到读取布局的阶段。","example":"只看到引导日志就停了。先补齐后续串口输出，找应用入口的专属标记和下一次复位信息。此时还无法定位到音频芯片。","lab":"把“读分区表”“执行 ROM 代码”“运行自己的第一条日志”排个序。","check":"先 ROM，再由二级引导程序读取分区表，最后才可能看到应用日志。","refs":[3,4],"chapter":"上电后谁调用我的代码"},
+    {"d":1,"zh":"应用入口函数","en":"Application main function","short":"app_main","say":"app main，读代码时也可念 app underscore main","alias":"应用入口、主入口","field":"void app_main(void)、main_task","call":"进 app_main 了吗？","meaning":"ESP-IDF 约定由应用提供的 C 函数。程序员从这里开始安排业务。CPU 在调用它以前已经做了大量初始化。","origin":"app 是 application，指应用。main 表示主要入口。下划线连接两个词。这里的英文是含义说明，代码名固定为 app_main。","use":"应用启动代码创建主任务，启动 FreeRTOS 调度器。主任务运行后调用 app_main()。在这里可以设置音频设备并创建录音任务。","problem":"框架统一处理启动细节。main_task 在调用前打印的 Calling app_main() 只能证明准备调用。你写在函数内部的标记能把证据推进一步。","example":"只看到 Calling app_main()，没有自定义标记。先核实标记是否在实际构建版本里、输出是否完整。若看到 Returned from app_main()，说明函数已返回，框架随后删除主任务。","lab":"在官方源码里找到 Calling、app_main();、Returned 与 vTaskDelete(NULL) 的相对位置。","check":"顺序是调前日志、函数调用、调后日志、主任务自删。函数不返回时，最后两步不会沿此路径执行。","refs":[3,4,5],"chapter":"上电后谁调用我的代码"},
+    {"d":1,"zh":"实时系统任务","en":"FreeRTOS task","short":"Task","say":"free R-T-O-S，task /tæsk/","alias":"任务、录音任务、工作任务","field":"xTaskCreate、vTaskDelay、vTaskDelete","call":"入口函数已经返回，录音任务还在跑吗？","meaning":"任务是调度器可以单独安排运行的一段执行流程，有自己的栈和状态。调度器负责从可运行的任务里挑选合适的任务使用 CPU。","origin":"FreeRTOS 是项目名。RTOS 展开为 Real-Time Operating System，意为实时操作系统。task 是一项工作。在这里，任务有独立的执行上下文。","use":"app_main() 可用 xTaskCreate() 创建任务。任务可以等待数据，让出 CPU。任务工作结束时可用 vTaskDelete(NULL) 自行结束，普通任务函数不能直接返回。","problem":"耗时工作可以独立进行。app_main() 返回不会自动删除它创建的其他任务。创建成功也不能证明任务每次都取得了新数据。","example":"看到工作任务序号持续增长，只能确认打印点反复执行。将序号移到读取成功分支，另记实读字节和内容摘要，才能开始判断录音状态。","lab":"设计两条分属不同执行流程的日志。入口打印一次，工作任务周期打印。","check":"两条日志要有不同标签。能解释创建成功、被调度、采到有效声音分别要什么证据。IDF 任务栈参数按字节计。","refs":[3,4,9],"chapter":"上电后谁调用我的代码"},
+    {"d":2,"zh":"固件与应用镜像","en":"Firmware / application image","short":"Firmware","say":"FIRM-ware，image /ˈɪmɪdʒ/","alias":"固件、应用 bin、刷机包","field":"build/hello_world.bin、idf.py build、flash、monitor","call":"刚才编过了，板子跑的是哪一版？","meaning":"固件是设备运行的软件。应用镜像是按规定格式打包的应用内容。在常规 ESP-IDF 工程中，应用、引导程序和分区表通常分别生成二进制文件。","origin":"firmware 是指设备固件的固定用词。image 在这里指按布局保存的二进制内容，flash 作动词时表示写入闪存。","use":"电脑构建镜像，烧录工具经指定端口写入设备。重新启动后，设备从选中的应用分区运行。monitor 负责查看串口输出。","problem":"把源码变成可重复部署的产物。仅构建成功，无法确认镜像已经写进了目标板，也无法确认设备选中了它。","example":"代码从 A 改成 B，串口仍显示 A。先核对构建目录、写入端口和本次启动标记。多分区项目再查实际启动分区。","lab":"把“编译成功、写入成功、看到 B 独有日志”配到三个不同的环节。","check":"依次对应电脑产物、设备写入、运行到标记。要有可追溯的标记与板子身份。","refs":[2,3,6,7],"chapter":"怎样让板子跑上新版本"},
+    {"d":2,"zh":"工程组件","en":"Component","short":"Component","say":"com-PO-nent，重音在 PO","alias":"组件、模块、main 组件","field":"CMakeLists.txt、idf_component_register、SRCS、PRIV_REQUIRES","call":"这个文件真的编到工程里了吗？","meaning":"ESP-IDF 以组件组织可单独声明源文件和依赖的代码。一个工程由若干组件共同构成。main 是存放主要应用代码的常用组件。","origin":"component 指组成整体的一部分。register 表示登记。SRCS 表示 sources，即源文件。PRIV_REQUIRES 表示本组件内部使用的依赖。","use":"顶层 CMakeLists.txt 组织工程。示例的 main/CMakeLists.txt 通过 idf_component_register 列出应编译的源文件。CMake 根据这些声明生成构建规则。","problem":"让构建系统确定哪些代码要参与、需要哪些库。使用显式文件列表时，在目录里新放一个 .c 文件不会自动把它加进列表。","example":"新增 mic.c 的标记始终看不到。先查看 SRCS 和构建命令记录，再查有没有实际调用新函数。编进工程和执行到那一行是两件事。","lab":"打开 hello_world 的顶层和 main 目录下的两个 CMakeLists.txt，分别找工程名和源文件名。","check":"顶层 project 指定 hello_world，main 组件的 SRCS 列出 hello_world_main.c。","refs":[6,8,21],"chapter":"怎样让板子跑上新版本"},
+    {"d":2,"zh":"工程配置","en":"Project configuration","short":"sdkconfig","say":"S-D-K config，config 常读 CON-fig","alias":"项目配置、菜单配置","field":"sdkconfig、sdkconfig.h、CONFIG_IDF_TARGET、menuconfig","call":"这次编译目标是 S3 吗？","meaning":"一次工程构建所采用的配置集合。项目根目录通常有 sdkconfig，构建过程据此生成 C 代码可用的配置宏。","origin":"SDK 是 Software Development Kit，软件开发工具包。config 是 configuration 的简写。target 指本次生成固件要支持的芯片。","use":"用 idf.py set-target esp32s3 选芯片，用 idf.py menuconfig 调整选项。应用可以读取 CONFIG_IDF_TARGET 等编译期宏。","problem":"同一套源码能面向不同芯片和功能组合。目标名只能确认芯片系列，无法说明某块开发板的麦克风接在哪些 GPIO。","example":"目标与实际芯片不匹配时，先查 sdkconfig 和日志。在新建实验副本中重设目标。set-target 会清理构建目录并重新生成配置，保留旧文件为 sdkconfig.old。","lab":"比较 idf.py --version、CONFIG_IDF_TARGET 和板卡原理图能回答的问题。","check":"分别确认开发框架版本、目标芯片、该板实际连线。不能用其中一个推断另外两个。","refs":[1,2,6,7],"chapter":"怎样让板子跑上新版本"},
+    {"d":3,"zh":"驱动句柄","en":"Driver handle","short":"Handle","say":"HAN-dle，重音在前","alias":"通道句柄、设备句柄","field":"i2s_chan_handle_t、rx_handle、tx_handle","call":"读的时候拿的是 RX 句柄吗？","meaning":"驱动是操作硬件的代码。句柄是驱动交给调用者的引用，用来指明这次操作哪个对象。它与管脚号用途不同。","origin":"driver 指驱动程序。handle 有把手的意思，在接口里表示拿到并操作某个资源的凭据。RX 表示接收，TX 表示发送。","use":"先用 i2s_new_channel() 分配通道并拿到句柄，再初始化、使能，最后用同一个接收句柄读。停用后可释放。这里只示范标准模式的通道生命周期。","problem":"同一套函数能管理多个通道。句柄存在只说明你有一个引用，还要核对方向、初始化结果、使能状态与并发使用情况。","example":"i2s_channel_read 返回 ESP_ERR_INVALID_STATE 时，先查该接收通道的初始化与使能记录，再看是否有并发读。先解决软件状态问题，再判断硬件。","lab":"将“读、使能、创建、配置标准模式”排序。","check":"创建 → 初始化标准模式 → 使能 → 读。每一步都核对结果，失败时先停在该步。","refs":[13,14,15,19],"chapter":"怎样让音频芯片工作"},
+    {"d":3,"zh":"集成电路间总线","en":"Inter-Integrated Circuit","short":"I²C / I2C","say":"I squared C，也常读 I 二 C","alias":"控制口、两线总线","field":"SDA、SCL、device_address、i2c_master_probe","call":"能扫到地址，为什么还没声音？","meaning":"常见的两线同步串行总线。SDA 承载数据，SCL 提供时钟。本例用它读写音频芯片内部的配置项，这些配置项保存在寄存器中。","origin":"inter 是之间，integrated circuit 是集成电路。两个 I 叠写成 I²。ACK 是 acknowledge，表示应答。","use":"ESP32 作为主机，可按地址选择设备并访问指定寄存器。标准 7 位设备地址配置不带读写位。探测返回 ESP_OK 表示这次地址阶段收到了应答。","problem":"多个设备能共享两条信号线。应答本身不确认芯片型号、增益设置、音频内容或功放状态。","example":"日志里看到 0x30，先查它表示 7 位地址还是含读写位的地址字节。若明确是写地址字节，7 位值为 0x18。若已是 7 位地址，保留 0x30。不要按型号猜日志格式。","lab":"某器件手册明确给出写地址字节 0x50、读地址字节 0x51，device_address 填什么？","check":"标准 7 位寻址时，两者去掉最低读写位后都是 0x28。前提是手册确实列出了完整地址字节。","refs":[11,12,17,18],"chapter":"怎样让音频芯片工作"},
+    {"d":3,"zh":"芯片间音频总线","en":"Inter-IC Sound","short":"I²S / I2S","say":"I squared S，也常读 I 二 S","alias":"音频口、收音通道、播放通道","field":"BCLK、WS、DIN、DOUT、i2s_channel_read","call":"I²S 有时钟，数据线在变吗？","meaning":"按位时钟串行传送数字音频的接口。这里以标准模式为例。每个采样周期都有预留的数据位置，称为时隙。","origin":"inter 指之间，IC 是集成电路，sound 是声音。BCLK 表示位时钟，WS 是 Word Select，标准模式用它区分左右时隙。","use":"以 ESP32 为视角，录音数据从 DIN 进，播放数据从 DOUT 出。板上可由 ES7210 将麦克风信号数字化，由 ES8311 把播放样本转成模拟信号。","problem":"收发双方能识别每一位及样本边界。SPI 的片选 CS 用来选设备，I²S 的 WS 在标准模式中标记时隙。即使时钟正确，样本也可能全为零。","example":"播放无声时，先看输入样本是否符合预期，再查写入状态、实写字节及对应数据线。确认送到芯片后，再向模拟输出、功放供电和板级使能处查。","lab":"标准双时隙，16 kHz，每槽 32 位。只把每槽改为 16 位，哪些时钟会变？","check":"BCLK 从 1.024 MHz 变为 512 kHz。WS 周期频率仍为 16 kHz。不能由此推断应用一定交付双声道。","refs":[13,16,17,18],"chapter":"怎样让音频芯片工作"},
+    {"d":4,"zh":"直接存储器访问","en":"Direct Memory Access","short":"DMA","say":"D-M-A，逐字母读","alias":"DMA 搬运、DMA 缓冲","field":"dma_frame_num、dma_desc_num、bytes_read","call":"DMA 还在搬，应用也一直在取吗？","meaning":"让硬件按配置在外设与内存之间传送数据的机制。缓冲区是暂存数据的一段内存。","origin":"direct 是直接，memory 是内存，access 是访问。设备按配置完成成批传送，减少 CPU 逐个数据搬运的工作。","use":"在 ESP-IDF 5.5.1 的常规 I²S 读路径，DMA 先将数据放入驱动缓冲，i2s_channel_read() 再复制到应用提供的缓冲区。","problem":"CPU 可以同时做别的工作，但缓冲容量有限。应用长期来不及取数据仍会丢失内容。有 DMA 也无法据此推断整个链路没有内存复制。","example":"一次请求 640 字节，超时且实读 320。该版实现可能先复制部分字节再超时。不要把剩下半块旧内容交给下游，先记录返回值、实读量和连续性。","lab":"为什么不能把 dma_frame_num 写成 20 就认定收到了 20 毫秒？","check":"I²S 驱动里的帧指一个 WS 周期。16 kHz 下 20 帧是 1.25 ms，20 ms 对应 320 帧。还要核对缓冲个数、通道格式与应用分块。","refs":[13,14,19],"chapter":"怎样把录音交给下一步"},
+    {"d":4,"zh":"脉冲编码调制","en":"Pulse Code Modulation","short":"PCM","say":"P-C-M，逐字母读","alias":"裸 PCM、采样数据、音频块","field":"sample_rate_hz、int16_t、bytes_read","call":"这里的 640 是字节，还是样本数？","meaning":"将信号按时间采样，把幅度量化成数值再编码。本文只计算紧凑存放的有符号 16 位线性 PCM，忽略文件头和传输协议开销。","origin":"pulse 是脉冲，code 是编码，modulation 是调制。名称描述用数字码表示采样幅度的方法。工程里说 PCM 时还需约定采样率、声道、位宽和字节序。","use":"音频前处理可先选取一个麦克风通道，再交给语音识别服务。16 kHz 表示每声道每秒 16,000 个样本，每样本 16 位占 2 字节。","problem":"把数据长度变成可检查的时长。采样率 × 秒数 × 声道数 × 每样本字节数，得到紧凑数据量。音频块长度不能证明里面是人声。","example":"16 kHz 单声道，20 ms 为 320 个样本、640 字节。同样的 640 字节若是紧凑交错双声道只有 10 ms。先查数据取自驱动层还是选路之后。","lab":"24 kHz、16 位、单声道，30 ms 的裸数据需要多少字节？","check":"24,000 × 0.030 × 1 × 2 = 1,440 字节。数据格式变化时重算。","refs":[13,19,22],"chapter":"怎样把录音交给下一步"},
+    {"d":4,"zh":"消息队列","en":"Message queue","short":"Queue","say":"queue /kjuː/，与字母 Q 同音","alias":"入队、出队、队列满","field":"xQueueCreate、xQueueSend、xQueueReceive","call":"送进队列了，上传端收到了吗？","meaning":"一种能存放有限个固定大小条目的任务间通信对象。这里采用从尾部发送、从头部接收的先进先出方式。","origin":"message 是消息，queue 是排队。生产者提交，消费者按顺序取走。队列深度通常以条为单位。","use":"采集任务每 20 ms 投一个音频块，上传任务取走。FreeRTOS 按创建时约定的大小复制条目。若只传指针，只会复制地址，原始数据的有效期要另行管理。","problem":"可吸收短暂的速度波动。单纯增加深度无法长期弥补生产速度高于消费速度的问题。xQueueSend 等待时间为 0 时，满队立即返回失败。","example":"假设队列初始为空、深度 4，消费者暂停 100 ms，在第 20、40、60、80、100 ms 到达 5 块。若第 5 次入队时仍未取走，非阻塞发送失败。是否丢弃由程序决定。","lab":"固定每块 20 ms，队列容量 6 块，若已有 2 块，消费者暂停期间还可以成功加入几块？","check":"还能加 4 块。可新容纳 80 ms 的音频内容。要判断首个失败时刻，还须知道到达时刻及恢复顺序。","refs":[9,10],"chapter":"怎样把录音交给下一步"},
+  ],
+  sources: [
+    {"name":"ESP-IDF v5.5.1 · ESP32-S3 中文编程指南","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/index.html"},
+    {"name":"快速入门 · 在 Linux 与 macOS 上创建工程","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/linux-macos-start-project.html"},
+    {"name":"API 指南 · 应用程序的启动流程，重点读“运行主任务”","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/startup.html"},
+    {"name":"源码 · app_startup.c，查创建主任务、开启调度和调用入口","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/app_startup.c"},
+    {"name":"源码 · hello_world_main.c，查倒计时与主动重启","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/hello_world_main.c"},
+    {"name":"API 指南 · 构建系统，查工程、组件与配置","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/build-system.html"},
+    {"name":"工具 · idf.py 的 set-target、build、flash 与 monitor","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/tools/idf-py.html"},
+    {"name":"示例 · main 组件的 CMakeLists.txt，查 SRCS","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/main/CMakeLists.txt"},
+    {"name":"系统 API · FreeRTOS (IDF)，查任务创建、栈大小和队列","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/system/freertos_idf.html"},
+    {"name":"源码 · queue.h，查 xQueueSend 的复制与等待规则","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/components/freertos/FreeRTOS-Kernel/include/freertos/queue.h"},
+    {"name":"外设 API · I²C，查设备原始地址与主机探测","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2c.html"},
+    {"name":"头文件 · i2c_master.h，查 i2c_master_probe 的返回值","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2c/include/driver/i2c_master.h"},
+    {"name":"外设 API · I²S，查通道状态、时钟、DMA 与传输","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/i2s.html"},
+    {"name":"驱动源码 · i2s_common.c，查 i2s_channel_read 内的计数与超时","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/i2s_common.c"},
+    {"name":"API 指南 · 错误处理，查 esp_err_t 和 ESP_ERROR_CHECK","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-guides/error-handling.html"},
+    {"name":"外设 API · GPIO 与 RTC GPIO","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/api-reference/peripherals/gpio.html"},
+    {"name":"板级参考 · ESP32-S3-Korvo-2 V3.0 的 ES7210、ES8311 和功放","url":"https://docs.espressif.com/projects/esp-adf/zh-cn/latest/design-guide/dev-boards/user-guide-esp32-s3-korvo-2.html"},
+    {"name":"乐鑫组件 · esp_codec_dev 的控制和数据接口","url":"https://components.espressif.com/components/espressif/esp_codec_dev"},
+    {"name":"外设 API · I²S 头文件，查 size、bytes_read 和 timeout_ms","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_i2s/include/driver/i2s_common.h"},
+    {"name":"快速入门 · 安装与工具链","url":"https://docs.espressif.com/projects/esp-idf/zh_CN/v5.5.1/esp32s3/get-started/index.html"},
+    {"name":"示例 · 顶层 CMakeLists.txt，查 project 与最小构建","url":"https://github.com/espressif/esp-idf/blob/v5.5.1/examples/get-started/hello_world/CMakeLists.txt"},
+    {"name":"格式补充 · WAVEFORMATEX 的 PCM 声道数、位深及块对齐公式","url":"https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex"},
+  ],
+  steps: [
+    {"ask":"上电后，哪一行能确认进入了自己的代码？","know":"先查普通冷启动流程，再看主任务调用 app_main 的位置。识别主动重启和函数返回。","risk":"把引导日志当成业务已经工作，或把入口返回当成整机退出。","task":"用 7 分钟对照源码和模拟日志。找出框架打印、自己打印、其他任务打印的行，再把主动重启替换成返回，先预测变化。","check":"画出从 ROM 到 app_main 的顺序，圈出能证明确实进入自定义函数的一行，并解释哪条现象还需要实测。","minutes":[2,5,7,3,3],"wait":"纸面可即刻开始。下一次学习用另一段日志盲测 3 分钟。上板时另计安装、构建、串口连接和等待时间。"},
+    {"ask":"电脑构建的 B 版，目标板跑到了吗？","know":"工程决定构建输入，配置决定目标。build 生成文件，flash 写入，monitor 查看日志。","risk":"只凭 build 成功就开始调试硬件，或在原业务工程里反复 set-target。","task":"用 8 分钟核对示例的工程名、源文件和目标芯片。先只构建 B，再让板子运行 B，分别记录电脑和设备上的版本。可用模拟实验。","check":"给出源码、产物、设备运行标记三栏记录，说明缺哪条证据时不能断定已更新。","minutes":[2,4,8,3,3],"wait":"模拟实验无需设备。下次换成多块同型号板的场景。真实烧录时间取决于环境。"},
+    {"ask":"录音异常，先看控制口还是音频口？","know":"句柄指向一个驱动对象。I²C 看设备配置，I²S 看时钟和样本，输出侧还要核对功放控制。","risk":"把地址应答当成录音成功，或看到时钟就断定有声音。","task":"用 8 分钟对照两组模拟记录。甲探测成功、读返回状态错误。乙探测成功、读满一块但全为零。给两者各选一项最先检查的证据。","check":"甲先核对 RX 句柄状态和并发使用。乙先核对数据布局、通道选择与受控输入反应。能解释为何两者检查点不同。","minutes":[2,5,8,3,4],"wait":"可先纸面定位。下一次改为播放无声。板上故障原因仍需对应板卡的原理图、配置和测量。"},
+    {"ask":"20 ms 的音频有没有完整交到下一步？","know":"驱动帧、应用音频块和队列条目有各自的单位。检查读结果、实读量、内容和入队记录。","risk":"把容量当成实读字节，或把传递指针当成复制一整块数据。","task":"用 9 分钟核算一块音频的字节数和 100 ms 暂停期间的入队记录。只改队列深度再算一次。","check":"写出采样数、字节数、到达时刻、成功与失败数。能指出扩容对持续性积压的局限。","minutes":[3,4,9,3,4],"wait":"模拟计算即时完成。隔次换采样率或消息大小，真实联网与识别质量另测。"},
+  ],
+  cases: [
+    {"d":1,"scene":"改编自官方示例。串口依次出现 Hello world!、Restarting in 0 seconds...、Restarting now.，随后出现新一轮启动日志。第一项检查做什么？","options":["先加大主任务栈，再看重启是否减少","先查当前版本末尾是否主动调用 esp_restart()，再看复位原因与实际路径是否相符","先把主任务优先级设到最高，排除调度问题"],"correct":2,"why":"v5.5.1 的官方 hello_world 在正常路径末尾主动重启。先用实际镜像对应的源码验证，再结合复位原因。单靠一行文字无法断定所有重启的根因。","change":"假如新版本删掉了主动重启且复位前有异常回溯，你会保留哪些原始信息？","grid":null},
+    {"d":1,"scene":"同一次启动的节选如下。无串口缓存回放。pulse 只在工作任务内部打印，每次打印前都会增加计数。最有依据的结论是哪项？","options":["主任务返回导致板子断电，后两行来自下一次启动","已经完成了两块真实麦克风数据采集","入口函数已返回，工作任务仍执行到了两个打印点"],"correct":3,"why":"Returned 来自框架调用 app_main 之后，pulse 来自另一个任务。没有读音频的状态、长度和内容，所以只能证明工作任务执行过。","change":"如果 pulse 仅在读取结果和内容校验通过后才打印，还需要补充哪项证据来排除旧缓冲重复使用？","grid":[["顺序","日志"],[1,"main_task: Calling app_main()"],[2,"MARK=S3-9"],[3,"main_task: Returned from app_main()"],[4,"pulse=1"],[5,"pulse=2"]]},
+    {"d":2,"scene":"电脑上只有一个工程目录。你改了唯一的应用标记，已成功构建，但没有任何写入记录。板子复位后仍显示旧标记。下一步怎样做最省时间？","options":["确认目标端口，在可覆盖的测试板写入新镜像，再核对本次启动标记","删除整个 ESP-IDF 安装，重新安装","把配置切换到同系列的另一颗芯片试试"],"correct":1,"why":"编译与设备写入是两个独立环节。已有证据支持先核对部署链路。改芯片或重装工具没有对应证据。","change":"如果烧录记录正确且工程支持多个应用分区，怎样核实活动分区？","grid":null},
+    {"d":3,"scene":"同一组驱动中，地址探测成功，接收句柄已分配，初始化返回 ESP_OK。一位同事只保存了下表。先做什么？","options":["直接调高麦克风增益","核对是否对同一个 RX 句柄成功执行 enable，以及是否有其他任务占用读取","根据地址应答判定整条录音链已经工作"],"correct":2,"why":"初始化与开始运行是两步。v5.5.1 的常规读路径还会等待该通道可用。缺少 enable 记录时先查状态和占用，不能凭缺一行记录断言一定没调用。","change":"若读取成功、长度足够但受控输入前后样本全零，检查点要移到哪里？","grid":[["操作","结果"],["i2c_master_probe","ESP_OK"],["i2s_channel_init_std_mode","ESP_OK"],["i2s_channel_read","ESP_ERR_INVALID_STATE"]]},
+    {"d":4,"scene":"在应用已约定的单声道、16 kHz、每样本 2 字节格式下，接收目标为 20 ms。读取结果如下。应用要求只提交完整块。怎样处理最合适？","options":["直接上传整个缓冲区，声明是 20 ms","出现超时就把本次实读量记为 0","只把实读部分计为本次新数据，记录短读，核对连续性后再按策略补齐或丢弃并计数"],"correct":3,"why":"320 字节只有 10 ms。此版读函数可能先复制部分内容再超时。缓冲区后半段不能自动当成这次新数据，也不应无条件与不连续的下一块拼接。","change":"如果完整读到 640 字节，但这是交错的双声道数据，实际覆盖多久？","grid":[["请求量","返回值","实读量"],["640 B","ESP_ERR_TIMEOUT","320 B"]]},
+    {"d":4,"scene":"采集把同一个数组地址连续发送进队列，每次发送成功后马上改写数组。消费者晚些时候才读，看到两个地址相同且内容相同。优先验证哪项？","options":["检查队列条目到底存指针还是数据，延后复用到消费者归还缓冲后再比较","队列收到两条消息就证明有两块独占的音频内存","只把队列深度从 3 加到 30，保持复用策略不变"],"correct":1,"why":"FreeRTOS 复制约定大小的队列条目。若条目是指针，复制的是地址。可以复制小块本身，或使用有明确归还时刻的固定缓冲池。","change":"改成传完整结构体时，哪些成员仍可能指向外部内存？","grid":null},
+    {"d":3,"scene":"换到播放端。已知测试片段非零，写入返回成功。现在只有下表中的证据，评审时能确认什么？","options":["功放芯片必然损坏，可直接换件","可确认软件提交了这批数据。还要查线路上的数据、芯片输出以及功放条件","已经证明使用者能听到正确语音，可通过整机验收"],"correct":2,"why":"一次驱动写入和一条使能日志只覆盖了软件操作。先在对应板型上核对数据格式、引脚与实际使能条件，再用可检查的输出验证，保留有声或无声的结果。","change":"如果对照信号已到功放输入，下一步怎样缩小范围？","grid":[["观察点","结果"],["应用输入","符合预期的测试片段"],["写入","ESP_OK、实写量等于请求量"],["PA 控制","仅有“发出使能命令”日志"]]},
+  ],
+  later: "需联网发送时再学 Wi-Fi 事件和重连。出现容量或分配问题时再学堆、PSRAM 和内存能力。需要远程更新或定位多分区启动时再学 OTA 与回滚。",
+  biz: {"who":"固件、测试和语音服务同事。由当前项目负责人判断是否沿用排查记录。","pain":"上次“能连板却没有转写”时，大家在哪一段反复猜原因？第一条能缩小范围的证据花了多久才拿到？","trial":"用一份获准的旧故障记录，限时 15 分钟，填写一次版本、启动标记、控制口、实读字节、内容与队列结果。保留原诊断和处理结果作对照。","success":"让另一人只看记录，判断下一处检查点，与已知结果核对。比较总用时、返工和误判，单次通过只说明该案例可用。","stop":"若记录不能复核、需要暴露原始语音，或新增工作超过收益，暂停试用并删减字段。没有外部试用数据时，保留价值待验证。"},
+};
 const termKeys=['chapter','zh','en','short','say','alias','field','call','meaning','origin','use','problem','example','lab','check'];
 const six=['是什么','叫什么','名词从哪来','干什么用','能解决什么问题','工作中具体解决哪件事'];
 const formatNo=i=>String(i+1).padStart(2,'0');
@@ -214,6 +982,7 @@ function paintTerms(b){
  $('wordbody').innerHTML=idx.length?wordCard(b,ui.i):'<div class="card stack"><h2>这组卡里没有匹配的词</h2><p>可以缩短为一个中文名词、英文缩写或图纸上的一段信号名。</p><div><button data-clearterm>查看全部名词</button></div></div>';
 }
 function jumpWord(b,i,clear=false){
+ if(idfPacks.has(b))section=b.p.terms[Number(i)].d-1;
  const ui=stateFor(b); ui.i=Number(i);
  if(clear)ui.q='';
  if(page!==5)nav(5);
@@ -258,7 +1027,7 @@ if(c.grid!=null&&(!Array.isArray(c.grid)||c.grid.length>20||!c.grid.every(q=>Arr
 if(!p.steps.every((_,i)=>p.cases.some(c=>c.d===i+1)))throw Error('有任务没有对应练习，请让 AI 核对 cases 中的 d。');
 initOld(p);checkTerms(p);return p}
 function restore(b){
-const t=blank(valid(b.p),b.demo===true&&[AUDIO,DEMO,FAIRS].some(x=>JSON.stringify(b.p)===JSON.stringify(x)));
+const t=blank(valid(b.p),b.demo===true&&[AUDIO,DEMO,FAIRS,IDF].some(x=>JSON.stringify(b.p)===JSON.stringify(x)));
 if(Number.isInteger(b.index)&&b.index>=0&&b.index<t.p.cases.length)t.index=b.index;
 for(const [i,c] of t.p.cases.entries()){
  const dr=b.drafts?.[i];
@@ -271,11 +1040,38 @@ bizFields.forEach(([k])=>{if(typeof b.biz?.[k]==='string')t.biz[k]=b.biz[k]});
 if(Number.isInteger(b.biz?.stage)&&statusNames[b.biz.stage])t.biz.stage=b.biz.stage;return setupTime(t,b)}
 function save(){try{localStorage.setItem(key,JSON.stringify({book,ix}));$('store').textContent='仅保存在当前浏览器中。换设备或移动文件前请备份。'}catch(e){$('store').textContent='本浏览器未能保存进度。关闭前请备份。'}}
 try{const a=JSON.parse(localStorage.getItem(key));if(a?.book?.length){book=a.book.map(restore);ix=Number.isInteger(a.ix)&&book[a.ix]?a.ix:0}}catch(e){$('store').textContent='本地记录不可用，本次从样例开始。请定期备份。'}
+// Preserve saved indices and user-created packs. Match existing imports of the same lesson.
+const idfData=JSON.stringify(IDF);
+const idfPacks=new WeakSet();
+function matchIDF(b){
+ if(b.p.title===IDF.title && JSON.stringify(b.p)===idfData) idfPacks.add(b);
+ return idfPacks.has(b);
+}
+book.forEach(matchIDF);
+if(!book.some(b=>idfPacks.has(b))){const entry=blank(IDF,true);book.push(entry);idfPacks.add(entry)}
+const idfIndex=book.findIndex(b=>idfPacks.has(b));
+let audioIndex=book.findIndex(b=>b.p.title===AUDIO.title && JSON.stringify(b.p)===JSON.stringify(AUDIO));
+if(audioIndex<0){audioIndex=book.length;book.push(blank(AUDIO,true))}
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3000)}
 const line=(k,v)=>'<div><div class="mini">'+esc(k)+'</div><p class="copy">'+esc(v)+'</p></div>';
 const storeText=(k,label,hint,v)=>'<label class="field"><span>'+esc(label)+'</span><textarea data-f="'+esc(k)+'" maxlength="4200" placeholder="'+esc(hint)+'">'+esc(v||'')+'</textarea></label>';
-function menu(){$('plans').replaceChildren(...book.map((b,i)=>new Option((b.demo?'示例 · ':'')+b.p.title+(i?'  #'+(i+1):''),i)));$('plans').value=ix}
-function nav(n,scroll=true){page=n;const b=book[ix];[...$('nav').children].forEach((e,i)=>e.setAttribute('aria-pressed',String(Number(e.dataset.page)===n)));$('main').innerHTML=[mapView,quizView,bizView,recordView,clockView,termView][page](b);if(n===5)paintTerms(b);if(n===1&&$('answer')&&b.drafts[b.index]){
+function menu(){
+ $('plans').replaceChildren(...book.map((b,i)=>new Option(
+   i===idfIndex?'ESP-IDF · 从上电到录音':(b.demo?'示例 · ':'')+b.p.title+(i?'  #'+(i+1):''),i
+ )));
+ $('plans').value=ix
+}
+function nav(n,scroll=true){
+ const b=book[ix],isIDF=idfPacks.has(b);
+ if(!isIDF && (n===6||n===7))n=b.p.terms?5:0;
+ page=n;
+ $('nav').toggleAttribute('data-idf',isIDF);
+ $('nav').querySelectorAll('[data-page="6"],[data-page="7"]').forEach(el=>el.hidden=!isIDF);
+ $('esp-idf-link').setAttribute('aria-current',String(isIDF));
+ $('esp-audio-link').setAttribute('aria-current',String(ix===audioIndex));
+ $('idf-download').hidden=!isIDF;
+ $('plans').value=ix;
+ [...$('nav').children].forEach((e,i)=>e.setAttribute('aria-pressed',String(Number(e.dataset.page)===n)));$('main').innerHTML=[mapView,quizView,bizView,recordView,clockView,termView,labview,readLesson][page](b);if(n===6)refreshLab();if(n===5)paintTerms(b);if(n===1&&$('answer')&&b.drafts[b.index]){
 const dr=b.drafts[b.index],fields=$('answer').elements;
 fields.reason.value=dr.reason;fields.conf.value=dr.conf;$('cv').textContent=dr.conf+'%';
 if(dr.opt)fields.opt.value=String(dr.opt)
@@ -321,7 +1117,12 @@ function recordView(b){
  const a=totals(b);
  return '<div class="stack"><div class="card stack s"><span class="tag">判断记录　/　'+esc(b.p.title)+'</span><h1>哪些结论值得再试一次？</h1><p>在自评独立且已复核的题目中，'+a.complete+' / '+a.checked+' 与参考选择一致。另有 '+a.unknown+' 题未计入。'+(a.high.length?'优先重看高信心分歧题 '+a.high.join('、')+'。':'')+'</p><p class="sub">只统计标为「无提示，已复核依据」的首次作答。信心 ≥ 80% 且选择与参考答案不同会被标记。选项差异需要复核，不等于答题人一定有错。</p><div class="row"><button class="primary" data-act="again">复制换题复测任务</button><button data-act="start">返回练习</button></div></div><div class="card stack s"><h3>真实进展 · '+statusNames[b.biz.stage]+'</h3><p>'+esc(gaptext(b))+'</p><div><button data-act="biz">补充业务证据</button></div></div><div class="grid">'+b.p.cases.map((c,i)=>{const r=b.rows[i];return '<div class="card stack s"><div class="end"><h3>第 '+(i+1)+' 题</h3><span class="badge '+(r&&r.opt!==c.correct?'warn':'')+'">'+(!r?'未作答':r.opt===c.correct?'与参考一致':r.conf>=80?'高信心分歧':'待核对')+'</span></div>'+(r?line('判断依据 · 信心 '+r.conf+'%',r.reason)+line(gradeName[r.level],r.rev||'还未写下修正后的规则。'):'<p>先独立作答，再看反馈。</p>')+'<div><button data-case="'+i+'">'+(r?'复核本题':'去判断')+'</button></div></div>'}).join('')+'</div></div>'
 }
-function go(i){const b=book[ix];b.index=Number(i);save();nav(1)}
+function go(i){
+ const b=book[ix];
+ b.index=Number(i);
+ if(idfPacks.has(b))section=b.p.cases[b.index].d-1;
+ save();nav(1)
+}
 $('nav').onclick=e=>{const el=e.target.closest('[data-page]');if(el)nav(Number(el.dataset.page))};
 $('main').onclick=e=>{const bt=e.target.closest('button');if(!bt)return;const b=book[ix];if(bt.hasAttribute('data-word')){jumpWord(b,bt.dataset.word,page!==5);return}
 if(bt.hasAttribute('data-showmap')){nav(0);return}
@@ -358,7 +1159,33 @@ $('main').onsubmit=e=>{
  if(!reason){f.elements.reason.setCustomValidity('请先写下你的判断依据。');f.reportValidity();return}
  delete b.drafts[b.index];b.rows[b.index]={opt:Number(f.elements.opt.value),conf:Number(f.elements.conf.value),reason,level:0,rev:'',at:new Date().toISOString()};save();nav(1)
 };
-$('plans').onchange=()=>{ix=Number($('plans').value);save();nav(book[ix].p.terms?5:0)};
+function showTopic(index,remember=true,scroll=true){
+ ix=index;
+ const b=book[ix],idf=idfPacks.has(b);
+ if(remember){
+  // A user selection should not be undone by an earlier deep link on reload.
+  const target=ix===idfIndex?'#esp-idf':ix===audioIndex?'#esp32audio':'';
+  if(location.hash!==target){
+   try {history.replaceState(null,'',location.href.split('#')[0]+target)} catch(e){}
+  }
+  save();
+ }
+ nav(idf?6:b.p.terms?5:0,scroll);
+}
+function openLinkedTopic(){
+ const tag=location.hash.toLowerCase();
+ if(tag==='#esp-idf'||tag==='#espidf')showTopic(idfIndex,false,false);
+ else if(tag==='#esp32audio')showTopic(audioIndex,false,false);
+ else showTopic(ix,false,false);
+}
+window.addEventListener('hashchange',openLinkedTopic);
+for (const [name,index] of [['esp-idf-link',idfIndex],['esp-audio-link',audioIndex]]){
+ $(name).onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+   e.preventDefault();showTopic(index);
+ };
+}
+$('plans').onchange=()=>showTopic(Number($('plans').value));
 function packRequest(topic,context){
 const shape={title:"短领域名",goal:"可交付的目标",scope:"角色、约束、假设、验证界限",steps:[{ask:"关键决策",know:"一句话解释核心知识",risk:"最容易犯的错误",task:"用什么材料，如何实践，预计耗时",check:"如何验收，须提交什么证据",minutes:[5,5,20,5,5],wait:"设备与反馈等待、最早复测条件"}],later:"暂缓内容和重启条件",cases:[{d:1,scene:"给出独立判断所需的材料与标准，隐藏结论",options:["行动甲","行动乙","行动丙"],correct:2,why:"可独立复算的参考依据、其他解释和限制",change:"改变一项重要条件后如何判断"}],biz:{who:"使用者与决策人假设",pain:"关于上一次真实问题的访谈问题",trial:"一次可撤回的低成本试点及交付物",success:"达标、使用与付费分别如何验证",stop:"何时调整或停止"}};
 shape.sources=[{name:"书名、作者和版次或官方文档版本、章、节、图号或接口，标出只读目录或待核实",url:""}];
@@ -405,7 +1232,7 @@ function startImport(raw){
  const clean=raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
  const obj=JSON.parse(clean);
  const b=obj?.format==='learnpack-1'?restore(obj.content):blank(valid(obj));
- book.push(b);ix=book.length-1;save();menu();nav(b.p.terms?5:0);$('dlg').close();toast('已新建领域，可以开始练习。')
+ matchIDF(b);book.push(b);menu();showTopic(book.length-1);$('dlg').close();toast('已新建领域，可以开始练习。')
  }catch(err){$('error').textContent=err instanceof SyntaxError?'请粘贴完整 JSON，或上传用本页生成的 JSON 备份。':err.message}
 }
 $('import').onclick=()=>startImport($('paste').value);
@@ -517,7 +1344,99 @@ function clockEdit(q){
  save();if([...$('main').querySelectorAll('input[type=number][data-clock]')].some(z=>!z.checkValidity()||(!z.value&&!z.dataset.clock.startsWith('s')))){$('schedule').innerHTML='<div class="notice">请补全有效的预计分钟与预算。</div>';return}$('phase1').classList.toggle('skipped',t.path===1&&!t.done[1]);$('schedule').innerHTML=schedule(t)
 }
 
-menu();nav(book[ix].p.terms?5:0,false);
+function lessonBar(){return '<div class="labbar" aria-label="四节课">'+labpages.map((v,i)=>'<button type="button" data-labpage="'+i+'" aria-pressed="'+(i===section)+'"><span class="no">'+formatNo(i)+'</span>'+v[0]+'</button>').join('')+'</div>';}
+const labpages=[
+  ['上电与任务','谁调用了 app_main()？','工作任务每隔约半秒打印一次 pulse，共三次。先猜猜入口函数返回后还能看到几行，再运行模拟。',[3,4,5],0],
+  ['构建与烧录','我写的是 B，为什么板子还在运行 A？','把电脑上的源码、构建产物和板子里的应用分开看。只改一次版本标记，看它最先出现在哪里。',[2,7,8],2],
+  ['音频驱动','探测成功，为什么录不到声音？','同一个控制口结果，对应的下一步检查可能不同。选一份模拟记录，先自己定位，再展开解释。',[11,13,14,17],3],
+  ['音频块与队列','20 毫秒的录音，最后少了多少？','对照应用层的有效字节数、线路时钟和入队结果。先只把队列从 4 块改到 5 块，观察哪项不变。',[9,10,13,22],4]
+];
+let section=0;
+const model={mode:0,stage:'A',file:'A',device:'A',rx:'err',rate:16000,channels:1,ms:20,slot:32,depth:4,pause:100};
+const mono=(id,prompt,items,sel)=>'<label class="field"><span>'+prompt+'</span><select id="lab-'+id+'" data-labsel="'+id+'">'+items.map(([v,l])=>'<option value="'+v+'" '+(String(sel)===String(v)?'selected':'')+'>'+l+'</option>').join('')+'</select></label>';
+const btn=(id,label,pri=false)=>'<button type="button" data-labdo="'+id+'" class="'+(pri?'primary':'')+'">'+label+'</button>';
+const terminal=(label,inner)=>'<section class="labconsole"><div class="end ch"><div><i class="labdot"></i>'+label+'</div><span>教学模拟</span></div><pre id="lablog" aria-live="polite">'+esc(inner)+'</pre></section>';
+function labview(b){
+ const def=labpages[section];
+ const head=lessonBar();
+ const unit='<section class="card labsim stack"><div class="labhead"><div class="end"><span class="tag">ESP32-S3　/　ESP-IDF v5.5.1</span><span class="sub">离线推演 · 不连接设备</span><button data-note>阅读本节教材 →</button></div><h1>'+def[1]+'</h1><p>'+def[2]+'</p></div><div id="activity" class="stack"></div></section>';
+ const intro=section===0?'<details class="stack"><summary>ESP-IDF 是什么？官方手册从哪里开始读？</summary><div class="stack gap s"><p>ESP-IDF 读作 E-S-P、I-D-F。Espressif IoT Development Framework 是乐鑫的物联网开发框架，提供构建工具、启动代码、实时操作系统、外设驱动和软件库。做第一个工程看快速入门，理解启动先后看 API 指南，查函数参数和错误码看 API 参考。</p>'+[1,20,3,13].map(n=>srcItem(b.p,n)).join('')+'</div></details><details class="stack"><summary>从 ROM 到主任务，每一步谁在执行？</summary><div class="labroute gap">'+[['1　ROM','芯片固化的一级启动代码找到并装入二级引导程序。'],['2　二级引导','读取分区表，选择应用镜像，按其入口地址跳转。'],['3　框架初始化','完成系统初始化，创建主任务，再启动 FreeRTOS 调度器。'],['4　主任务','主任务被调度后，使用普通 C 调用进入 app_main()。']].map(([a,z])=>'<details open><summary>'+a+'</summary><p>'+z+'</p></details>').join('')+'</div></details>':'';
+ const side='<div class="labunder"><section class="card stack s"><h3>本节的三个词</h3>'+mapTerms(b.p,section)+'<details><summary>对应官方资料</summary><div class="stack gap s">'+def[3].map(n=>srcItem(b.p,n)).join('')+'</div></details><div class="row"><button data-case="'+def[4]+'">独立判断</button><button class="minor" data-pace="'+section+'">查看时间安排</button></div></section><section class="card stack s">'+storeText('job'+section,'我的预测与观察','先写预期，再记结果、还不能确定的事和下一次检查。',b.jobs[section])+'<div class="labbottom"><span class="sub">与名词页、学习地图共用记录</span>'+(section<3?'<button class="primary" data-labpage="'+(section+1)+'">下一节　→</button>':'<button data-act="start" class="primary">继续判断练习　→</button>')+'</div></section></div>';
+ return '<div class="stack">'+head+unit+intro+(section===0?$('idf-first-check').innerHTML:'')+side+'</div>';
+}
+const lessonCode="#include \u003cstdio.h>\n#include \"freertos/FreeRTOS.h\"\n#include \"freertos/task.h\"\n\n#define BUILD_MARK \"S3-A\"\n\nstatic void pulse_task(void *arg)\n{\n    (void)arg;\n    for (int n = 1; n \u003c= 3; ++n) {\n        vTaskDelay(pdMS_TO_TICKS(500));\n        printf(\"pulse=%d\\n\", n);\n    }\n    vTaskDelete(NULL);\n}\n\nvoid app_main(void)\n{\n    printf(\"MARK=%s\\n\", BUILD_MARK);\n    BaseType_t rc = xTaskCreate(pulse_task, \"pulse\", 3072,\n                                NULL, 3, NULL);\n    if (rc != pdPASS) {\n        puts(\"pulse create failed\");\n    }\n}\n";
+function tview(){
+ const g=Number(model.mode);
+ const code=['void app_main(void) {\n    puts("MARK=S3-A");\n    create_pulse_task();  // 示意\n    return;\n}','void app_main(void) {\n    puts("MARK=S3-A");\n    return;\n}','void app_main(void) {\n    puts("MARK=S3-A");\n    // 省略倒计时与刷新\n    esp_restart();\n}'][g];
+ return '<div class="labgrid"><div class="stack s">'+mono('mode','入口函数做什么',[[0,'创建工作任务，随后返回'],[1,'直接返回，不创建工作任务'],[2,'主动重启，展示一个周期']],g)+'<pre class="cbox">'+esc(code)+'</pre><div class="labbottom">'+btn('run','运行模拟　→',true)+'<span class="sub">代码为简化示意</span></div></div><div class="stack" id="simout">'+terminal('串口输出','等待运行 …')+'<p class="labresult">先猜一下。函数返回之后，串口还能出现由其他任务打印的内容吗？</p></div></div><details><summary>查看“创建任务后返回”的完整 C 示例</summary><p class="sub gap">将官方 hello_world 副本的 main/hello_world_main.c 替换成下方代码。需要 ESP-IDF 开发环境。此代码只验证任务运行。</p><pre class="cbox gap">'+esc(lessonCode)+'</pre></details>';
+}
+function runmode(){
+ let i=Number(model.mode),lines=['main_task: Calling app_main()','MARK=S3-A'];
+ if(i===2)lines.push('… 请求软件重启 …','[新一轮启动，省略引导日志]','main_task: Calling app_main()','MARK=S3-A','…');
+ else lines.push('main_task: Returned from app_main()');
+ if(i===0)lines.push('pulse=1','pulse=2','pulse=3');
+ const q=[['入口已返回，工作任务仍有机会运行。','这是一种可能的交错次序。pulse 是示例中的计数，单凭它无法确认有音频数据。'],['返回后没有新标记。','主任务删除自己。系统仍然可以调度其他任务，例如空闲任务。'],['设备进入了另一轮启动。','本例主动调用 esp_restart()。遇到真实反复重启，还要检查复位原因和当时的固件。']][i];
+ $('simout').innerHTML=terminal('串口输出节选',lines.join('\n'))+'<div class="labresult"><b>'+q[0]+'</b>'+q[1]+'</div>';
+}
+function flashview(after=''){
+ const m=model;
+ const states=[['工程中的源码',m.stage],['电脑上的应用镜像',m.file],['板子中的应用镜像',m.device]];
+ const messages={build:'构建完成。电脑上生成了 '+m.file+' 版应用，板上保留 '+m.device+' 版。',flash:'已将现有镜像写入模拟板并重启。检查串口中的 MARK。',reset:'模拟板已复位，按现有 Flash 启动。',start:'选 B 版，先只构建。然后复位观察，再写入新镜像。',edit:'已修改源文件，先预测构建后哪一栏会变化。'};
+ return '<div class="labgrid"><div class="stack">'+mono('stage','选择源码里的 BUILD_MARK',[['A','S3-A'],['B','S3-B']],m.stage)+'<div class="stack s">'+states.map(x=>'<div class="labstep">'+x[0]+'<strong>S3-'+x[1]+'</strong></div>').join('')+'</div><div class="row">'+btn('build','构建',true)+btn('reset','仅复位')+btn('flash','写入现有镜像并启动')+'</div></div><div class="stack">'+terminal('最近一次启动','main_task: Calling app_main()\nMARK=S3-'+m.device+'\nmain_task: Returned from app_main()')+'<div class="labresult" role="status">'+messages[after||'start']+'</div><p class="sub">本实验为观察三个状态而分开操作。实际使用 idf.py flash 时，工具会把必要的构建步骤一起执行。</p></div></div>';
+}
+const checks={
+ err:['ESP_ERR_INVALID_STATE','0','无','先查软件状态','核对接收句柄、初始化与使能返回值，再看是否发生并发读取。地址阶段收到应答只能说明当次有人响应。'],
+ zero:['ESP_OK','640','全部为零','先检查选路和输入反应','重放已知测试片段，比较不同通道的样本变化，再查静音配置和数据线。读取足量只能说明取回了一块数据。'],
+ short:['ESP_ERR_TIMEOUT','320','前 320 B 有变化','只有前半块是本次新数据','该版本可能先复制部分数据再超时。在本例格式下只收到 10 ms。记录缺口，确认连续性再补齐，避免把后半块旧数据传给识别服务。'],
+ ok:['ESP_OK','640','样本随测试片段变化','继续向应用下游核对','已得到 20 ms 的数据，随输入变化。核对样本对齐、块序号、入队结果，再测试识别效果。']
+};
+function rxview(){
+ const r=checks[model.rx];
+ return '<div class="labgrid"><div class="stack s">'+mono('rx','切换记录',[['err','记录 A'],['zero','记录 B'],['short','记录 C'],['ok','记录 D']],model.rx)+'<p>已知条件为紧凑的单声道 16 位 PCM，采样率 16 kHz。使用可控的非静音输入，示例接收缓冲正好配置为这种格式。</p><pre class="cbox">size_t got = 0;\nrc = i2s_channel_read(rx, buf,\n        sizeof(buf), &amp;got, 100);</pre><span class="sub">100 是传给驱动的等待参数，单位为毫秒。</span></div><div class="stack">'+terminal('串口记录 · '+({err:'A',zero:'B',short:'C',ok:'D'})[model.rx],'i2c probe    ESP_OK\ni2s read     '+r[0]+'\nrequested    640 B\ngot          '+r[1]+' B\n样本         '+r[2])+'<details><summary>对照检查顺序</summary><div class="labresult gap"><b>'+r[3]+'</b>'+r[4]+'</div></details></div></div>';
+}
+function audioView(){
+ const m=model, values=(id,name,data,suffix)=>mono(id,name,data.map(v=>[v,String(v)+suffix]),m[id]);
+ const samples=m.rate*m.ms/1000,bytes=samples*m.channels*2,clk=m.rate*m.slot*2,arrivals=Math.floor(m.pause/m.ms),ok=Math.min(arrivals,m.depth),lost=arrivals-ok;
+ const inputs=[values('rate','采样率',[8000,16000,24000,48000],' Hz'),values('channels','应用保留声道',[1,2],' 路'),values('ms','每块时长',[10,20,30,40],' ms'),values('slot','线路每槽位宽',[16,32],' 位'),values('depth','队列深度',[2,3,4,5,6,8,10],' 块'),values('pause','暂停时长',[40,60,80,100,120,160,200],' ms')].join('');
+ let p=Array.from({length:arrivals},(_,i)=>'<span class="pack '+(i<ok?'':'lost')+'">'+(i+1)*m.ms+' ms '+(i<ok?'入队':'丢弃')+'</span>').join('');
+ return '<div class="labgrid"><div class="stack"><div class="labopt">'+inputs+'</div><p class="sub">固定 16 位紧凑线性 PCM。标准 I²S 使用两个时隙。应用选路后的保留声道数可以与线路时隙数不同。</p></div><div class="stack" aria-live="polite">'+terminal('应用与线路 · 计算值','每声道样本数    '+samples+' 个 / 块\n应用数据量      '+bytes+' B / 块\n线路 BCLK       '+(clk/1000)+' kHz\n成功入队        '+ok+' / '+arrivals+' 块\n本次丢弃        '+lost*m.ms+' ms')+'<div class="packets">'+p+'</div><div class="labresult"><b>'+samples+' × '+m.channels+' × 2 = '+bytes+' 字节</b>位时钟 = '+m.rate+' × 2 × '+m.slot+' = '+clk+' Hz</div></div></div><p class="sub">假设队列初始为空，第一块在 '+m.ms+' ms 时到达。暂停期间不出队。若暂停结束时恰有新块到达，先尝试入队再恢复消费。满时发送方立即丢弃新块。只计已到达的完整块。</p>';
+}
+function refreshLab(action){
+ if(!$('activity'))return;
+ $('activity').innerHTML=[tview,flashview,rxview,audioView][section](action);
+}
+$('main').addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el||![6,7].includes(page))return;
+ if(el.hasAttribute('data-note')){nav(7);return}
+ if(el.hasAttribute('data-open-lab')){nav(6);return}
+ if(el.hasAttribute('data-labpage')){section=Number(el.dataset.labpage);nav(page);return}
+ const k=el.dataset.labdo;if(!k)return;
+ if(k==='run'){runmode();return}
+ if(k==='build')model.file=model.stage;
+ if(k==='flash')model.device=model.file;
+ refreshLab(k);
+ document.querySelector('[data-labdo="'+k+'"]')?.focus({preventScroll:true});
+});
+$('main').addEventListener('change',e=>{
+ const key=e.target.dataset.labsel;if(!key||page!==6||!Object.hasOwn(model,key))return;
+ model[key]=['stage','rx'].includes(key)?e.target.value:Number(e.target.value);
+ refreshLab('edit');$('lab-'+key)?.focus({preventScroll:true});
+});
+$('idf-download').onclick=()=>download('ESP-IDF-5.5.1-练习包.json','application/json',JSON.stringify(IDF,null,2));
+function readLesson(b){
+ const note=n=>$('idf-note-'+n).innerHTML;
+ const fold=(name,n)=>'<details><summary>'+name+'</summary>'+note(n)+'</details>';
+ const turn=section<3?'<button data-labpage="'+(section+1)+'">下一节教材　→</button>':'<button data-act="start">继续独立判断　→</button>';
+ return '<div class="stack">'+lessonBar()+'<article class="card reader">'+
+ '<div class="end"><span class="tag">ESP32-S3　/　ESP-IDF v5.5.1</span><button class="primary" data-open-lab>做本节实验　→</button></div>'+
+ '<div class="bookrow">'+fold('初读指南与四节课路线',0)+'</div>'+note(section+1)+
+ '<div class="readfooter stack"><h3>本节的三个词</h3>'+mapTerms(b.p,section)+
+ storeText('job'+section,'本节笔记与实验记录','哪条证据最关键？如何验证你的判断？',b.jobs[section])+
+ '<div class="end"><button class="primary" data-open-lab>做本节实验</button>'+turn+'</div></div>'+
+ '<div class="bookrow">'+fold('12 个术语速查',5)+fold('综合自测与记录表',6)+fold('查阅原文与源码',7)+'</div></article></div>';
+}
+
+menu();openLinkedTopic();
 </script>
 </body>
 </html>
