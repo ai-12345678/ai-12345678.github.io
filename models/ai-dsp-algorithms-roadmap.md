@@ -30,7 +30,7 @@
 | 22 | ESP32-S3 串口调试与固件烧录 | [Sandbox 串口代理原理与上板步骤](../linux/sandbox-serial-bridge.html) · [Mac 环境准备](../linux/mac-sandbox.html) |
 | 23 | 声源定位与麦克风阵列 | [从到达时间差到方向角](esp32-sound-localization.html) · [双麦演示](esp32-sound-localization.html#lab) · [ESP32-S3 上板实验](esp32-sound-localization.html#board) |
 | 24 | ESP32-S3 硬件架构与原理图 | [从彩灯到功放](../speech/esp32-s3-hardware.html) · [10 页读图练习册与答案](../assets/esp32-s3-hardware/schematic-workbook.pdf) |
-| 25 | ESP32-S3 引脚、通信与录音采样 | [24 个术语逐词解释与录音自测](../speech/esp32-signals.html) · [听读第 14 期](../audio/index.html#esp32signals) |
+| 25 | ESP32-S3 引脚、通信与录音采样 | [27 个术语与芯片、模组、开发板实物对照](../speech/esp32-signals.html) · [听读第 14 期](../audio/index.html#esp32signals) |
 
 前三篇是概念入口，后续从数学与信号处理基础展开。每次完成一篇后更新此表；「待写」表示尚未完成，没有预先创建空文章。
 

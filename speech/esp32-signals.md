@@ -4,7 +4,7 @@
 
 如果程序在收到按键事件时就点亮录音灯，哪怕麦克风没接好，灯也能亮。要确认录到了你说的那句话，还得看采样数据。
 
-**读图先找三条线索。** 沿 GPIO 找到灯，沿 I2C 找到音频芯片的配置接口，再沿 I2S 找到录音数据进入 ESP32-S3 的引脚。下面 24 个术语可以边听边查。
+**读图先找三条线索。** 沿 GPIO 找到灯，沿 I2C 找到音频芯片的配置接口，再沿 I2S 找到录音数据进入 ESP32-S3 的引脚。先查 24 个常用术语，或直接看[第 9 章的实物图与三个硬件名词](#chip-module-board)。
 
 ## 供电与引脚
 
@@ -51,6 +51,26 @@
 | **I2S 帧（标准双声道）** | I2S Frame | I2S 数字音频接口、Frame 帧 | 标准双声道 I2S 的一帧包含同一采样时刻的左、右声道各一个采样值，采样率为 16 kHz 时每秒传 16,000 帧。 |
 
 > 在 16 kHz 双声道录音中，**一个 20 毫秒的算法帧对应 320 个 I2S 帧**，左右声道各有 320 个采样点。
+
+<a id="chip-module-board"></a>
+
+## 第 9 章　芯片、模组、开发板有什么区别？
+
+[第 14 期](../audio/index.html#esp32signals) · 完整音频 10:20 起，网页可点第 9 章首段 · [放大实物图](../assets/esp32-s3-hardware/devkit-board.png)
+
+![乐鑫 ESP32-S3-DevKitC-1 v1.1 实物图，左侧的小板是模组，右侧是 USB 接口和按键](../assets/esp32-s3-hardware/devkit-board.png)
+
+*对照[乐鑫开发板实物图](https://docs.espressif.com/projects/esp-dev-kits/zh_CN/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)从外往里看，整块板是开发板，左侧带银色屏蔽罩的小板是模组，主控芯片藏在罩内。下表以这款开发板的 N16R8 配置为例。*
+
+| 术语 | 英文名称 | 逐词解释 | 一句话解释 |
+| --- | --- | --- | --- |
+| **芯片** | Chip | Chip 芯片 | **ESP32-S3R8** 是这套配置中运行程序的主控芯片，集成了处理器、无线通信和多种外设。 |
+| **模组** | Module | Module 模组，也叫模块 | **ESP32-S3-WROOM-1-N16R8** 把主控芯片、晶振、闪存和板载天线等集成在一块小板上，可以直接焊到玩具主板上。 |
+| **开发板** | Development Board | Development 开发、Board 板 | **ESP32-S3-DevKitC-1-N16R8** 在模组外加上供电电路、USB 接口、按键和排针，方便连接电脑、烧录固件和调试。 |
+
+**行业里怎么说？** “主控”指负责控制整机的芯片。这里的主控属于 SoC（System on Chip，System 系统、on 在……上、Chip 芯片），中文叫片上系统。开发板常简称 Dev Board，型号中的 DevKit 来自 Development Kit（开发套件）。有些开发板直接把主控芯片焊在板上，省去了模组这一层。
+
+**为什么同事还要问板子版本？** 同样叫 DevKitC-1，初版的 RGB 彩灯接 GPIO48，v1.1 版改接 GPIO38。看芯片能做什么，查[芯片手册](https://documentation.espressif.com/esp32-s3_datasheet_cn.pdf)。看哪些脚能引出来，查[模组手册](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_cn.pdf)。要确认灯和按键接到哪里，就找[对应版本的整板原理图](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20221130.pdf#page=2)。
 
 ## 用一段录音自测
 
