@@ -65,7 +65,7 @@ def epub_style(page: Path) -> str:
 def render_page(title: str, body: str, md_href: str, page: Path) -> str:
     safe_title = html.escape(title)
     # Keep the full bilingual index readable on small screens and in print.
-    if page.name in {"esp32-audio-playback.html", "ai-learning-coach.html", "qwen3-math.html"}:
+    if page.name in {"esp32-s3-hardware.html", "esp32-audio-playback.html", "ai-learning-coach.html", "qwen3-math.html"}:
         body = body.replace("<table>", '<div class="study-table" tabindex="0"><table>').replace("</table>", "</table></div>")
     safe_md_href = html.escape(md_href, quote=True)
     math_script = ""

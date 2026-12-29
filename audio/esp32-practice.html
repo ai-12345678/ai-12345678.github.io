@@ -145,7 +145,7 @@ pre.cbox{background:#f3f6f5;border:1px solid var(--line);padding:14px 16px;borde
  .labbar{position:static}.card.labsim{padding:16px}.labopt{gap:8px}.labopt .field span{font-size:13px}
 }
 
-.espbooks{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:9px 12px;background:#eef5f2;border-radius:12px}
+.espbooks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;padding:9px 12px;background:#eef5f2;border-radius:12px}
 .espbooks strong{font-size:14px;color:#26494b;margin-right:6px}
 .espbooks a{border:1px solid #cdded7;border-radius:8px;background:#fff;text-decoration:none;padding:6px 12px;font-size:14px;font-weight:550;text-align:center}
 .espbooks a[aria-current=true]{color:white;background:var(--sea);border-color:var(--sea)}
@@ -167,7 +167,7 @@ pre.cbox{background:#f3f6f5;border:1px solid var(--line);padding:14px 16px;borde
 .reader .readfooter{border-top:1px solid var(--line);margin-top:22px;padding-top:15px}
 @media (max-width:760px) {
  .espbooks{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:5px;padding:6px}
- .espbooks strong,.espbooks #esp-doa-link{grid-column:1/-1;font-size:13px}
+ .espbooks strong{grid-column:1/-1;font-size:13px}
  .espbooks a{font-size:13px;padding:8px 1px}.reader h2{font-size:18px}
  .reader .tablebox{border:1px solid var(--line);border-radius:9px}
  .reader pre{font-size:13px}
@@ -185,6 +185,7 @@ pre.cbox{background:#f3f6f5;border:1px solid var(--line);padding:14px 16px;borde
 <strong>ESP32 最小练习册</strong>
 <a id="esp-idf-link" href="#esp-idf">ESP-IDF · 从上电到录音</a>
 <a id="esp-audio-link" href="#esp32audio">音频播放 · 无声排障</a>
+<a id="esp-hardware-link" href="https://ai-12345678.github.io/speech/esp32-s3-hardware.html" target="_blank" rel="noopener noreferrer">硬件 · 原理图入门 ↗</a>
 <a id="esp-doa-link" href="https://ai-12345678.github.io/models/esp32-sound-localization.html#lab" target="_blank" rel="noopener noreferrer">声源定位 · 双麦实验 ↗</a>
 </div>
 <nav aria-label="学习步骤" id="nav"><button data-page="6" hidden>动手实验</button><button data-page="7" hidden>随堂教材</button><button data-page="5">名词与实践</button><button data-page="0">学习地图</button><button data-page="4">投入时间</button><button data-page="1">独立判断</button><button data-page="2">价值验证</button><button data-page="3">复盘记录</button></nav>

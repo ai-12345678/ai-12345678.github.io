@@ -29,6 +29,7 @@
 | 21 | 通用 AI 学习教练 | [教材与实践版](../agents/ai-learning-coach.html) · [用 ESP32 练习独立判断](../speech/esp32-audio-playback.html#quiz) |
 | 22 | ESP32-S3 串口调试与固件烧录 | [Sandbox 串口代理原理与上板步骤](../linux/sandbox-serial-bridge.html) · [Mac 环境准备](../linux/mac-sandbox.html) |
 | 23 | 声源定位与麦克风阵列 | [从到达时间差到方向角](esp32-sound-localization.html) · [双麦演示](esp32-sound-localization.html#lab) · [ESP32-S3 上板实验](esp32-sound-localization.html#board) |
+| 24 | ESP32-S3 硬件架构与原理图 | [从彩灯到功放](../speech/esp32-s3-hardware.html) · [10 页读图练习册与答案](../assets/esp32-s3-hardware/schematic-workbook.pdf) |
 
 前三篇是概念入口，后续从数学与信号处理基础展开。每次完成一篇后更新此表；「待写」表示尚未完成，没有预先创建空文章。
 
