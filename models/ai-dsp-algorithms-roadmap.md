@@ -33,6 +33,7 @@
 | 25 | ESP32-S3 引脚、通信与录音采样 | [27 个术语与芯片、模组、开发板实物对照](../speech/esp32-signals.html) · [听读第 14 期](../audio/index.html#esp32signals) |
 | 26 | 负载均衡与一致性哈希 | [150 个等权后端的分布实测](../network/nginx-consistent-hash.html) · [热增删节点与 UID 迁移](../network/nginx-consistent-hash.html#change) |
 | 27 | 本地服务与回环地址 | [IPv4、IPv6 与同端口示例](../network/loopback.html) · [听读第 15 期](../audio/index.html#loopback) |
+| 28 | 大模型推理网关的 QPS 与并发限流 | [从一个限流引发的思考](llm-inference-rate-limiting.html) · [压测数据与 Redis Lua 脚本附录](llm-inference-rate-limiting-appendix.html) |
 
 前三篇是概念入口，后续从数学与信号处理基础展开。每次完成一篇后更新此表；「待写」表示尚未完成，没有预先创建空文章。
 
