@@ -78,6 +78,14 @@ th,td{font-size:13px;padding:9px 4px}.track,.opt{display:none}
 </style>
 <style>
 #change,#step-list,#live,#base{scroll-margin-top:14px}
+.change-terms{border-top:1px solid var(--line);margin-top:6px;padding-top:14px;font-size:14px}
+.change-terms h3{font-size:15px;margin:0}
+.change-terms small{font-size:13px;font-weight:normal;margin-left:6px}
+.change-terms dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 20px;margin:9px 0 0}
+.change-terms dt,.change-terms strong{font-weight:bold;color:var(--ink)}
+.change-terms strong{white-space:nowrap}
+.change-terms dd{margin:0;color:var(--soft)}
+@media(max-width:710px){.change-terms dl{display:block}.change-terms dt{margin:10px 0 2px}}
 .hotcall{margin-top:15px}
 #hotwrap{max-height:360px}
 #hotwrap th{position:sticky;top:0;z-index:1}
@@ -130,21 +138,38 @@ main { padding-top: 18px; }
 <div class="top"><h2>热增删节点，哪些后端的流量会跳变？</h2><a href="#step-list">逐台查变化 ↓</a></div>
 <p class="lead">从 150 台出发。每次热加载前后都回放同一批 15 万个 UID，所有权重保持为 1。每组结束后先恢复原配置。</p>
 <div class="wrap compact"><table>
-<thead><tr><th>操作</th><th>换后端的 UID</th><th>保留节点最大变化</th><th>相对自身</th></tr></thead>
-<tbody><tr><td>节点不变</td><td>0</td><td>无变化</td><td>0%</td></tr><tr><td>增 151 号</td><td>1,162 <small>(0.775%)</small></td><td><small>121 号　</small>1,045 → 959</td><td><b class="cold">−8.23%</b></td></tr><tr><td>删 85 号</td><td>1,251 <small>(0.834%)</small></td><td><small>137 号　</small>989 → 1,062</td><td><b class="hot">+7.38%</b></td></tr><tr><td>删 30 号</td><td>1,071 <small>(0.714%)</small></td><td><small>102 号　</small>985 → 1,094</td><td><b class="hot">+11.07%</b></td></tr><tr><td>删 70 号</td><td>1,083 <small>(0.722%)</small></td><td><small>64 号　</small>994 → 1,047</td><td><b class="hot">+5.33%</b></td></tr><tr><td>增 219 号</td><td>1,152 <small>(0.768%)</small></td><td><small>105 号　</small>944 → 857</td><td><b class="cold">−9.22%</b></td></tr><tr><td>增 15 台</td><td>14,050 <small>(9.367%)</small></td><td><small>83 号　</small>905 → 746</td><td><b class="cold">−17.57%</b></td></tr><tr><td>删 15 台</td><td>14,769 <small>(9.846%)</small></td><td><small>120 号　</small>927 → 1,195</td><td><b class="hot">+28.91%</b></td></tr></tbody>
+<thead><tr><th>操作</th><th>用户迁移率</th><th>保留节点最大变化</th><th>相对自身</th></tr></thead>
+<tbody><tr><td>节点不变</td><td>0% <small>（0 人）</small></td><td>无变化</td><td>0%</td></tr><tr><td>增 151 号</td><td>0.775% <small>（1,162 人）</small></td><td><small>121 号　</small>1,045 → 959</td><td><b class="cold">−8.23%</b></td></tr><tr><td>删 85 号</td><td>0.834% <small>（1,251 人）</small></td><td><small>137 号　</small>989 → 1,062</td><td><b class="hot">+7.38%</b></td></tr><tr><td>删 30 号</td><td>0.714% <small>（1,071 人）</small></td><td><small>102 号　</small>985 → 1,094</td><td><b class="hot">+11.07%</b></td></tr><tr><td>删 70 号</td><td>0.722% <small>（1,083 人）</small></td><td><small>64 号　</small>994 → 1,047</td><td><b class="hot">+5.33%</b></td></tr><tr><td>增 219 号</td><td>0.768% <small>（1,152 人）</small></td><td><small>105 号　</small>944 → 857</td><td><b class="cold">−9.22%</b></td></tr><tr><td>增 15 台</td><td>9.367% <small>（14,050 人）</small></td><td><small>83 号　</small>905 → 746</td><td><b class="cold">−17.57%</b></td></tr><tr><td>删 15 台</td><td>9.846% <small>（14,769 人）</small></td><td><small>120 号　</small>927 → 1,195</td><td><b class="hot">+28.91%</b></td></tr></tbody>
 </table></div>
-<p class="more">“相对自身”用该台增删前的请求数作分母。新增和被移除的节点不参与涨跌幅排序。正值表示增加，负值表示减少。</p>
+<div class="change-terms">
+<h3>名词解释 <small>以删除 30 号节点为例</small></h3>
+<dl>
+<dt>用户迁移率</dt>
+<dd>换了后端的 UID 占全部 UID 的比例。1,071 ÷ 150,000 = <strong>0.714%</strong>。</dd>
+<dt>保留节点最大变化</dt>
+<dd>变更前后都参与分流的节点中，请求数涨跌幅（取绝对值）最大的一台是 <strong>102 号</strong>，从 985 次增至 1,094 次。</dd>
+<dt>相对自身</dt>
+<dd>请求数增减量 ÷ 该节点原来的请求数。正值表示增加，负值表示减少。（1,094 − 985）÷ 985 ≈ <strong>+11.07%</strong>。</dd>
+</dl>
+</div>
 <div class="compare hotcall"><strong>一次下线 15 台（136～150 号）时，120 号从 927 次增至 1,195 次，增长 28.91%。</strong>这轮有 76 台的增幅超过 10%。如果只看集群平均数，每台从 1,000 次增至 1,111 次，增加约 11.11%。</div>
 <p class="note">新增 151 号后，88 台原节点分给它共 1,162 个 UID。批量增加的是 151～165 号。移除 85 号时，它原来的 1,251 个 UID 分到 94 台。两次操作中，保留节点之间互相转移的 UID 数均为 <b>0</b>。恢复原地址和权重后，15 万个 UID 全部回到原落点。</p>
 </section>
 <section>
 <h2>变更后，每台实际收到多少次请求？</h2>
-<p class="lead">总请求数固定，台数变化后均值也会变。末列将当时最忙的实例与当时的平均值比较。</p>
+<p class="lead">每轮共 15 万次请求。均值等于总请求数除以该场景的后端台数。</p>
 <div class="wrap compact"><table>
 <thead><tr><th>场景</th><th>台数</th><th>均值</th><th>最少～最多</th><th>最高偏差</th></tr></thead>
 <tbody><tr><td>原始分布</td><td>150</td><td>1,000.0</td><td>819～1,251</td><td>+25.10%</td></tr><tr><td>增 151 号</td><td>151</td><td>993.4</td><td>815～1,208</td><td>+21.61%</td></tr><tr><td>删 85 号</td><td>149</td><td>1,006.7</td><td>828～1,199</td><td>+19.10%</td></tr><tr><td>删 30 号</td><td>149</td><td>1,006.7</td><td>822～1,251</td><td>+24.27%</td></tr><tr><td>删 70 号</td><td>149</td><td>1,006.7</td><td>824～1,305</td><td>+29.63%</td></tr><tr><td>增 219 号</td><td>151</td><td>993.4</td><td>819～1,249</td><td>+25.73%</td></tr><tr><td>增 15 台</td><td>165</td><td>909.1</td><td>746～1,114</td><td>+22.54%</td></tr><tr><td>删 15 台</td><td>135</td><td>1,111.1</td><td>906～1,416</td><td>+27.44%</td></tr></tbody>
 </table></div>
-<p class="note">例如，删除 70 号后，原本最忙的 85 号从 1,251 次增至 1,305 次，<b>自身增加 4.32%</b>。这时平均每台约 1,007 次，85 号<b>高于新均值 29.63%</b>。两者的比较基准不同。</p>
+<div class="change-terms">
+<h3>名词解释 <small>以原始分布为例</small></h3>
+<dl>
+<dt>最高偏差</dt>
+<dd>同一场景下，最忙节点的请求数比平均值高出百分之几。（1,251 − 1,000）÷ 1,000 = <strong>+25.10%</strong>。</dd>
+</dl>
+</div>
+<p class="note">删除 70 号后，85 号从 1,251 次增至 1,305 次，<b>相对自身增加 4.32%</b>。它仍是最忙的节点，比此时的平均值（约 1,006.7 次）<b>高出 29.63%</b>。</p>
 </section>
 <section id="live">
 <h2>仅重载入口 Nginx，切换时有没有请求失败？</h2>
