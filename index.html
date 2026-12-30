@@ -181,6 +181,26 @@
     font-weight: 600;
   }
 
+  #topics { scroll-margin-top: 24px; margin-bottom: 32px; }
+  #topics .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 32%);
+    align-items: center;
+    gap: 18px 40px;
+    min-height: 0;
+    padding: 22px 26px;
+  }
+  #topics .tag { color: #006d5a; }
+  #topics .open { padding-top: 12px; }
+  #topics .sample { display: grid; gap: 9px; font-variant-numeric: tabular-nums; }
+  #topics .sample div { display: grid; grid-template-columns: 34px 1fr 46px; gap: 10px; align-items: center; font-size: 13px; }
+  #topics .sample i { display: block; height: 9px; border-radius: 2px; background: currentColor; }
+  #topics .sample b { text-align: right; }
+  #topics .sample small { font-size: 12px; color: var(--muted); }
+  @media (max-width: 750px) {
+    #topics .card { grid-template-columns: 1fr; gap: 16px; padding: 18px; }
+  }
+
   .meta {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -242,9 +262,30 @@
     </div>
   </section>
 
+  <section id="topics" aria-labelledby="topics-title">
+    <div class="section-title">
+      <h2 id="topics-title">专题</h2>
+      <span>交互实测</span>
+    </div>
+    <a class="card" href="./network/nginx-consistent-hash.html">
+      <div>
+        <div class="tag">Nginx / 一致性哈希</div>
+        <h3>负载均衡，一致性hash是否均匀</h3>
+        <p>单机模拟 150 个等权后端，回放 15 万个不同的 UID。逐台对比请求数，看看热增删节点后，多少个 UID 换了后端、哪台流量涨得最多。</p>
+        <div class="open">查看分布与迁移明细 <span aria-hidden="true">→</span></div>
+      </div>
+      <div class="sample">
+        <small>第一轮 · 单个后端收到的请求数</small>
+        <div style="color:#b74b18">最忙<i style="width:100%"></i><b>1,251</b></div>
+        <div style="color:#006d5a">平均<i style="width:79.94%"></i><b>1,000</b></div>
+        <div style="color:#225f9c">最闲<i style="width:65.47%"></i><b>819</b></div>
+      </div>
+    </a>
+  </section>
+
   <div class="section-title">
     <h2>学习文档</h2>
-    <span>50 个入口 · 语音博客、笔记与可视化</span>
+    <span>全站 51 个入口 · 含 1 个专题</span>
   </div>
 
   <section class="grid">
