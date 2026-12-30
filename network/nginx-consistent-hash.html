@@ -132,7 +132,7 @@ main { padding-top: 18px; }
 </details>
 
 <p><strong>第一轮实测</strong>　150 个后端均为 weight=1，平均每个收到 1,000 次请求，最忙的收到 1,251 次。<strong>一次删除 15 台时，个别保留节点的请求数比变更前增加 28.91%。</strong></p>
-<nav><a href="#change">热增删对比</a><a href="#live">入口重载结果</a><a href="#step-list">逐台查变化</a><a href="#base">等权分布</a><a href="#peers">原始明细</a></nav>
+<nav><a href="#change">热增删对比</a><a href="#hash-rule">哈希如何选后端</a><a href="#live">入口重载结果</a><a href="#step-list">逐台查变化</a><a href="#base">等权分布</a><a href="#peers">原始明细</a></nav>
 </header>
 <section id="change">
 <div class="top"><h2>热增删节点，哪些后端的流量会跳变？</h2><a href="#step-list">逐台查变化 ↓</a></div>
@@ -170,6 +170,19 @@ main { padding-top: 18px; }
 </dl>
 </div>
 <p class="note">删除 70 号后，85 号从 1,251 次增至 1,305 次，<b>相对自身增加 4.32%</b>。它仍是最忙的节点，比此时的平均值（约 1,006.7 次）<b>高出 29.63%</b>。</p>
+</section>
+<section id="hash-rule">
+<h2>一致性哈希如何确定后端？重启会改变结果吗？</h2>
+<p class="note"><strong>本例中，Nginx 用一致性哈希确定首选后端。</strong>这是一个确定性算法。同一个非空 UID，在分流规则、后端 IP、端口和权重都不变时，重载（reload）或重启（restart）后算出的首选后端相同。</p>
+<p class="note">配置 <code>hash $arg_uid consistent;</code> 使用 URL 中的 <code>uid</code> 参数值。Nginx 先根据后端地址、端口和权重构建哈希环，再计算 UID 的 CRC32 值。从这个值对应的位置开始，顺时针遇到的第一个环点属于哪台后端，就优先选哪台。整个过程无需保存每个 UID 的历史去向。</p>
+<div class="wrap compact"><table>
+<thead><tr><th>请求参数</th><th>原有 5 台</th><th>扩到 7 台</th><th>按同一份 7 台配置重新建环</th></tr></thead>
+<tbody>
+<tr><td><code>uid=10001</code></td><td>3 号</td><td>7 号</td><td>7 号</td></tr>
+<tr><td><code>uid=10004</code></td><td>1 号</td><td>1 号</td><td>1 号</td></tr>
+</tbody></table></div>
+<p class="more"><strong>离线计算示例。</strong>按 <a href="https://github.com/nginx/nginx/blob/release-1.28.0/src/http/modules/ngx_http_upstream_hash_module.c#L317-L598">Nginx 1.28.0 源码</a>，用本文的 1～5 号后端建环，再加入 6、7 号。扩容时只有部分 UID 换了后端，按相同配置重新建环后，两者的首选后端都没变。本文实测了重载，未实测重启。</p>
+<p class="more">如果首选后端不可用或已达到连接数上限，实际处理请求的可能是其他节点。<code>uid</code> 缺失或为空时，Nginx 会回退到轮询。</p>
 </section>
 <section id="live">
 <h2>仅重载入口 Nginx，切换时有没有请求失败？</h2>
