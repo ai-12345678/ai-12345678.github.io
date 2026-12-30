@@ -10,6 +10,7 @@
 
 | 期数 | 文字与实时朗读 | 配套笔记 |
 | --- | --- | --- |
+| 15 | [本地回环地址有哪些？127.0.0.150 也指向本机吗？](https://ai-12345678.github.io/audio/#loopback) | [回环地址速查与同端口示例](../network/loopback.md) |
 | 14 | [ESP32-S3 术语听读｜录音灯亮了，麦克风就录到声音了吗？](https://ai-12345678.github.io/audio/#esp32signals) | [27 个术语与芯片、模组、开发板实物对照](../speech/esp32-signals.md) |
 | 13 | [Qwen3-1.7B｜“我在北”之后，模型怎么学会预测“京”？](https://ai-12345678.github.io/audio/#qwen3math) | [37 组术语、逐层公式与反传实验](../models/qwen3-math.md) |
 | 12 | [ESP32 音频播放｜功放已经使能了，喇叭为什么没声？](https://ai-12345678.github.io/audio/#esp32audio) | [13 个术语与排障表](../speech/esp32-audio-playback.md) · [互动练习台](https://ai-12345678.github.io/audio/esp32-practice.html) · [通用 AI 学习教练](../agents/ai-learning-coach.md) |
