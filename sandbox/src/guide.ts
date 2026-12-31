@@ -46,6 +46,8 @@ export function quick(i:number,privileged=false){
  ])
  ]
 }
+const cudaTar="nvidia_cuda_12.9.2-cudnn-devel-ubuntu24.04.tar"
+const cudaPull="sandbox pull nvidia/cuda:12.9.2-cudnn-devel-ubuntu24.04 -o "+cudaTar
 export const topics=[
  {id:"start",title:"安装与快速开始",intro:"已安装 Node.js 可用 npm 或 npx。Apple Silicon 也可用 Homebrew，手动安装请选择对应的系统与架构。",blocks:[]},
  {id:"project",title:"项目与命令执行",intro:"项目目录保存配置、工作区和运行状态。示例从宿主终端执行，使用已加入 PATH 的 sandbox。",blocks:[
@@ -72,10 +74,10 @@ export const topics=[
  ["与其他功能搭配","限制网络或有待审核的 COW 副本时不能使用 -priv。Linux 远程 MCP 可由服务端在启动时指定 -priv，本地 stdio MCP 和普通远程服务保持原权限。客户端无法通过工具调用开启特权。",""]
  ]},
  {id:"images",title:"镜像拉取与代理",intro:"Sandbox 内置镜像拉取功能，可以把指定架构的镜像保存为 tar。默认方式无需启动 Docker。",blocks:[
- ["按目标机器选择架构","下例在当前电脑上为 Linux x86_64 下载 Ubuntu。ARM64 目标机请把 linux/amd64 换成 linux/arm64。","sandbox pull ubuntu:22.04 --platform linux/amd64 -o ubuntu.tar"],
- ["从本地镜像创建项目","将镜像复制到架构匹配的 Linux 主机。-r 也支持 rootfs 目录和归档。已有项目复用原系统盘，切换镜像请新建目录。","sudo sandbox ./offline -r ./ubuntu.tar -- /bin/sh"],
- ["HTTP 代理与系统 PAC","请把示例端口改成实际的 HTTP 代理端口。Mac 未设置显式代理时会读取系统代理和 PAC。PAC 脚本地址不能直接用作 https_proxy。","https_proxy=http://127.0.0.1:7890 sandbox pull ubuntu:24.04 -o ubuntu24.tar\n\n# macOS 查看系统代理\nscutil --proxy"],
- ["导出 rootfs","把下载的镜像归档转换为根文件系统。","sandbox convert-docker-image-roots ./ubuntu.tar -o rootfs.tar"]
+ ["拉取 CUDA 开发镜像","下例将 CUDA 12.9.2 开发镜像保存为 tar 文件。镜像基于 Ubuntu 24.04，包含 cuDNN。要指定目标架构，可在命令末尾加上 --platform linux/amd64 或 --platform linux/arm64。",cudaPull],
+ ["从本地镜像创建项目","将镜像复制到架构匹配的 Linux 主机。-r 也支持 rootfs 目录和归档。已有项目复用原系统盘，切换镜像请新建目录。","sudo sandbox ./offline -r ./"+cudaTar+" -- /bin/sh"],
+ ["HTTP 代理与系统 PAC","请把示例端口改成实际的 HTTP 代理端口。Mac 未设置显式代理时会读取系统代理和 PAC。PAC 脚本地址不能直接用作 https_proxy。","https_proxy=http://127.0.0.1:7890 "+cudaPull+"\n\n# macOS 查看系统代理\nscutil --proxy"],
+ ["导出 rootfs","把下载的镜像归档转换为根文件系统。","sandbox convert-docker-image-roots ./"+cudaTar+" -o rootfs.tar"]
  ]},
  {id:"mount",title:"挂载文件与目录",intro:"宿主路径和沙箱目标都使用绝对路径。默认 rw 会直接写入宿主文件，只需读取时请指定 ro。",blocks:[
  ["只读挂载","先创建一个宿主目录，再将其挂载到已创建的项目。","mkdir -p \"$HOME/sandbox-data\"\nsandbox mount ./demo \"$HOME/sandbox-data:/mnt/data:ro\""],
